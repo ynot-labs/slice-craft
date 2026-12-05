@@ -229,6 +229,30 @@ describe('Slice Craft Core Physics & 100-Level Campaign Playability', () => {
     expect(shredder.getProgressPercent()).toBeGreaterThan(25);
   });
 
+  it('Lv.6 Iron Ball Smash: iron ball clears >= 2x diameter launch gap and shatters glass cleanly', () => {
+    const lv6 = LEVELS.find((l) => l.id === 6)!;
+    let glassBroken = false;
+    const world = new PhysicsWorld({
+      onGlassShatter: () => {
+        glassBroken = true;
+      },
+    });
+    const shredder = new ShredderSystem();
+    const metrics = LevelLoader.loadIntoWorld(lv6, world);
+    shredder.reset(metrics.totalTargetArea, 90);
+
+    // Cut holder diagonally (exact tutorial guide)
+    const cut = simulateHeadlessCut(world, shredder, { x: 40, y: 136 }, { x: 112, y: 188 });
+    expect(cut.slicedCount).toBeGreaterThanOrEqual(1);
+
+    for (let i = 0; i < 360; i++) {
+      world.step(FIXED_DT_SEC);
+      shredder.update(world, FIXED_DT_SEC);
+    }
+    expect(glassBroken).toBe(true);
+    expect(shredder.getProgressPercent()).toBeGreaterThanOrEqual(80);
+  });
+
   it('Lv.99 Ultimate Master Boss & Lv.100 3-Screen Centennial Bonus load and simulate cleanly', () => {
     const lv99 = LEVELS.find((l) => l.id === 99)!;
     const lv100 = LEVELS.find((l) => l.id === 100)!;

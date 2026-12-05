@@ -1842,9 +1842,9 @@
     },
     "staticWalls": [
       {
-        "x": 106,
-        "y": 330,
-        "w": 180,
+        "x": 88,
+        "y": 324,
+        "w": 148,
         "h": 14,
         "angleDeg": 32,
         "friction": 0.02,
@@ -1852,7 +1852,7 @@
       },
       {
         "x": 220,
-        "y": 110,
+        "y": 102,
         "w": 14,
         "h": 460,
         "angleDeg": 0,
@@ -1891,12 +1891,12 @@
     "glassWalls": [
       {
         "id": "g1",
-        "x": 244,
-        "y": 420,
+        "x": 248,
+        "y": 424,
         "w": 14,
         "h": 166,
         "angleDeg": -12,
-        "breakSpeed": 2.8
+        "breakSpeed": 2.4
       }
     ],
     "pegs": [
@@ -1919,12 +1919,12 @@
         "type": "iron_core",
         "shape": "circle",
         "x": 76,
-        "y": 114,
-        "w": 48,
-        "h": 48,
-        "r": 24,
+        "y": 119,
+        "w": 38,
+        "h": 38,
+        "r": 19,
         "angleDeg": 0,
-        "density": 0.015,
+        "density": 0.022,
         "friction": 0.02,
         "restitution": 0.05,
         "isTarget": false,
@@ -7080,9 +7080,9 @@
     "hintTextEn": "Drop the ball to shatter the glass while the right piston blasts the stack!",
     "staticWalls": [
       {
-        "x": 124,
-        "y": 420,
-        "w": 152,
+        "x": 104,
+        "y": 414,
+        "w": 132,
         "h": 14,
         "angleDeg": 30,
         "friction": 0.02,
@@ -7090,9 +7090,9 @@
       },
       {
         "x": 220,
-        "y": 140,
+        "y": 115,
         "w": 14,
-        "h": 430,
+        "h": 450,
         "angleDeg": 0,
         "friction": 0.03,
         "role": "hopper_wall"
@@ -7129,12 +7129,12 @@
     "glassWalls": [
       {
         "id": "g17",
-        "x": 244,
+        "x": 246,
         "y": 438,
         "w": 14,
         "h": 150,
         "angleDeg": -12,
-        "breakSpeed": 2.4
+        "breakSpeed": 2.2
       }
     ],
     "pegs": [
@@ -7170,12 +7170,12 @@
         "type": "iron_core",
         "shape": "circle",
         "x": 104,
-        "y": 258,
-        "w": 46,
-        "h": 46,
-        "r": 23,
+        "y": 262,
+        "w": 38,
+        "h": 38,
+        "r": 19,
         "angleDeg": 0,
-        "density": 0.015,
+        "density": 0.022,
         "friction": 0.02,
         "restitution": 0.05,
         "isTarget": false,
@@ -8284,9 +8284,9 @@
     },
     "staticWalls": [
       {
-        "x": 106,
-        "y": 330,
-        "w": 180,
+        "x": 88,
+        "y": 324,
+        "w": 148,
         "h": 14,
         "angleDeg": 32,
         "friction": 0.02,
@@ -8294,7 +8294,7 @@
       },
       {
         "x": 220,
-        "y": -190,
+        "y": -198,
         "w": 14,
         "h": 1060,
         "angleDeg": 0,
@@ -8341,12 +8341,12 @@
     "glassWalls": [
       {
         "id": "g1",
-        "x": 244,
-        "y": 420,
+        "x": 248,
+        "y": 424,
         "w": 14,
         "h": 166,
         "angleDeg": -12,
-        "breakSpeed": 3.0
+        "breakSpeed": 2.4
       }
     ],
     "pegs": [
@@ -8382,12 +8382,12 @@
         "type": "iron_core",
         "shape": "circle",
         "x": 76,
-        "y": 114,
-        "w": 48,
-        "h": 48,
-        "r": 24,
+        "y": 119,
+        "w": 38,
+        "h": 38,
+        "r": 19,
         "angleDeg": 0,
-        "density": 0.015,
+        "density": 0.022,
         "friction": 0.02,
         "restitution": 0.05,
         "isTarget": false,
@@ -11880,9 +11880,9 @@
     "hintTextEn": "Slice one side to tip the balanced seesaw lever!",
     "staticWalls": [
       {
-        "x": 106,
-        "y": 330,
-        "w": 180,
+        "x": 88,
+        "y": 324,
+        "w": 148,
         "h": 14,
         "angleDeg": 32,
         "friction": 0.02,
@@ -11891,7 +11891,7 @@
       },
       {
         "x": 220,
-        "y": 110,
+        "y": 102,
         "w": 14,
         "h": 460,
         "angleDeg": 0,
@@ -11930,12 +11930,12 @@
     "glassWalls": [
       {
         "id": "g_26",
-        "x": 244,
-        "y": 420,
+        "x": 248,
+        "y": 424,
         "w": 14,
         "h": 166,
         "angleDeg": -12,
-        "breakSpeed": 2.8
+        "breakSpeed": 2.4
       }
     ],
     "pegs": [
@@ -11969,12 +11969,12 @@
         "type": "iron_core",
         "shape": "circle",
         "x": 76,
-        "y": 114,
-        "w": 48,
-        "h": 48,
-        "r": 24,
+        "y": 119,
+        "w": 38,
+        "h": 38,
+        "r": 19,
         "angleDeg": 0,
-        "density": 0.015,
+        "density": 0.022,
         "friction": 0.02,
         "restitution": 0.05,
         "isTarget": false,
@@ -13268,9 +13268,9 @@
     "hintTextEn": "Angle around the steel shields or unleash a Laser Blade!",
     "staticWalls": [
       {
-        "x": 106,
-        "y": 330,
-        "w": 180,
+        "x": 88,
+        "y": 324,
+        "w": 148,
         "h": 14,
         "angleDeg": 32,
         "friction": 0.02,
@@ -13279,7 +13279,7 @@
       },
       {
         "x": 220,
-        "y": -190,
+        "y": -198,
         "w": 14,
         "h": 1060,
         "angleDeg": 0,
@@ -13333,12 +13333,12 @@
     "glassWalls": [
       {
         "id": "g_29",
-        "x": 244,
-        "y": 420,
+        "x": 248,
+        "y": 424,
         "w": 14,
         "h": 166,
         "angleDeg": -12,
-        "breakSpeed": 2.8
+        "breakSpeed": 2.4
       }
     ],
     "pegs": [
@@ -13375,12 +13375,12 @@
         "type": "iron_core",
         "shape": "circle",
         "x": 76,
-        "y": 114,
-        "w": 48,
-        "h": 48,
-        "r": 24,
+        "y": 119,
+        "w": 38,
+        "h": 38,
+        "r": 19,
         "angleDeg": 0,
-        "density": 0.015,
+        "density": 0.022,
         "friction": 0.02,
         "restitution": 0.05,
         "isTarget": false,
@@ -15697,9 +15697,9 @@
     "hintTextEn": "Time your slice with the rotating windmill baffle!",
     "staticWalls": [
       {
-        "x": 106,
-        "y": 330,
-        "w": 180,
+        "x": 88,
+        "y": 324,
+        "w": 148,
         "h": 14,
         "angleDeg": 32,
         "friction": 0.02,
@@ -15708,7 +15708,7 @@
       },
       {
         "x": 220,
-        "y": 110,
+        "y": 102,
         "w": 14,
         "h": 460,
         "angleDeg": 0,
@@ -15747,12 +15747,12 @@
     "glassWalls": [
       {
         "id": "g_33",
-        "x": 244,
-        "y": 420,
+        "x": 248,
+        "y": 424,
         "w": 14,
         "h": 166,
         "angleDeg": -12,
-        "breakSpeed": 2.8
+        "breakSpeed": 2.4
       }
     ],
     "pegs": [
@@ -15786,12 +15786,12 @@
         "type": "iron_core",
         "shape": "circle",
         "x": 76,
-        "y": 114,
-        "w": 48,
-        "h": 48,
-        "r": 24,
+        "y": 119,
+        "w": 38,
+        "h": 38,
+        "r": 19,
         "angleDeg": 0,
-        "density": 0.015,
+        "density": 0.022,
         "friction": 0.02,
         "restitution": 0.05,
         "isTarget": false,
@@ -18702,9 +18702,9 @@
     "hintTextEn": "Angle around the steel shields or unleash a Laser Blade!",
     "staticWalls": [
       {
-        "x": 106,
-        "y": 330,
-        "w": 180,
+        "x": 88,
+        "y": 324,
+        "w": 148,
         "h": 14,
         "angleDeg": 32,
         "friction": 0.02,
@@ -18713,7 +18713,7 @@
       },
       {
         "x": 220,
-        "y": -190,
+        "y": -198,
         "w": 14,
         "h": 1060,
         "angleDeg": 0,
@@ -18767,12 +18767,12 @@
     "glassWalls": [
       {
         "id": "g_39",
-        "x": 244,
-        "y": 420,
+        "x": 248,
+        "y": 424,
         "w": 14,
         "h": 166,
         "angleDeg": -12,
-        "breakSpeed": 2.8
+        "breakSpeed": 2.4
       }
     ],
     "pegs": [
@@ -18819,12 +18819,12 @@
         "type": "iron_core",
         "shape": "circle",
         "x": 76,
-        "y": 114,
-        "w": 48,
-        "h": 48,
-        "r": 24,
+        "y": 119,
+        "w": 38,
+        "h": 38,
+        "r": 19,
         "angleDeg": 0,
-        "density": 0.015,
+        "density": 0.022,
         "friction": 0.02,
         "restitution": 0.05,
         "isTarget": false,
@@ -20366,9 +20366,9 @@
     "hintTextEn": "Bounce the heavy iron ball off the cyan pad to smash the glass!",
     "staticWalls": [
       {
-        "x": 106,
-        "y": 330,
-        "w": 180,
+        "x": 88,
+        "y": 324,
+        "w": 148,
         "h": 14,
         "angleDeg": 32,
         "friction": 0.02,
@@ -20377,7 +20377,7 @@
       },
       {
         "x": 220,
-        "y": 110,
+        "y": 102,
         "w": 14,
         "h": 460,
         "angleDeg": 0,
@@ -20416,12 +20416,12 @@
     "glassWalls": [
       {
         "id": "g_42",
-        "x": 244,
-        "y": 420,
+        "x": 248,
+        "y": 424,
         "w": 14,
         "h": 166,
         "angleDeg": -12,
-        "breakSpeed": 2.8
+        "breakSpeed": 2.4
       }
     ],
     "pegs": [
@@ -20445,12 +20445,12 @@
         "type": "iron_core",
         "shape": "circle",
         "x": 76,
-        "y": 114,
-        "w": 48,
-        "h": 48,
-        "r": 24,
+        "y": 119,
+        "w": 38,
+        "h": 38,
+        "r": 19,
         "angleDeg": 0,
-        "density": 0.015,
+        "density": 0.022,
         "friction": 0.02,
         "restitution": 0.05,
         "isTarget": false,
@@ -23069,9 +23069,9 @@
     "hintTextEn": "Bounce the heavy iron ball off the cyan pad to smash the glass!",
     "staticWalls": [
       {
-        "x": 106,
-        "y": 330,
-        "w": 180,
+        "x": 88,
+        "y": 324,
+        "w": 148,
         "h": 14,
         "angleDeg": 32,
         "friction": 0.02,
@@ -23080,7 +23080,7 @@
       },
       {
         "x": 220,
-        "y": 110,
+        "y": 102,
         "w": 14,
         "h": 460,
         "angleDeg": 0,
@@ -23119,12 +23119,12 @@
     "glassWalls": [
       {
         "id": "g_48",
-        "x": 244,
-        "y": 420,
+        "x": 248,
+        "y": 424,
         "w": 14,
         "h": 166,
         "angleDeg": -12,
-        "breakSpeed": 2.8
+        "breakSpeed": 2.4
       }
     ],
     "pegs": [
@@ -23158,12 +23158,12 @@
         "type": "iron_core",
         "shape": "circle",
         "x": 76,
-        "y": 114,
-        "w": 48,
-        "h": 48,
-        "r": 24,
+        "y": 119,
+        "w": 38,
+        "h": 38,
+        "r": 19,
         "angleDeg": 0,
-        "density": 0.015,
+        "density": 0.022,
         "friction": 0.02,
         "restitution": 0.05,
         "isTarget": false,
@@ -26195,9 +26195,9 @@
     "hintTextEn": "Angle around the steel shields or unleash a Laser Blade!",
     "staticWalls": [
       {
-        "x": 106,
-        "y": 330,
-        "w": 180,
+        "x": 88,
+        "y": 324,
+        "w": 148,
         "h": 14,
         "angleDeg": 32,
         "friction": 0.02,
@@ -26206,7 +26206,7 @@
       },
       {
         "x": 220,
-        "y": 110,
+        "y": 102,
         "w": 14,
         "h": 460,
         "angleDeg": 0,
@@ -26253,12 +26253,12 @@
     "glassWalls": [
       {
         "id": "g_54",
-        "x": 244,
-        "y": 420,
+        "x": 248,
+        "y": 424,
         "w": 14,
         "h": 166,
         "angleDeg": -12,
-        "breakSpeed": 2.8
+        "breakSpeed": 2.4
       }
     ],
     "pegs": [
@@ -26282,12 +26282,12 @@
         "type": "iron_core",
         "shape": "circle",
         "x": 76,
-        "y": 114,
-        "w": 48,
-        "h": 48,
-        "r": 24,
+        "y": 119,
+        "w": 38,
+        "h": 38,
+        "r": 19,
         "angleDeg": 0,
-        "density": 0.015,
+        "density": 0.022,
         "friction": 0.02,
         "restitution": 0.05,
         "isTarget": false,
@@ -28464,9 +28464,9 @@
     "hintTextEn": "Angle around the steel shields or unleash a Laser Blade!",
     "staticWalls": [
       {
-        "x": 106,
-        "y": 330,
-        "w": 180,
+        "x": 88,
+        "y": 324,
+        "w": 148,
         "h": 14,
         "angleDeg": 32,
         "friction": 0.02,
@@ -28475,7 +28475,7 @@
       },
       {
         "x": 220,
-        "y": -190,
+        "y": -198,
         "w": 14,
         "h": 1060,
         "angleDeg": 0,
@@ -28529,12 +28529,12 @@
     "glassWalls": [
       {
         "id": "g_59",
-        "x": 244,
-        "y": 420,
+        "x": 248,
+        "y": 424,
         "w": 14,
         "h": 166,
         "angleDeg": -12,
-        "breakSpeed": 2.8
+        "breakSpeed": 2.4
       }
     ],
     "pegs": [
@@ -28581,12 +28581,12 @@
         "type": "iron_core",
         "shape": "circle",
         "x": 76,
-        "y": 114,
-        "w": 48,
-        "h": 48,
-        "r": 24,
+        "y": 119,
+        "w": 38,
+        "h": 38,
+        "r": 19,
         "angleDeg": 0,
-        "density": 0.015,
+        "density": 0.022,
         "friction": 0.02,
         "restitution": 0.05,
         "isTarget": false,
@@ -30483,18 +30483,18 @@
     "hintTextEn": "Cut diagonally across the support to trigger a total collapse!",
     "staticWalls": [
       {
-        "x": 86,
+        "x": 60,
         "y": 310,
-        "w": 124,
+        "w": 88,
         "h": 14,
         "angleDeg": 30,
         "friction": 0.02,
         "role": "ramp"
       },
       {
-        "x": 334,
+        "x": 360,
         "y": 310,
-        "w": 124,
+        "w": 88,
         "h": 14,
         "angleDeg": -30,
         "friction": 0.02,
@@ -30528,7 +30528,7 @@
         "w": 12,
         "h": 120,
         "angleDeg": 0,
-        "breakSpeed": 2.4
+        "breakSpeed": 2.2
       },
       {
         "id": "gR",
@@ -30537,7 +30537,7 @@
         "w": 12,
         "h": 120,
         "angleDeg": 0,
-        "breakSpeed": 2.4
+        "breakSpeed": 2.2
       }
     ],
     "pegs": [
@@ -30571,12 +30571,12 @@
         "type": "iron_core",
         "shape": "circle",
         "x": 76,
-        "y": 116,
-        "w": 44,
-        "h": 44,
-        "r": 22,
+        "y": 122,
+        "w": 36,
+        "h": 36,
+        "r": 18,
         "angleDeg": 0,
-        "density": 0.015,
+        "density": 0.022,
         "friction": 0.02,
         "restitution": 0.05,
         "isTarget": false,
@@ -30590,12 +30590,12 @@
         "type": "iron_core",
         "shape": "circle",
         "x": 344,
-        "y": 116,
-        "w": 44,
-        "h": 44,
-        "r": 22,
+        "y": 122,
+        "w": 36,
+        "h": 36,
+        "r": 18,
         "angleDeg": 0,
-        "density": 0.015,
+        "density": 0.022,
         "friction": 0.02,
         "restitution": 0.05,
         "isTarget": false,
@@ -32545,9 +32545,9 @@
     "hintTextEn": "Time your slice with the rotating windmill baffle!",
     "staticWalls": [
       {
-        "x": 106,
-        "y": 330,
-        "w": 180,
+        "x": 88,
+        "y": 324,
+        "w": 148,
         "h": 14,
         "angleDeg": 32,
         "friction": 0.02,
@@ -32556,7 +32556,7 @@
       },
       {
         "x": 220,
-        "y": 110,
+        "y": 102,
         "w": 14,
         "h": 460,
         "angleDeg": 0,
@@ -32595,12 +32595,12 @@
     "glassWalls": [
       {
         "id": "g_67",
-        "x": 244,
-        "y": 420,
+        "x": 248,
+        "y": 424,
         "w": 14,
         "h": 166,
         "angleDeg": -12,
-        "breakSpeed": 2.8
+        "breakSpeed": 2.4
       }
     ],
     "pegs": [
@@ -32634,12 +32634,12 @@
         "type": "iron_core",
         "shape": "circle",
         "x": 76,
-        "y": 114,
-        "w": 48,
-        "h": 48,
-        "r": 24,
+        "y": 119,
+        "w": 38,
+        "h": 38,
+        "r": 19,
         "angleDeg": 0,
-        "density": 0.015,
+        "density": 0.022,
         "friction": 0.02,
         "restitution": 0.05,
         "isTarget": false,
@@ -35728,9 +35728,9 @@
     "hintTextEn": "Frozen crusts take 2 cuts (or a heavy crush) to shatter!",
     "staticWalls": [
       {
-        "x": 106,
-        "y": 330,
-        "w": 180,
+        "x": 88,
+        "y": 324,
+        "w": 148,
         "h": 14,
         "angleDeg": 32,
         "friction": 0.02,
@@ -35739,7 +35739,7 @@
       },
       {
         "x": 220,
-        "y": 110,
+        "y": 102,
         "w": 14,
         "h": 460,
         "angleDeg": 0,
@@ -35778,12 +35778,12 @@
     "glassWalls": [
       {
         "id": "g_73",
-        "x": 244,
-        "y": 420,
+        "x": 248,
+        "y": 424,
         "w": 14,
         "h": 166,
         "angleDeg": -12,
-        "breakSpeed": 2.8
+        "breakSpeed": 2.4
       }
     ],
     "pegs": [
@@ -35817,12 +35817,12 @@
         "type": "iron_core",
         "shape": "circle",
         "x": 76,
-        "y": 114,
-        "w": 48,
-        "h": 48,
-        "r": 24,
+        "y": 119,
+        "w": 38,
+        "h": 38,
+        "r": 19,
         "angleDeg": 0,
-        "density": 0.015,
+        "density": 0.022,
         "friction": 0.02,
         "restitution": 0.05,
         "isTarget": false,
@@ -38312,9 +38312,9 @@
     "hintTextEn": "Time your slice with the rotating windmill baffle!",
     "staticWalls": [
       {
-        "x": 106,
-        "y": 330,
-        "w": 180,
+        "x": 88,
+        "y": 324,
+        "w": 148,
         "h": 14,
         "angleDeg": 32,
         "friction": 0.02,
@@ -38323,7 +38323,7 @@
       },
       {
         "x": 220,
-        "y": -190,
+        "y": -198,
         "w": 14,
         "h": 1060,
         "angleDeg": 0,
@@ -38377,12 +38377,12 @@
     "glassWalls": [
       {
         "id": "g_79",
-        "x": 244,
-        "y": 420,
+        "x": 248,
+        "y": 424,
         "w": 14,
         "h": 166,
         "angleDeg": -12,
-        "breakSpeed": 2.8
+        "breakSpeed": 2.4
       }
     ],
     "pegs": [
@@ -38439,12 +38439,12 @@
         "type": "iron_core",
         "shape": "circle",
         "x": 76,
-        "y": 114,
-        "w": 48,
-        "h": 48,
-        "r": 24,
+        "y": 119,
+        "w": 38,
+        "h": 38,
+        "r": 19,
         "angleDeg": 0,
-        "density": 0.015,
+        "density": 0.022,
         "friction": 0.02,
         "restitution": 0.05,
         "isTarget": false,
@@ -40907,9 +40907,9 @@
     "hintTextEn": "Bounce the heavy iron ball off the cyan pad to smash the glass!",
     "staticWalls": [
       {
-        "x": 106,
-        "y": 330,
-        "w": 180,
+        "x": 88,
+        "y": 324,
+        "w": 148,
         "h": 14,
         "angleDeg": 32,
         "friction": 0.02,
@@ -40918,7 +40918,7 @@
       },
       {
         "x": 220,
-        "y": 110,
+        "y": 102,
         "w": 14,
         "h": 460,
         "angleDeg": 0,
@@ -40957,12 +40957,12 @@
     "glassWalls": [
       {
         "id": "g_83",
-        "x": 244,
-        "y": 420,
+        "x": 248,
+        "y": 424,
         "w": 14,
         "h": 166,
         "angleDeg": -12,
-        "breakSpeed": 2.8
+        "breakSpeed": 2.4
       }
     ],
     "pegs": [
@@ -40986,12 +40986,12 @@
         "type": "iron_core",
         "shape": "circle",
         "x": 76,
-        "y": 114,
-        "w": 48,
-        "h": 48,
-        "r": 24,
+        "y": 119,
+        "w": 38,
+        "h": 38,
+        "r": 19,
         "angleDeg": 0,
-        "density": 0.015,
+        "density": 0.022,
         "friction": 0.02,
         "restitution": 0.05,
         "isTarget": false,
@@ -43130,9 +43130,9 @@
     "hintTextEn": "Angle around the steel shields or unleash a Laser Blade!",
     "staticWalls": [
       {
-        "x": 106,
-        "y": 330,
-        "w": 180,
+        "x": 88,
+        "y": 324,
+        "w": 148,
         "h": 14,
         "angleDeg": 32,
         "friction": 0.02,
@@ -43141,7 +43141,7 @@
       },
       {
         "x": 220,
-        "y": 110,
+        "y": 102,
         "w": 14,
         "h": 460,
         "angleDeg": 0,
@@ -43195,12 +43195,12 @@
     "glassWalls": [
       {
         "id": "g_88",
-        "x": 244,
-        "y": 420,
+        "x": 248,
+        "y": 424,
         "w": 14,
         "h": 166,
         "angleDeg": -12,
-        "breakSpeed": 2.8
+        "breakSpeed": 2.4
       }
     ],
     "pegs": [
@@ -43234,12 +43234,12 @@
         "type": "iron_core",
         "shape": "circle",
         "x": 76,
-        "y": 114,
-        "w": 48,
-        "h": 48,
-        "r": 24,
+        "y": 119,
+        "w": 38,
+        "h": 38,
+        "r": 19,
         "angleDeg": 0,
-        "density": 0.015,
+        "density": 0.022,
         "friction": 0.02,
         "restitution": 0.05,
         "isTarget": false,
@@ -45718,9 +45718,9 @@
     "hintTextEn": "Time your slice with the rotating windmill baffle!",
     "staticWalls": [
       {
-        "x": 106,
-        "y": 330,
-        "w": 180,
+        "x": 88,
+        "y": 324,
+        "w": 148,
         "h": 14,
         "angleDeg": 32,
         "friction": 0.02,
@@ -45729,7 +45729,7 @@
       },
       {
         "x": 220,
-        "y": 110,
+        "y": 102,
         "w": 14,
         "h": 460,
         "angleDeg": 0,
@@ -45768,12 +45768,12 @@
     "glassWalls": [
       {
         "id": "g_93",
-        "x": 244,
-        "y": 420,
+        "x": 248,
+        "y": 424,
         "w": 14,
         "h": 166,
         "angleDeg": -12,
-        "breakSpeed": 2.8
+        "breakSpeed": 2.4
       }
     ],
     "pegs": [
@@ -45807,12 +45807,12 @@
         "type": "iron_core",
         "shape": "circle",
         "x": 76,
-        "y": 114,
-        "w": 48,
-        "h": 48,
-        "r": 24,
+        "y": 119,
+        "w": 38,
+        "h": 38,
+        "r": 19,
         "angleDeg": 0,
-        "density": 0.015,
+        "density": 0.022,
         "friction": 0.02,
         "restitution": 0.05,
         "isTarget": false,
@@ -49078,9 +49078,9 @@
     "hintTextEn": "Angle around the steel shields or unleash a Laser Blade!",
     "staticWalls": [
       {
-        "x": 106,
-        "y": 330,
-        "w": 180,
+        "x": 88,
+        "y": 324,
+        "w": 148,
         "h": 14,
         "angleDeg": 32,
         "friction": 0.02,
@@ -49089,7 +49089,7 @@
       },
       {
         "x": 220,
-        "y": -190,
+        "y": -198,
         "w": 14,
         "h": 1060,
         "angleDeg": 0,
@@ -49143,12 +49143,12 @@
     "glassWalls": [
       {
         "id": "g_99",
-        "x": 244,
-        "y": 420,
+        "x": 248,
+        "y": 424,
         "w": 14,
         "h": 166,
         "angleDeg": -12,
-        "breakSpeed": 2.8
+        "breakSpeed": 2.4
       }
     ],
     "pegs": [
@@ -49195,12 +49195,12 @@
         "type": "iron_core",
         "shape": "circle",
         "x": 76,
-        "y": 114,
-        "w": 48,
-        "h": 48,
-        "r": 24,
+        "y": 119,
+        "w": 38,
+        "h": 38,
+        "r": 19,
         "angleDeg": 0,
-        "density": 0.015,
+        "density": 0.022,
         "friction": 0.02,
         "restitution": 0.05,
         "isTarget": false,

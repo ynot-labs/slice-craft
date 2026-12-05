@@ -607,10 +607,10 @@ export class GameEngine {
         }
       }
 
-      // Directional confetti burst & pentatonic ascending audio
+      // Directional confetti burst & ASMR material-aware Foley + marimba pentatonic combo
       const isMulti = meta.type === 'multi_layer';
       this.particles.emitSliceConfetti(result.cutA, result.cutB, meta.colors, isMulti);
-      this.sound.playSlicePop(slicedCount - 1, isMulti);
+      this.sound.playSlicePop(slicedCount - 1, isMulti, meta.theme);
     }
 
     // 4. Hitstop & Combo Juice when slicing >= 3 blocks in one slash!

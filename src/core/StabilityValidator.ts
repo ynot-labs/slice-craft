@@ -52,6 +52,46 @@ export class StabilityValidator {
       }
     }
 
+    // Iron Law 6 (Pass-Through Clearance): Iron ball diameter must fit with >= 1.5x clearance
+    // between its launch ramp tip and any facing glass wall so balls can never wedge in the gap.
+    const ironBalls = level.objects.filter((o) => o.type === 'iron_core');
+    if (ironBalls.length > 0 && level.glassWalls.length > 0) {
+      for (const ball of ironBalls) {
+        const ballDiameter = ball.r > 0 ? ball.r * 2 : ball.w;
+        const minRequiredGap = ballDiameter * 1.5;
+
+        for (const w of level.staticWalls) {
+          if (w.role !== 'ramp' && w.role !== 'bumper') continue;
+          const rad = (w.angleDeg * Math.PI) / 180;
+          const halfW = w.w * 0.5;
+          const spanX = halfW * Math.cos(rad);
+          // Only validate ramps that actually catch/launch this iron ball
+          const ballOverRamp =
+            ball.x >= w.x - spanX - 24 && ball.x <= w.x + spanX + 24 && ball.y < w.y;
+          if (!ballOverRamp) continue;
+
+          const sign = w.angleDeg >= 0 ? 1 : -1;
+          const tipX = w.x + sign * spanX;
+          const tipY = w.y + sign * halfW * Math.sin(rad);
+
+          for (const g of level.glassWalls) {
+            const facing = (g.x - tipX) * sign > 0;
+            const yNear = Math.abs(g.y - tipY) < g.h * 0.65 + 40;
+            if (!facing || !yNear) continue;
+
+            const gRad = (g.angleDeg * Math.PI) / 180;
+            const glassNearX = g.x - sign * (Math.abs(Math.sin(gRad)) * g.h * 0.2 + g.w * 0.5);
+            const clearance = Math.abs(glassNearX - tipX);
+            if (clearance < minRequiredGap) {
+              violations.push(
+                `Pass-Through Clearance: Ramp tip (${tipX.toFixed(1)},${tipY.toFixed(1)}) to glass ${g.id} gap ${clearance.toFixed(1)}px < 1.5× ball diameter (${minRequiredGap.toFixed(1)}px)`
+              );
+            }
+          }
+        }
+      }
+    }
+
     // --- 2. Build Fresh Headless PhysicsWorld ---
     const world = new PhysicsWorld();
     for (const w of level.staticWalls) world.addStaticWall(w);
