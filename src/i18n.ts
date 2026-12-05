@@ -84,6 +84,7 @@ const DICT = {
   hardShellDeflect: { en: 'HARD SHELL! Cut below it!', zh: '硬壳不可切！削底座送入粉碎机' },
   iceCracked: { en: 'ICE CRACKED! 1 more cut!', zh: '冰壳裂开！再切一刀碎裂' },
   glassShattered: { en: 'GLASS SHATTERED!', zh: '玻璃闸门击碎！' },
+  doubleGlassShattered: { en: 'DOUBLE SHATTER!!', zh: '双玻璃粉碎！！' },
   infiniteHearts: { en: '∞', zh: '∞' },
   sdkMode: { en: 'SDK Mode', zh: '广告SDK模式' },
   laserBanner: {

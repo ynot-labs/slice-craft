@@ -862,175 +862,295 @@ def build_ch2_to_5(r):
         "objects": [],
     }
 
-    # --- 1. ASMR CARVE (4 distinct rotating silhouettes: Twin Spires / Polygon Wedge / Triple Cake / Grand Pagoda) ---
+    # =========================================================================
+    # 1. ASMR CARVE — 5 Sculptural Silhouette Showpieces (Spiral Cake / Sundae / Twin Spires / Royal Trio / Diamond Pagoda)
+    # =========================================================================
     if arch == "asmr_carve":
-        variant = (lid // 5) % 4
+        asmr_variant_map = {
+            28: 2,  # Staggered Twin Spires (contrasts Lv.31 single-trunk Tree)
+            35: 0,  # Spiral Wedding Cake
+            45: 4,  # Sculpted Diamond Pagoda (contrasts Lv.47 Royal Crown!)
+            50: 3,  # Triple Pedestal Royal Fruit Cake (Mid-Campaign Celebration!)
+            55: 2,  # Staggered Twin Spires (contrasts Lv.52 Tree!)
+            65: 1,  # Giant Fruit Sundae
+            70: 3,  # Triple Pedestal Royal Cake (contrasts Lv.72 single-trunk Tree)
+            78: 1,  # Giant Fruit Sundae
+            85: 2,  # Staggered Twin Spires
+            90: 4,  # Sculpted Diamond Pagoda
+            95: 1,  # Giant Fruit Sundae
+        }
+        variant = asmr_variant_map.get(lid, lid % 5)
         base["staticWalls"] = [
             {"x": 26, "y": 632, "w": 80, "h": 14, "angleDeg": 32, "friction": 0.02, "role": "funnel"},
             {"x": 394, "y": 632, "w": 80, "h": 14, "angleDeg": -32, "friction": 0.02, "role": "funnel"},
         ]
-        if variant == 0 or lid == 50 or "双柱" in txt or "三座" in txt:
-            # Staggered Twin Polygon Spires
+        if variant == 0:
+            # 🍰 Asymmetric Spiral Zigzag Wedding Cake (S-curve silhouette!)
+            base["nameEn"] = f"Lv.{lid} Spiral Wedding Cake"
+            base["hintText"] = "S型错层千层蛋糕塔！找准斜角一刀贯穿整条脊柱！"
+            base["hintTextEn"] = "Zigzag S-curve cake spire — slice diagonally down the spine!"
+            base["staticWalls"].append({"x": 210, "y": 556, "w": 54, "h": 16, "angleDeg": 0, "friction": 0.03, "role": "pedestal"})
+            offsets = [0, -18, 16, -16, 14, -10, 0]
+            for i, ox in enumerate(offsets):
+                w = 216 - i * 16
+                bh = 44 if i < 6 else 54
+                y = 547 - 22 - i * 45 - (5 if i == 6 else 0)
+                verts = poly_triangle(max(82, w), bh, "up") if i == 6 else (poly_chamfer_rect(w, bh, 8) if i % 2 == 0 else poly_trapezoid(w - 18, w, bh))
+                otype = "frozen_shell" if (has_ice and i == 4) else ("multi_layer" if i % 2 == 0 else "jelly")
+                base["objects"].append(make_obj(f"spw_{i}", 210 + ox, y, w, bh, otype, "polygon", verts, color_idx=i + lid))
+        elif variant == 1:
+            # 🍧 Giant Ice Cream Sundae Carve (Inverted waffle cone + stacked giant round fruit scoops!)
+            base["nameEn"] = f"Lv.{lid} Giant Fruit Sundae"
+            base["hintText"] = "巨型水果冰淇淋圣代！劈开华夫甜筒释放满杯圆果球！"
+            base["hintTextEn"] = "Giant fruit sundae — cleave the waffle cone and fruit scoops!"
+            base["staticWalls"].append({"x": 210, "y": 556, "w": 26, "h": 16, "angleDeg": 0, "friction": 0.03, "role": "pedestal"})
+            base["objects"] += [
+                make_obj("cone_b", 210, 520, 152, 54, "multi_layer", "polygon", poly_trapezoid(152, 74, 54), color_idx=1),
+                make_obj("cone_t", 210, 464, 218, 54, "multi_layer", "polygon", poly_trapezoid(218, 152, 54), color_idx=0),
+                make_obj("sc_l", 142, 397, 74, 74, "sliceable", "polygon", poly_round(74, 74, 12), color_idx=2),
+                make_obj("sc_m", 218, 397, 74, 74, "jelly", "polygon", poly_round(74, 74, 12), color_idx=3),
+                make_obj("sc_r", 294, 397, 74, 74, "sliceable", "polygon", poly_round(74, 74, 12), color_idx=0),
+                make_obj("sc_u1", 176, 321, 72, 72, "jelly", "polygon", poly_round(72, 72, 12), color_idx=1),
+                make_obj("sc_u2", 252, 321, 72, 72, "sliceable", "polygon", poly_round(72, 72, 12), color_idx=3),
+                make_obj("cherry", 214, 250, 62, 62, "jelly", "polygon", poly_round(62, 62, 12), color_idx=2),
+            ]
+        elif variant == 2:
+            # 🏯 Staggered Twin Meme-Jelly Spires
             base["staticWalls"] += [
-                {"x": 124, "y": 554, "w": 42, "h": 16, "angleDeg": 0, "friction": 0.03, "role": "pedestal"},
-                {"x": 296, "y": 508, "w": 42, "h": 16, "angleDeg": 0, "friction": 0.03, "role": "pedestal"},
+                {"x": 124, "y": 554, "w": 36, "h": 16, "angleDeg": 0, "friction": 0.03, "role": "pedestal"},
+                {"x": 296, "y": 508, "w": 36, "h": 16, "angleDeg": 0, "friction": 0.03, "role": "pedestal"},
             ]
             for col_i, (cx, py) in enumerate([(124, 545), (296, 499)]):
                 for i in range(6):
-                    w = 134 - i * 8
+                    w = 132 - i * 8
                     y = py - 23 - i * 47
                     verts = poly_hexagon(w, 46) if (i + col_i) % 2 == 0 else poly_trapezoid(w - 16, w, 46)
                     base["objects"].append(make_obj(f"as2_{col_i}_{i}", cx, y, w, 46, "multi_layer" if i % 2 == 0 else "jelly", "polygon", verts, color_idx=i + lid + col_i * 2))
-        elif variant == 1:
-            # Sculpted Giant Octagon & Trapezoid Pagoda with Triangle Crown
-            base["staticWalls"].append({"x": 210, "y": 556, "w": 50, "h": 16, "angleDeg": 0, "friction": 0.03, "role": "pedestal"})
-            layers_n = 7 if lid >= 60 else 6
-            for i in range(layers_n):
-                w = 248 - i * 16
-                bh = 48 if i < layers_n - 1 else 62
-                y = 547 - 24 - i * 49 - (7 if i == layers_n - 1 else 0)
-                if i == layers_n - 1:
-                    verts = poly_triangle(max(86, w), bh, "up")
-                elif i % 2 == 0:
-                    verts = poly_trapezoid(w - 22, w, bh)
-                else:
-                    verts = poly_octagon(w, bh)
-                otype = "frozen_shell" if (has_ice and i == layers_n - 2) else ("multi_layer" if i % 2 == 0 else "jelly")
-                base["objects"].append(make_obj(f"asp_{i}", 210, y, w, bh, otype, "polygon", verts, color_idx=i + lid))
-        elif variant == 2:
-            # Triple Pedestal Celebration Cake
+        elif variant == 3:
+            # 👑 Triple Pedestal Royal Fruit Cake
             base["staticWalls"] += [
-                {"x": 86, "y": 532, "w": 36, "h": 14, "angleDeg": 0, "friction": 0.03, "role": "pedestal"},
-                {"x": 210, "y": 554, "w": 46, "h": 16, "angleDeg": 0, "friction": 0.03, "role": "pedestal"},
-                {"x": 334, "y": 532, "w": 36, "h": 14, "angleDeg": 0, "friction": 0.03, "role": "pedestal"},
+                {"x": 86, "y": 532, "w": 28, "h": 14, "angleDeg": 0, "friction": 0.03, "role": "pedestal"},
+                {"x": 210, "y": 554, "w": 34, "h": 16, "angleDeg": 0, "friction": 0.03, "role": "pedestal"},
+                {"x": 334, "y": 532, "w": 28, "h": 14, "angleDeg": 0, "friction": 0.03, "role": "pedestal"},
             ]
             for ti, (cx, py, n) in enumerate([(86, 524, 4), (210, 545, 6), (334, 524, 4)]):
                 for i in range(n):
                     w = (128 if ti == 1 else 84) - i * 8
                     y = py - 22 - i * 45
-                    verts = poly_triangle(w, 44, "up") if i == n - 1 else (poly_hexagon(w, 44) if i % 2 == 0 else poly_octagon(w, 44))
-                    base["objects"].append(make_obj(f"ast_{ti}_{i}", cx, y, w, 44, "multi_layer" if i % 2 == 0 else "jelly", "polygon", verts, color_idx=i + ti + lid))
+                    is_fruit_cap = (i == n - 1 and ti != 1)
+                    if is_fruit_cap:
+                        verts, bw, bh, yy = poly_round(62, 62, 12), 62, 62, y - 9
+                    elif i == n - 1:
+                        verts, bw, bh, yy = poly_triangle(w, 44, "up"), w, 44, y
+                    else:
+                        verts = poly_hexagon(w, 44) if i % 2 == 0 else poly_trapezoid(w - 12, w, 44)
+                        bw, bh, yy = w, 44, y
+                    base["objects"].append(make_obj(f"ast_{ti}_{i}", cx, yy, bw, bh, "multi_layer" if i % 2 == 0 else "jelly", "polygon", verts, color_idx=i + ti + lid))
         else:
-            # Off-center Leaning Giant Polygon Stack (mirrored on odd/even)
-            base["staticWalls"].append({"x": 168, "y": 556, "w": 48, "h": 16, "angleDeg": 0, "friction": 0.03, "role": "pedestal"})
-            for i in range(7):
-                w = 224 - i * 14
-                y = 547 - 22 - i * 45
-                verts = poly_pentagon(w, 44) if i == 6 else (poly_trapezoid(w - 18, w, 44) if i % 2 == 0 else poly_hexagon(w, 44))
-                base["objects"].append(make_obj(f"asl_{i}", 168 + i * 5, y, w, 44, "multi_layer" if i % 2 == 0 else "jelly", "polygon", verts, color_idx=i + lid))
-            if lid % 2 == 1:
-                mirror_level(base)
+            # 💎 Sculpted Giant Diamond & Pagoda Carve
+            base["staticWalls"].append({"x": 210, "y": 556, "w": 36, "h": 16, "angleDeg": 0, "friction": 0.03, "role": "pedestal"})
+            layers_n = 7 if lid >= 60 else 6
+            for i in range(layers_n):
+                w = 244 - i * 18
+                bh = 46 if i < layers_n - 1 else 62
+                y = 547 - 23 - i * 47 - (8 if i == layers_n - 1 else 0)
+                if i == layers_n - 1:
+                    verts = poly_diamond(max(84, w), bh)
+                elif i % 2 == 0:
+                    verts = poly_trapezoid(w - 22, w, bh)
+                else:
+                    verts = poly_hexagon(w, bh)
+                otype = "frozen_shell" if (has_ice and i == layers_n - 2) else ("multi_layer" if i % 2 == 0 else "jelly")
+                base["objects"].append(make_obj(f"asp_{i}", 210, y, w, bh, otype, "polygon", verts, color_idx=i + lid))
         return base
 
-    # --- 2. AVALANCHE (6 distinct silhouettes: Seesaw / 3-Domino Stair / Split Ridge / Pyramid / Cantilever Cliff / Mixed Fortress) ---
+    # =========================================================================
+    # 2. AVALANCHE — 6 Iconic Sculptures (Castle Bridge / Sundae Trio / Fruit Tree / Rocket / Crown / Twin Seesaw)
+    # =========================================================================
     if arch == "avalanche":
         base["staticWalls"] = [
             {"x": 28, "y": 626, "w": 84, "h": 14, "angleDeg": 32, "friction": 0.02, "role": "funnel"},
             {"x": 392, "y": 626, "w": 84, "h": 14, "angleDeg": -32, "friction": 0.02, "role": "funnel"},
         ]
+
+        # ⚖️ Seesaw Balance Avalanche (Lv.61, Lv.66, Lv.87)
         if has_seesaw:
-            base["seesaws"].append({"id": "ss1", "x": 210, "y": 510, "w": 264, "h": 14, "angleDeg": 0, "friction": 0.04})
+            base["seesaws"].append({"id": "ss1", "x": 210, "y": 510, "w": 268, "h": 14, "angleDeg": 0, "friction": 0.04})
             def tf(r_i, c_i):
                 if has_ice and r_i == 0: return "frozen_shell"
                 if has_hard and r_i == 3: return "hard_shell"
                 return "jelly" if (r_i + c_i) % 2 == 0 else "sliceable"
-            base["objects"] += make_poly_grid("ssl", 2, 4, 134, 502, 46, 40, gap=1.0, start_color=lid, friction=0.28, type_fn=tf, shape_fn=lambda r_i, c_i: shA if r_i % 2 == 0 else shB)
-            base["objects"] += make_poly_grid("ssr", 2, 4, 286, 502, 46, 40, gap=1.0, start_color=lid + 2, friction=0.28, type_fn=tf, shape_fn=lambda r_i, c_i: shB if r_i % 2 == 0 else shA)
+            base["objects"] += make_poly_grid("ssl", 2, 4, 134, 502, 48, 44, gap=1.0, start_color=lid, friction=0.24, type_fn=tf, shape_fn=lambda r_i, c_i: "oct" if r_i % 2 == 0 else shA)
+            base["objects"] += make_poly_grid("ssr", 2, 4, 286, 502, 48, 44, gap=1.0, start_color=lid + 2, friction=0.24, type_fn=tf, shape_fn=lambda r_i, c_i: shB if r_i % 2 == 0 else "oct")
             return base
 
-        if any(k in txt for k in ("三连", "四座", "多米诺")):
-            for ti, (cx, py, rh) in enumerate([(94, 542, 4), (210, 514, 5), (326, 486, 5)]):
-                base["staticWalls"].append({"x": cx, "y": py, "w": 36, "h": 14, "angleDeg": 0, "friction": 0.03, "role": "pedestal"})
-                base["objects"].append(make_obj(f"db_{ti}", cx, py - 24, 94, 34, "multi_layer", "polygon", poly_trapezoid(82, 94, 34), color_idx=ti + lid, friction=0.30))
-                base["objects"] += make_poly_grid(f"dom_{ti}", 2, rh - 1, cx, py - 42, 44, 38, gap=1.0, start_color=ti + lid, friction=0.26, shape_fn=lambda r_i, c_i, top=rh - 2: "tri" if r_i == top else shA)
-            if lid % 2 == 0:
+        # 🏰 Castle Twin-Gate Drawbridge (Lv.21, Lv.37, Lv.57, Lv.75)
+        if lid in (21, 37, 57, 75):
+            base["nameEn"] = f"Lv.{lid} Fruit Castle Bridge"
+            base["hintText"] = "双塔吊桥城堡！劈断中间彩虹吊桥，整座城堡向心坍塌！"
+            base["hintTextEn"] = "Twin-tower castle! Cut the center drawbridge to collapse both spires!"
+            base["pegs"] = [{"x": 96, "y": 518, "r": 11}, {"x": 324, "y": 518, "r": 11}]
+            base["objects"] += [
+                make_obj("bridge_main", 210, 484, 294, 38, "multi_layer", "polygon", poly_chamfer_rect(294, 38, 8), color_idx=lid, friction=0.30),
+                make_obj("lt_1", 104, 439, 64, 48, "frozen_shell" if has_ice else "jelly", "polygon", poly_hexagon(64, 48), color_idx=0),
+                make_obj("lt_2", 104, 389, 58, 48, "sliceable", "polygon", poly_round(58, 48, 12), color_idx=1),
+                make_obj("lt_3", 104, 338, 62, 50, "hard_shell" if has_hard else "multi_layer", "polygon", poly_triangle(62, 50, "up"), color_idx=2),
+                make_obj("rt_1", 316, 439, 64, 48, "frozen_shell" if has_ice else "jelly", "polygon", poly_hexagon(64, 48), color_idx=2),
+                make_obj("rt_2", 316, 389, 58, 48, "sliceable", "polygon", poly_round(58, 48, 12), color_idx=3),
+                make_obj("cm_1", 178, 434, 58, 58, "sliceable", "polygon", poly_round(58, 58, 12), color_idx=3),
+                make_obj("cm_2", 242, 434, 58, 58, "sliceable", "polygon", poly_round(58, 58, 12), color_idx=0),
+                make_obj("cm_3", 210, 374, 68, 60, "hard_shell" if (has_hard and lid == 21) else "jelly", "polygon", poly_trapezoid(52, 68, 56) if (has_hard and lid == 21) else poly_round(68, 60, 12), color_idx=1),
+            ]
+            if lid == 75:
+                # Asymmetric fairytale fortress keep on left spire (contrasts Lv.72 symmetric Christmas Tree!)
+                base["objects"].append(make_obj("lt_4", 104, 286, 54, 50, "jelly", "polygon", poly_diamond(54, 50), color_idx=3))
+            else:
+                base["objects"].append(make_obj("rt_3", 316, 338, 62, 50, "hard_shell" if has_hard else "multi_layer", "polygon", poly_triangle(62, 50, "up"), color_idx=0))
+            if has_windmill:
+                base["windmills"].append({"id": "wm_cas", "x": 210, "y": 582, "bladeLength": 112, "bladeWidth": 12, "angularSpeed": 1.65, "initialAngleDeg": 15})
+            return base
+
+        # 🍧 Triple Ice Cream Sundae Dominoes (Lv.25, Lv.82)
+        if lid in (25, 82):
+            base["nameEn"] = f"Lv.{lid} Triple Sundae Cones"
+            base["hintText"] = "三连冰淇淋果球塔！斜切甜筒底座，三塔连锁倾倒滚进粉碎机！"
+            base["hintTextEn"] = "Triple fruit sundae towers — slice the cones diagonally to topple all scoops!"
+            for ti, (cx, py, scoops) in enumerate([(92, 540, 3), (210, 512, 4), (328, 484, 4)]):
+                base["staticWalls"].append({"x": cx, "y": py, "w": 20, "h": 14, "angleDeg": 0, "friction": 0.03, "role": "pedestal"})
+                base["objects"].append(make_obj(f"ic_c_{ti}", cx, py - 33, 88, 50, "multi_layer", "polygon", poly_trapezoid(88, 46, 50), color_idx=ti + 1, friction=0.22))
+                cur_y = py - 59.5
+                for si in range(scoops):
+                    sz = 54 - si * 4
+                    sy = cur_y - sz * 0.5
+                    cur_y -= sz + 1.5
+                    otype = "frozen_shell" if (lid == 82 and si == 1 and ti == 1) else ("sliceable" if si % 2 == 0 else "jelly")
+                    base["objects"].append(make_obj(f"ic_s_{ti}_{si}", cx, sy, sz, sz, otype, "polygon", poly_round(sz, sz, 12), color_idx=ti + si + lid))
+            if lid == 82:
                 mirror_level(base)
             return base
 
-        if "分流" in txt:
-            base["staticWalls"] += [
-                {"x": 182, "y": 566, "w": 76, "h": 14, "angleDeg": -32, "friction": 0.02, "role": "ramp"},
-                {"x": 238, "y": 566, "w": 76, "h": 14, "angleDeg": 32, "friction": 0.02, "role": "ramp"},
-                {"x": 210, "y": 510, "w": 64, "h": 14, "angleDeg": 0, "friction": 0.03, "role": "pedestal"},
+        # 🎄 Tiered Fruit Christmas Tree (Lv.31, Lv.52, Lv.72, Lv.91)
+        if lid in (31, 52, 72, 91):
+            base["nameEn"] = f"Lv.{lid} Fruit Ornament Tree"
+            base["hintText"] = "水果圣诞树！劈开底部礼盒底座，整棵果树与圆果装饰一起坍塌！"
+            base["hintTextEn"] = "Fruit Christmas Tree! Split the base gift beam to collapse the entire tree!"
+            base["pegs"] = [{"x": 124, "y": 548, "r": 10}, {"x": 296, "y": 548, "r": 10}]
+            base["objects"] += [
+                make_obj("tree_base", 210, 518, 212, 36, "multi_layer", "polygon", poly_chamfer_rect(212, 36, 7), color_idx=1, friction=0.20),
+                make_obj("bough1", 210, 476, 246, 38, "multi_layer", "polygon", poly_trapezoid(202, 246, 38), color_idx=3, friction=0.14),
+                make_obj("bough2", 210, 388, 184, 38, "frozen_shell" if (has_ice and lid == 31) else "multi_layer", "polygon", poly_trapezoid(142, 184, 38), color_idx=3, friction=0.14),
+                make_obj("bough3", 210, 302, 122, 38, "hard_shell" if has_hard else "jelly", "polygon", poly_trapezoid(80, 122, 38), color_idx=2, friction=0.14),
+                make_obj("tree_top", 210, 250, 76, 58, "jelly", "polygon", poly_triangle(76, 58, "up"), color_idx=1, friction=0.14),
+                make_obj("orn1", 126, 432, 46, 46, "sliceable", "polygon", poly_round(46, 46, 12), color_idx=0, friction=0.10),
+                make_obj("orn2", 210, 432, 46, 46, "sliceable", "polygon", poly_round(46, 46, 12), color_idx=2, friction=0.10),
+                make_obj("orn3", 294, 432, 46, 46, "sliceable", "polygon", poly_round(46, 46, 12), color_idx=1, friction=0.10),
+                make_obj("orn4", 162, 346, 44, 44, "sliceable", "polygon", poly_round(44, 44, 12), color_idx=3, friction=0.10),
+                make_obj("orn5", 258, 346, 44, 44, "sliceable", "polygon", poly_round(44, 44, 12), color_idx=0, friction=0.10),
             ]
-            base["objects"].append(make_obj("sp_base", 210, 482, 222, 40, "multi_layer", "polygon", poly_trapezoid(200, 222, 40), color_idx=3, friction=0.30))
-            base["objects"] += make_poly_grid("spg", 4, 4, 210, 461, 50, 40, gap=1.0, start_color=lid, friction=0.26, shape_fn=lambda r_i, c_i: shA if (r_i + c_i) % 2 == 0 else shB)
             return base
 
-        if "金字塔" in txt or "悬挑" in txt:
-            # Asymmetric Cantilever or Grand Polygon Pyramid
-            if "悬挑" in txt:
-                base["staticWalls"].append({"x": 148, "y": 532, "w": 60, "h": 16, "angleDeg": 0, "friction": 0.03, "role": "pedestal"})
-                base["objects"].append(make_obj("cant_b", 210, 502, 246, 40, "multi_layer", "polygon", poly_trapezoid(226, 246, 40), color_idx=lid, friction=0.32))
-                base["objects"] += make_poly_grid("cl", 2, 3, 142, 481, 52, 42, gap=1.0, start_color=lid, friction=0.28,
-                    type_fn=lambda r_i, c_i: "frozen_shell" if (has_ice and r_i == 0) else "sliceable",
-                    shape_fn=lambda r_i, c_i: shA)
-                base["objects"] += make_poly_grid("cr", 2, 4, 268, 481, 52, 42, gap=1.0, start_color=lid + 2, friction=0.26,
-                    type_fn=lambda r_i, c_i: "hard_shell" if (has_hard and r_i == 3) else "jelly",
-                    shape_fn=lambda r_i, c_i: shB)
-                if has_windmill:
-                    base["windmills"].append({"id": "wm_c", "x": 220, "y": 600, "bladeLength": 112, "bladeWidth": 12, "angularSpeed": 1.65, "initialAngleDeg": 15})
-                if lid % 2 == 1:
-                    mirror_level(base)
-                return base
-            else:
-                base["staticWalls"].append({"x": 210, "y": 544, "w": 64, "h": 16, "angleDeg": 0, "friction": 0.03, "role": "pedestal"})
-                base["objects"].append(make_obj("pyr_b", 210, 514, 232, 42, "multi_layer", "polygon", poly_trapezoid(212, 232, 42), color_idx=lid, friction=0.32))
-                for r_i, cols_n in enumerate([5, 4, 3, 2, 1]):
-                    by = 492 - r_i * 41
-                    base["objects"] += make_poly_grid(
-                        f"pyr_{r_i}", cols_n, 1, 210, by, 44, 40, gap=1.0, start_color=r_i + lid, friction=0.28,
-                        type_fn=lambda _r, c_i, ri=r_i: "hard_shell" if (has_hard and ri >= 2 and c_i == 0) else "sliceable",
-                        shape_fn=lambda _r, _c, ri=r_i: "tri" if ri == 4 else (shA if ri % 2 == 0 else shB),
-                    )
-                return base
+        # 🚀 Fruit Rocket Launchpad (Lv.41, Lv.97)
+        if lid in (41, 97):
+            base["nameEn"] = f"Lv.{lid} Fruit Rocket Launchpad"
+            base["hintText"] = "水果火箭发射台！切开底座释放梁，火箭三箭齐发冲进粉碎机！"
+            base["hintTextEn"] = "Fruit Rocket Launchpad! Slice the base clamp in half to launch all boosters!"
+            base["pegs"] = [
+                {"x": 108, "y": 546, "r": 10},
+                {"x": 312, "y": 546, "r": 10},
+            ]
+            base["objects"] += [
+                make_obj("r_clamp", 210, 514, 244, 40, "multi_layer", "polygon", poly_chamfer_rect(244, 40, 8), color_idx=0, friction=0.26),
+                make_obj("r_core1", 210, 467, 76, 50, "jelly", "polygon", poly_chamfer_rect(76, 50, 7), color_idx=2),
+                make_obj("r_core2", 210, 415, 62, 50, "sliceable", "polygon", poly_round(62, 50, 12), color_idx=3),
+                make_obj("r_core3", 210, 363, 76, 50, "jelly", "polygon", poly_hexagon(76, 50), color_idx=1),
+                make_obj("r_nose", 210, 303, 80, 68, "multi_layer", "polygon", poly_triangle(80, 68, "up"), color_idx=0),
+                make_obj("r_bl1", 126, 467, 52, 50, "sliceable", "polygon", poly_round(52, 50, 12), color_idx=1),
+                make_obj("r_bl2", 126, 415, 50, 48, "jelly", "polygon", poly_triangle(50, 48, "up"), color_idx=3),
+                make_obj("r_br1", 294, 467, 52, 50, "sliceable", "polygon", poly_round(52, 50, 12), color_idx=2),
+                make_obj("r_br2", 294, 415, 50, 48, "jelly", "polygon", poly_triangle(50, 48, "up"), color_idx=0),
+            ]
+            return base
 
-        # Material-Rich Polygon Fortress Avalanche (alternating shifted pedestal left/right/center!)
-        cx = 186 if lid % 3 == 1 else (234 if lid % 3 == 2 else 210)
-        base["staticWalls"].append({"x": cx, "y": 544, "w": 62, "h": 16, "angleDeg": 0, "friction": 0.03, "role": "pedestal"})
-        base["objects"].append(make_obj("av_b", cx, 514, 224, 42, "multi_layer", "polygon", poly_trapezoid(204, 224, 42), color_idx=lid, friction=0.32))
-        if has_windmill:
-            base["windmills"].append({"id": "wm_av", "x": cx, "y": 606, "bladeLength": 116, "bladeWidth": 12, "angularSpeed": 1.6, "initialAngleDeg": 15})
-        def av_type(r_i, c_i):
-            if "全材质" in txt: return ["sliceable", "jelly", "frozen_shell", "hard_shell"][(r_i + c_i) % 4]
-            if has_hard and r_i >= 3: return "hard_shell"
-            if has_ice and r_i in (1, 3): return "frozen_shell"
-            return "jelly" if (r_i + c_i) % 2 == 0 else "sliceable"
-        base["objects"] += make_poly_grid("av", 4, 5, cx, 492, 50, 40, gap=1.0, start_color=lid, friction=0.28, type_fn=av_type, shape_fn=lambda r_i, c_i: "tri" if r_i == 4 else (shA if r_i % 2 == 0 else shB))
+        # 👑 Royal Fruit Crown Trio (Lv.47 & fallback avalanches)
+        base["nameEn"] = f"Lv.{lid} Royal Fruit Crown"
+        base["hintText"] = "皇冠水果宝石座！劈开底座头箍，三叉宝石与圆果一起滚落！"
+        base["hintTextEn"] = "Royal Fruit Crown! Cleave the headband to tumble all jewels and fruits!"
+        base["staticWalls"].append({"x": 210, "y": 546, "w": 60, "h": 16, "angleDeg": 0, "friction": 0.03, "role": "pedestal"})
+        base["objects"] += [
+            make_obj("cr_band", 210, 515, 286, 42, "multi_layer", "polygon", poly_trapezoid(266, 286, 42), color_idx=1, friction=0.30),
+            make_obj("cr_pL", 96, 460, 48, 66, "jelly", "polygon", poly_trapezoid(32, 48, 66), color_idx=0),
+            make_obj("cr_f1", 148, 469, 46, 46, "sliceable", "polygon", poly_round(46, 46, 12), color_idx=3),
+            make_obj("cr_pM", 210, 451, 62, 82, "multi_layer", "polygon", poly_hexagon(62, 82), color_idx=2),
+            make_obj("cr_f2", 272, 469, 46, 46, "sliceable", "polygon", poly_round(46, 46, 12), color_idx=0),
+            make_obj("cr_pR", 324, 460, 48, 66, "jelly", "polygon", poly_trapezoid(32, 48, 66), color_idx=3),
+            make_obj("cr_f3", 210, 380, 56, 56, "sliceable", "polygon", poly_round(56, 56, 12), color_idx=1),
+        ]
+        if lid % 2 == 0:
+            mirror_level(base)
         return base
 
-    # --- 3. ACTIVE SQUEEZE (5 distinct layouts: Center Bidirectional / Bumper Single / Asymmetric Single Cliff / Staggered Dual / Steel Maze) ---
+    # =========================================================================
+    # 3. ACTIVE SQUEEZE — 4 Truly Distinct Press Geometries (V-Juicer / Center Jack / Bumper Cliff / Angled Steel Guard)
+    # =========================================================================
     if arch == "active_squeeze":
         trig = "after_second_cut" if has_delayed else "on_start"
+
+        # Center Bidirectional Hydraulic Jack (Lv.81, Lv.86, Lv.92)
         if has_center_hyd:
             base["staticWalls"] = [
-                {"x": 28, "y": 290, "w": 16, "h": 460, "angleDeg": 0, "friction": 0.02, "role": "hopper_wall"},
-                {"x": 392, "y": 290, "w": 16, "h": 460, "angleDeg": 0, "friction": 0.02, "role": "hopper_wall"},
-                {"x": 58, "y": 585, "w": 124, "h": 14, "angleDeg": 30, "friction": 0.02, "role": "funnel"},
-                {"x": 362, "y": 585, "w": 124, "h": 14, "angleDeg": -30, "friction": 0.02, "role": "funnel"},
+                {"x": 22, "y": 290, "w": 14, "h": 460, "angleDeg": 0, "friction": 0.02, "role": "hopper_wall"},
+                {"x": 398, "y": 290, "w": 14, "h": 460, "angleDeg": 0, "friction": 0.02, "role": "hopper_wall"},
+                {"x": 46, "y": 592, "w": 96, "h": 14, "angleDeg": 32, "friction": 0.02, "role": "funnel"},
+                {"x": 374, "y": 592, "w": 96, "h": 14, "angleDeg": -32, "friction": 0.02, "role": "funnel"},
             ]
             base["pegs"] = [
-                {"x": 62, "y": 482, "r": 10}, {"x": 164, "y": 482, "r": 10},
-                {"x": 256, "y": 482, "r": 10}, {"x": 358, "y": 482, "r": 10},
+                {"x": 42, "y": 484, "r": 9}, {"x": 182, "y": 484, "r": 9},
+                {"x": 238, "y": 484, "r": 9}, {"x": 378, "y": 484, "r": 9},
             ]
             base["squeezeWalls"] = [
-                {"side": "right", "x": 198, "y": 310, "w": 18, "h": 270, "angleDeg": 0, "targetX": 158, "speed": 0.42, "maxPressure": 18, "trigger": trig, "centerMounted": True},
-                {"side": "left", "x": 222, "y": 310, "w": 18, "h": 270, "angleDeg": 0, "targetX": 262, "speed": 0.42, "maxPressure": 18, "trigger": trig, "centerMounted": True},
+                {"side": "right", "x": 198, "y": 310, "w": 16, "h": 270, "angleDeg": 0, "targetX": 170, "speed": 0.36, "maxPressure": 18, "trigger": trig, "centerMounted": True},
+                {"side": "left", "x": 222, "y": 310, "w": 16, "h": 270, "angleDeg": 0, "targetX": 250, "speed": 0.36, "maxPressure": 18, "trigger": trig, "centerMounted": True},
             ]
             if has_steel:
                 base["steelPlates"] = [
-                    {"x": 114, "y": 220, "w": 78, "h": 14, "angleDeg": 0},
-                    {"x": 306, "y": 220, "w": 78, "h": 14, "angleDeg": 0},
+                    {"x": 112, "y": 135, "w": 72, "h": 12, "angleDeg": -16},
+                    {"x": 308, "y": 135, "w": 72, "h": 12, "angleDeg": 16},
                 ]
-            base["objects"].append(make_obj("ckL", 113, 450, 136, 42, "multi_layer", "polygon", poly_trapezoid(120, 136, 42), color_idx=3, friction=0.34))
-            base["objects"].append(make_obj("ckR", 307, 450, 136, 42, "multi_layer", "polygon", poly_trapezoid(120, 136, 42), color_idx=1, friction=0.34))
+            base["objects"].append(make_obj("ckL", 112, 452, 148, 38, "multi_layer", "polygon", poly_trapezoid(134, 148, 38), color_idx=3, friction=0.22))
+            base["objects"].append(make_obj("ckR", 308, 452, 148, 38, "multi_layer", "polygon", poly_trapezoid(134, 148, 38), color_idx=1, friction=0.22))
             tf = lambda r_i, c_i: "frozen_shell" if (has_ice and r_i == 1) else "jelly"
-            base["objects"] += make_poly_grid("cl", 2, 4, 113, 428, 56, 44, gap=1.0, start_color=lid, friction=0.24, type_fn=tf, shape_fn=lambda r_i, c_i: shA)
-            base["objects"] += make_poly_grid("cr", 2, 4, 307, 428, 56, 44, gap=1.0, start_color=lid + 2, friction=0.24, type_fn=tf, shape_fn=lambda r_i, c_i: shB)
+            base["objects"] += make_poly_grid("cl", 2, 4, 112, 430, 46, 46, gap=2.0, start_color=lid, friction=0.12, type_fn=tf, shape_fn=lambda r_i, c_i: "hex" if r_i % 2 == 0 else "pent")
+            base["objects"] += make_poly_grid("cr", 2, 4, 308, 430, 46, 46, gap=2.0, start_color=lid + 2, friction=0.12, type_fn=tf, shape_fn=lambda r_i, c_i: "pent" if r_i % 2 == 0 else "hex")
             return base
 
-        if has_bumper or "单侧" in txt or lid % 3 == 1:
-            # Asymmetric Single-Side Mega-Piston against Right Bumper/Wall (alternates Left/Right!)
+        # 🗜️ Diagonal V-Press Fruit Juicer (Lv.22, Lv.30, Lv.40, Lv.58, Lv.77, Lv.94)
+        if lid in (22, 30, 40, 58, 77, 94):
+            base["nameEn"] = f"Lv.{lid} Diagonal V-Press Juicer"
+            base["hintText"] = "V型斜压榨汁机！切开底塞，双斜液压把整舱圆果挤成喷泉！"
+            base["hintTextEn"] = "V-Shaped Hydraulic Juicer! Cut the plug to blast rolling fruits out!"
+            base["staticWalls"] = [
+                {"x": 44, "y": 584, "w": 116, "h": 14, "angleDeg": 32, "friction": 0.02, "role": "funnel"},
+                {"x": 376, "y": 584, "w": 116, "h": 14, "angleDeg": -32, "friction": 0.02, "role": "funnel"},
+            ]
+            spd = 0.56 if diff == "bonus" else 0.44
+            base["squeezeWalls"] = [
+                {"side": "left", "x": 58, "y": 310, "w": 22, "h": 290, "angleDeg": -12, "targetX": 122, "speed": spd, "maxPressure": 18, "trigger": trig},
+                {"side": "right", "x": 362, "y": 310, "w": 22, "h": 290, "angleDeg": 12, "targetX": 298, "speed": spd, "maxPressure": 18, "trigger": trig},
+            ]
+            base["pegs"] = [{"x": 136, "y": 484, "r": 11}, {"x": 284, "y": 484, "r": 11}]
+            if has_steel:
+                base["steelPlates"] = [{"x": 210, "y": 145, "w": 106, "h": 12, "angleDeg": 0}]
+            base["objects"].append(make_obj("vj_plug", 210, 452, 186, 40, "multi_layer", "polygon", poly_trapezoid(166, 186, 40), color_idx=lid, friction=0.30))
+            rows_n = 5 if diff == "bonus" else 4
+            base["objects"] += make_poly_grid(
+                "vjf", 3, rows_n, 210, 430, 52, 52, gap=1.0, start_color=lid, friction=0.18,
+                type_fn=lambda r_i, c_i: "frozen_shell" if (has_ice and r_i == 1 and c_i == 1) else "jelly",
+                shape_fn=lambda r_i, c_i: "oct",
+            )
+            return base
+
+        # Asymmetric Single Mega-Piston against Right Bumper/Wall (also Lv.24 to contrast Lv.22 V-Press!)
+        if has_bumper or "单侧" in txt or lid % 3 == 1 or lid == 24:
             base["staticWalls"] = [
                 {"x": 348, "y": 295, "w": 20, "h": 340, "angleDeg": 4, "friction": 0.02, "restitution": 0.9 if has_bumper else 0.05, "role": "bumper" if has_bumper else "hopper_wall"},
                 {"x": 62, "y": 570, "w": 150, "h": 14, "angleDeg": 30, "friction": 0.02, "role": "funnel"},
@@ -1040,25 +1160,25 @@ def build_ch2_to_5(r):
                 {"side": "left", "x": 76, "y": 305, "w": 26, "h": 300, "angleDeg": -4, "targetX": 172, "speed": 0.52, "maxPressure": 18, "trigger": trig}
             ]
             base["pegs"] = [{"x": 144, "y": 476, "r": 11}, {"x": 302, "y": 476, "r": 11}]
-            base["objects"].append(make_obj("ks_s", 224, 442, 198, 44, "multi_layer", "polygon", poly_trapezoid(182, 198, 44), color_idx=lid, friction=0.34))
-            base["objects"] += make_poly_grid("sqs", 3, 5 if diff == "bonus" else 4, 224, 419, 58, 44, gap=1.0, start_color=lid, friction=0.25,
+            base["objects"].append(make_obj("ks_s", 224, 442, 198, 44, "multi_layer", "polygon", poly_trapezoid(182, 198, 44), color_idx=lid, friction=0.32))
+            base["objects"] += make_poly_grid("sqs", 3, 5 if diff == "bonus" else 4, 224, 419, 58, 46, gap=1.0, start_color=lid, friction=0.22,
                 type_fn=lambda r_i, c_i: "hard_shell" if (has_hard and r_i == 2 and c_i == 1) else ("frozen_shell" if (has_ice and r_i == 1) else "jelly"),
-                shape_fn=lambda r_i, c_i: shA if r_i % 2 == 0 else shB)
+                shape_fn=lambda r_i, c_i: shA if r_i % 2 == 0 else ("hex" if lid == 24 else "oct"))
             if has_steel:
-                base["steelPlates"] = [{"x": 224, "y": 260, "w": 96, "h": 14, "angleDeg": -16}]
+                base["steelPlates"] = [{"x": 224, "y": 172, "w": 96, "h": 12, "angleDeg": -18}]
             if has_windmill:
                 base["windmills"].append({"id": "wm_s", "x": 210, "y": 568, "bladeLength": 110, "bladeWidth": 12, "angularSpeed": 1.8, "initialAngleDeg": 0})
             if lid % 2 == 0:
                 mirror_level(base)
             return base
 
-        # Dual Hydraulic Squeeze (Staggered or Steel Maze) with Polygon Blocks
+        # Dual Hydraulic Press with Outer Angled Steel Guards (never inside block drop zone!)
         base["staticWalls"] = [
             {"x": 58, "y": 570, "w": 150, "h": 14, "angleDeg": 30, "friction": 0.02, "role": "funnel"},
             {"x": 362, "y": 570, "w": 150, "h": 14, "angleDeg": -30, "friction": 0.02, "role": "funnel"},
         ]
-        stagger = 28 if ("错位" in txt or lid in (22, 69)) else 0
-        spd = 0.6 if diff == "bonus" else 0.48
+        stagger = 24 if ("错位" in txt or lid == 69) else 0
+        spd = 0.56 if diff == "bonus" else 0.46
         base["squeezeWalls"] = [
             {"side": "left", "x": 64, "y": 305 - stagger, "w": 24, "h": 290, "angleDeg": -5, "targetX": 148, "speed": spd, "maxPressure": 18, "trigger": trig},
             {"side": "right", "x": 356, "y": 305 + stagger, "w": 24, "h": 290, "angleDeg": 5, "targetX": 272, "speed": spd, "maxPressure": 18, "trigger": trig},
@@ -1067,59 +1187,109 @@ def build_ch2_to_5(r):
         if has_windmill:
             base["windmills"].append({"id": "wm_sq", "x": 210, "y": 568, "bladeLength": 110, "bladeWidth": 12, "angularSpeed": 1.8, "initialAngleDeg": 0})
         if has_steel:
-            if "铁板阵" in txt or lid == 74:
-                base["steelPlates"] = [
-                    {"x": 154, "y": 245, "w": 92, "h": 14, "angleDeg": -10},
-                    {"x": 266, "y": 335, "w": 92, "h": 14, "angleDeg": 10},
-                    {"x": 154, "y": 405, "w": 84, "h": 14, "angleDeg": -10},
-                ]
-            else:
-                base["steelPlates"] = [
-                    {"x": 145, "y": 282, "w": 86, "h": 14, "angleDeg": -12},
-                    {"x": 275, "y": 362, "w": 86, "h": 14, "angleDeg": 12},
-                ]
-        base["objects"].append(make_obj("ks1", 210, 437, 232, 46, "multi_layer", "polygon", poly_trapezoid(212, 232, 46), color_idx=3, friction=0.36))
+            base["steelPlates"] = [
+                {"x": 138, "y": 176, "w": 78, "h": 12, "angleDeg": -22},
+                {"x": 282, "y": 176, "w": 78, "h": 12, "angleDeg": 22},
+            ]
+        base["objects"].append(make_obj("ks1", 210, 437, 232, 46, "multi_layer", "polygon", poly_trapezoid(212, 232, 46), color_idx=3, friction=0.34))
         rows_n = 6 if diff == "bonus" else 4
-        base["objects"] += make_poly_grid("sq", 4, rows_n, 210, 413, 52, 42, gap=1.0, start_color=lid, friction=0.25,
+        base["objects"] += make_poly_grid("sq", 4, rows_n, 210, 413, 52, 44, gap=1.0, start_color=lid, friction=0.22,
             type_fn=lambda r_i, c_i: "hard_shell" if (has_hard and r_i == 2 and c_i in (1, 2)) else ("frozen_shell" if (has_ice and r_i == 1 and c_i in (1, 2)) else "jelly"),
-            shape_fn=lambda r_i, c_i: shA if r_i % 2 == 0 else shB)
+            shape_fn=lambda r_i, c_i: "oct" if r_i % 2 == 0 else shB)
         return base
 
-    # --- 4. HOPPER OVERFLOW (4 distinct silhouettes: Staggered Twin Chute / Off-Center Chute / Stepped Narrow Throat / Wide V-Polygon Dam) ---
+    # =========================================================================
+    # 4. HOPPER OVERFLOW — 4 Radically Distinct Chute Architectures (Hourglass / 3-Tier Waterfall / Staggered Dual / Centennial Flood)
+    # =========================================================================
     if arch == "hopper_overflow":
         is_25 = ("2.5屏" in txt or diff in ("hard", "super_hard") or lid >= 60)
         is_3 = (lid == 100 or "3屏" in txt)
         base["hopperHeight"] = 1480 if is_3 else (1060 if is_25 else 700)
 
+        # ⏳ Hourglass Twin-Funnel Hopper (Lv.23, Lv.32, Lv.53, Lv.76, Lv.96)
+        if lid in (23, 32, 53, 76, 96):
+            base["nameEn"] = f"Lv.{lid} Hourglass Fruit Funnel"
+            base["hintText"] = "沙漏双锥料仓！切开细腰底塞，上仓圆果高速冲破下层障碍！"
+            base["hintTextEn"] = "Hourglass Fruit Funnel! Slice the narrow waist plug to unleash the flood!"
+            base["staticWalls"] = [
+                {"x": 42, "y": -220, "w": 16, "h": 1120, "angleDeg": 0, "friction": 0.02, "role": "hopper_wall"},
+                {"x": 378, "y": -220, "w": 16, "h": 1120, "angleDeg": 0, "friction": 0.02, "role": "hopper_wall"},
+                {"x": 74, "y": 392, "w": 106, "h": 14, "angleDeg": 36, "friction": 0.01, "role": "funnel"},
+                {"x": 346, "y": 392, "w": 106, "h": 14, "angleDeg": -36, "friction": 0.01, "role": "funnel"},
+                {"x": 36, "y": 608, "w": 96, "h": 14, "angleDeg": 32, "friction": 0.01, "role": "funnel"},
+                {"x": 384, "y": 608, "w": 96, "h": 14, "angleDeg": -32, "friction": 0.01, "role": "funnel"},
+            ]
+            base["pegs"] = [{"x": 118, "y": 364, "r": 9}, {"x": 302, "y": 364, "r": 9}]
+            base["objects"].append(make_obj("hg_plug", 210, 332, 206, 38, "multi_layer", "polygon", poly_trapezoid(190, 206, 38), color_idx=lid, friction=0.22))
+            rows_n = 11 if is_25 else 8
+            base["objects"] += make_poly_grid(
+                "hgf", 3, rows_n, 210, 310, 56, 56, gap=2.0, start_color=lid, friction=0.08,
+                type_fn=lambda r_i, c_i: "hard_shell" if (has_hard and r_i in (2, 5) and c_i == 1) else ("frozen_shell" if (has_ice and r_i in (1, 4) and c_i == 2) else "jelly"),
+                shape_fn=lambda r_i, c_i: "hex" if (lid == 32 and r_i % 2 == 1) else "oct",
+            )
+            base["staticWalls"].append({"x": 210, "y": 548, "w": 26, "h": 14, "angleDeg": 0, "friction": 0.03, "role": "pedestal"})
+            base["objects"] += [
+                make_obj("hg_low1", 210, 518, 138, 36, "multi_layer", "polygon", poly_chamfer_rect(138, 36, 7), color_idx=2),
+                make_obj("hg_low2", 176, 476, 46, 46, "sliceable", "polygon", poly_round(46, 46, 12), color_idx=0),
+                make_obj("hg_low3", 244, 476, 46, 46, "sliceable", "polygon", poly_round(46, 46, 12), color_idx=3),
+            ]
+            return base
+
+        # 🌊 3-Tier Cascade Waterfall Hopper (Lv.27, Lv.43, Lv.60, Lv.80)
+        if lid in (27, 43, 60, 80):
+            base["nameEn"] = f"Lv.{lid} Cascade Fruit Waterfall"
+            base["hintText"] = "阶梯瀑布水果河！切开高台水闸，圆果沿之字滑道一路狂奔！"
+            base["hintTextEn"] = "Zigzag Fruit Waterfall! Slice the upper dam to surf the stepped ramps!"
+            base["staticWalls"] = [
+                {"x": 26, "y": -260, "w": 16, "h": 1160, "angleDeg": 0, "friction": 0.01, "role": "hopper_wall"},
+                {"x": 244, "y": -260, "w": 16, "h": 1060, "angleDeg": 0, "friction": 0.01, "role": "hopper_wall"},
+                {"x": 112, "y": 438, "w": 182, "h": 14, "angleDeg": 32, "friction": 0.01, "role": "ramp"},
+                {"x": 318, "y": 538, "w": 176, "h": 14, "angleDeg": -32, "friction": 0.01, "role": "ramp"},
+                {"x": 42, "y": 620, "w": 104, "h": 14, "angleDeg": 32, "friction": 0.01, "role": "funnel"},
+            ]
+            base["pegs"] = [{"x": 46, "y": 356, "r": 9}, {"x": 224, "y": 356, "r": 9}]
+            base["objects"].append(make_obj("wf_plug", 135, 326, 192, 36, "multi_layer", "polygon", poly_trapezoid(176, 192, 36), color_idx=lid, friction=0.20))
+            rows_n = 11 if is_25 else 8
+            base["objects"] += make_poly_grid(
+                "wff", 2, rows_n, 135, 304, 58, 58, gap=2.0, start_color=lid, friction=0.06,
+                shape_fn=lambda r_i, c_i: "oct",
+            )
+            base["objects"] += [
+                make_obj("wfr_1", 330, 472, 52, 52, "sliceable", "polygon", poly_round(52, 52, 12), color_idx=0),
+                make_obj("wfr_2", 330, 418, 52, 52, "jelly", "polygon", poly_round(52, 52, 12), color_idx=2),
+            ]
+            if lid in (43, 80):
+                mirror_level(base)
+            return base
+
         if has_dual and not is_3:
-            # Staggered High-Low Dual Hopper
             offL = 396 if lid % 2 == 0 else 458
             offR = 458 if lid % 2 == 0 else 396
             base["staticWalls"] = [
-                {"x": 34, "y": -200, "w": 16, "h": 1340, "angleDeg": 0, "friction": 0.02, "role": "hopper_wall"},
-                {"x": 210, "y": -200, "w": 16, "h": 1240, "angleDeg": 0, "friction": 0.02, "role": "hopper_wall"},
-                {"x": 386, "y": -200, "w": 16, "h": 1340, "angleDeg": 0, "friction": 0.02, "role": "hopper_wall"},
-                {"x": 62, "y": 546, "w": 130, "h": 14, "angleDeg": 29, "friction": 0.02, "role": "funnel"},
-                {"x": 358, "y": 546, "w": 130, "h": 14, "angleDeg": -29, "friction": 0.02, "role": "funnel"},
+                {"x": 24, "y": -200, "w": 14, "h": 1340, "angleDeg": 0, "friction": 0.01, "role": "hopper_wall"},
+                {"x": 210, "y": -200, "w": 14, "h": 1240, "angleDeg": 0, "friction": 0.01, "role": "hopper_wall"},
+                {"x": 396, "y": -200, "w": 14, "h": 1340, "angleDeg": 0, "friction": 0.01, "role": "hopper_wall"},
+                {"x": 50, "y": 566, "w": 106, "h": 14, "angleDeg": 32, "friction": 0.01, "role": "funnel"},
+                {"x": 370, "y": 566, "w": 106, "h": 14, "angleDeg": -32, "friction": 0.01, "role": "funnel"},
             ]
             base["pegs"] = [
-                {"x": 66, "y": offL + 33, "r": 10}, {"x": 174, "y": offL + 33, "r": 10},
-                {"x": 246, "y": offR + 33, "r": 10}, {"x": 354, "y": offR + 33, "r": 10},
+                {"x": 44, "y": offL + 33, "r": 9}, {"x": 190, "y": offL + 33, "r": 9},
+                {"x": 230, "y": offR + 33, "r": 9}, {"x": 376, "y": offR + 33, "r": 9},
             ]
             if has_center_hyd or has_delayed:
                 base["squeezeWalls"] = [
-                    {"side": "right", "x": 196, "y": 240, "w": 16, "h": 240, "angleDeg": 0, "targetX": 168, "speed": 0.4, "maxPressure": 18, "trigger": "after_first_cut", "centerMounted": True},
-                    {"side": "left", "x": 224, "y": 240, "w": 16, "h": 240, "angleDeg": 0, "targetX": 252, "speed": 0.4, "maxPressure": 18, "trigger": "after_first_cut", "centerMounted": True},
+                    {"side": "right", "x": 196, "y": 240, "w": 14, "h": 240, "angleDeg": 0, "targetX": 174, "speed": 0.35, "maxPressure": 18, "trigger": "after_first_cut", "centerMounted": True},
+                    {"side": "left", "x": 224, "y": 240, "w": 14, "h": 240, "angleDeg": 0, "targetX": 246, "speed": 0.35, "maxPressure": 18, "trigger": "after_first_cut", "centerMounted": True},
                 ]
-            base["objects"].append(make_obj("dpL", 120, offL, 132, 42, "multi_layer", "polygon", poly_trapezoid(118, 132, 42), color_idx=3, friction=0.28))
-            base["objects"].append(make_obj("dpR", 300, offR, 132, 42, "multi_layer", "polygon", poly_trapezoid(118, 132, 42), color_idx=1, friction=0.28))
-            rows_n = 11 if is_25 else 8
+            base["objects"].append(make_obj("dpL", 117, offL, 152, 40, "multi_layer", "polygon", poly_trapezoid(138, 152, 40), color_idx=3, friction=0.22))
+            base["objects"].append(make_obj("dpR", 303, offR, 152, 40, "multi_layer", "polygon", poly_trapezoid(138, 152, 40), color_idx=1, friction=0.22))
+            rows_n = 10 if is_25 else 8
             def hp_t(r_i, c_i):
                 if has_hard and r_i in (2, 5) and c_i == 0: return "hard_shell"
                 if has_ice and r_i in (1, 4): return "frozen_shell"
                 return "jelly" if (r_i + c_i) % 2 == 0 else "sliceable"
-            base["objects"] += make_poly_grid("dhl", 2, rows_n, 120, offL - 22, 54, 66, gap=1.0, start_color=lid, friction=0.22, type_fn=hp_t, shape_fn=lambda r_i, c_i: shA)
-            base["objects"] += make_poly_grid("dhr", 2, rows_n, 300, offR - 22, 54, 66, gap=1.0, start_color=lid + 2, friction=0.22, type_fn=hp_t, shape_fn=lambda r_i, c_i: shB)
+            base["objects"] += make_poly_grid("dhl", 2, rows_n, 117, offL - 22, 48, 52, gap=2.0, start_color=lid, friction=0.08, type_fn=hp_t, shape_fn=lambda r_i, c_i: "oct")
+            base["objects"] += make_poly_grid("dhr", 2, rows_n, 303, offR - 22, 48, 52, gap=2.0, start_color=lid + 2, friction=0.08, type_fn=hp_t, shape_fn=lambda r_i, c_i: shB if r_i % 3 == 0 else "oct")
             return base
 
         is_narrow = (diff in ("hard", "super_hard") or "卡喉" in txt or "窄喉" in txt)
@@ -1134,42 +1304,25 @@ def build_ch2_to_5(r):
                 {"x": 328, "y": 456, "w": 134, "h": 16, "angleDeg": -29, "friction": 0.02, "role": "funnel"},
             ]
             base["pegs"] = [{"x": 114, "y": 429, "r": 10}, {"x": 306, "y": 429, "r": 10}]
-            base["objects"].append(make_obj("hplug", 210, 398, 220, 38, "multi_layer", "polygon", poly_trapezoid(202, 220, 38), color_idx=1, friction=0.30))
+            base["objects"].append(make_obj("hplug", 210, 398, 220, 38, "multi_layer", "polygon", poly_trapezoid(202, 220, 38), color_idx=1, friction=0.28))
             cur_y = 378
             for wave in range(3):
                 base["objects"] += make_poly_grid(
-                    f"hw{wave}", 3, 4, 210, cur_y, 56, 66, gap=1.0, start_color=lid + wave, friction=0.22,
+                    f"hw{wave}", 3, 4, 210, cur_y, 58, 62, gap=1.0, start_color=lid + wave, friction=0.18,
                     type_fn=lambda r_i, c_i, wv=wave: "frozen_shell" if (has_ice and r_i == 2 and c_i == 1) else ("hard_shell" if (has_hard and r_i == 1 and c_i == 0) else "jelly"),
-                    shape_fn=lambda r_i, c_i: shA if (r_i + c_i) % 2 == 0 else shB,
+                    shape_fn=lambda r_i, c_i: "oct" if (r_i + c_i) % 2 == 0 else shB,
                 )
-                cur_y -= 4 * 67
-                jam_w = 192 - wave * 6
-                base["objects"].append(make_obj(f"jam_{wave}", 210, cur_y - 36, jam_w, 72, "frozen_shell" if (has_ice and wave == 1) else "multi_layer", "polygon", poly_octagon(jam_w, 72), color_idx=wave + 2, friction=0.32))
-                cur_y -= 73
+                cur_y -= 4 * 63
+                jam_w = 186 - wave * 6
+                base["objects"].append(make_obj(f"jam_{wave}", 210, cur_y - 30, jam_w, 58, "frozen_shell" if (has_ice and wave == 1) else "multi_layer", "polygon", poly_chamfer_rect(jam_w, 58, 9), color_idx=wave + 2, friction=0.26))
+                cur_y -= 59
             if has_delayed:
                 base["squeezeWalls"] = [
                     {"side": "right", "x": 366, "y": 210, "w": 18, "h": 240, "angleDeg": 0, "targetX": 324, "speed": 0.4, "maxPressure": 18, "trigger": "after_second_cut"}
                 ]
             return base
 
-        # Off-center Right/Left Chute Hopper for Normal levels; Giant Wide Floodgate for Bonus / Lv.100!
-        if diff == "normal" and (lid % 2 == 1 or lid == 32):
-            base["staticWalls"] = [
-                {"x": 144, "y": wall_cy, "w": 16, "h": wall_h, "angleDeg": 0, "friction": 0.02, "role": "hopper_wall"},
-                {"x": 388, "y": wall_cy, "w": 16, "h": wall_h, "angleDeg": 0, "friction": 0.02, "role": "hopper_wall"},
-                {"x": 348, "y": 540, "w": 124, "h": 16, "angleDeg": -32, "friction": 0.02, "role": "funnel"},
-                {"x": 64, "y": 585, "w": 140, "h": 16, "angleDeg": 30, "friction": 0.02, "role": "funnel"},
-            ]
-            base["pegs"] = [{"x": 182, "y": 445, "r": 10}, {"x": 354, "y": 445, "r": 10}]
-            base["objects"].append(make_obj("plug_oc", 268, 412, 206, 42, "multi_layer", "polygon", poly_trapezoid(190, 206, 42), color_idx=lid, friction=0.28))
-            base["objects"] += make_poly_grid("woc", 3, 10, 268, 390, 58, 64, gap=1.0, start_color=lid, friction=0.20,
-                type_fn=lambda r_i, c_i: "hard_shell" if (has_hard and r_i in (2, 5) and c_i == 1) else ("frozen_shell" if (has_ice and r_i in (1, 4) and c_i == 1) else "jelly"),
-                shape_fn=lambda r_i, c_i: shA if r_i % 2 == 0 else shB)
-            if lid % 4 == 3 or lid == 32:
-                mirror_level(base)
-            return base
-
-        # Wide Floodgate Dam (Bonus Lv.60, Lv.100 3-screen 61-block Centennial Bonus, etc.)
+        # Wide Floodgate Dam (Bonus / Lv.100 3-Screen 61-block Centennial Flood!)
         base["staticWalls"] = [
             {"x": 44, "y": wall_cy, "w": 16, "h": wall_h, "angleDeg": 0, "friction": 0.02, "role": "hopper_wall"},
             {"x": 376, "y": wall_cy, "w": 16, "h": wall_h, "angleDeg": 0, "friction": 0.02, "role": "hopper_wall"},
@@ -1177,12 +1330,12 @@ def build_ch2_to_5(r):
             {"x": 348, "y": 512, "w": 102, "h": 16, "angleDeg": -32, "friction": 0.02, "role": "funnel"},
         ]
         base["pegs"] = [{"x": 104, "y": 452, "r": 10}, {"x": 316, "y": 452, "r": 10}]
-        base["objects"].append(make_obj("plug1", 210, 417, 236, 46, "multi_layer", "rect", color_idx=3, friction=0.30))
+        base["objects"].append(make_obj("plug1", 210, 417, 236, 46, "multi_layer", "polygon", poly_chamfer_rect(236, 46, 9), color_idx=3, friction=0.28))
         rows_n = 20 if is_3 else (15 if diff == "bonus" else 11)
         base["objects"] += make_poly_grid(
-            "wf", 3, rows_n, 210, 393, 72, 70, gap=1.0, start_color=lid, friction=0.22,
+            "wf", 3, rows_n, 210, 393, 72, 70, gap=1.0, start_color=lid, friction=0.16,
             type_fn=lambda r_i, c_i: "hard_shell" if (has_hard and r_i in (2, 6) and c_i == 1) else ("frozen_shell" if (has_ice and r_i in (1, 5) and c_i == 1) else ("jelly" if (r_i + c_i) % 2 == 0 else "sliceable")),
-            shape_fn=lambda r_i, c_i: shA if (r_i + c_i) % 2 == 0 else ("rect" if is_3 and r_i % 3 == 0 else shB),
+            shape_fn=lambda r_i, c_i: "oct" if (r_i + c_i) % 3 != 0 else shA,
         )
         if has_delayed:
             base["squeezeWalls"] = [
@@ -1190,74 +1343,167 @@ def build_ch2_to_5(r):
             ]
         return base
 
-    # --- 5. CONTRAPTION HYBRID (Alternates Left->Right vs Right->Left Mirror + Symmetrical Dual-Ball!) ---
-    if has_dual and not has_windmill and not has_steel and lid == 62:
+    # =========================================================================
+    # 5. CONTRAPTION HYBRID — 4 Radically Distinct Blueprints (ZERO Lv.19 clones, ZERO chute-blocking steel!)
+    # =========================================================================
+
+    # 🚪 A. Twin-Ball Direct-Drop Dual Glass Vault (NEW Lv.29, Lv.59, Lv.99 — 100% Solvable in 1 cut, ZERO tools!)
+    if lid in (29, 59, 89, 99):
+        base["nameEn"] = f"Lv.{lid} Twin-Glass Fruit Vault"
+        base["hintText"] = "劈开双铁板之间的悬臂梁！左右重铁球直落同时砸碎双斜玻璃水果仓！"
+        base["hintTextEn"] = "Split the beam between steel shields — twin iron wrecking balls smash BOTH glass vaults!"
+        base["hopperHeight"] = 680 if lid in (29, 59) else 820
+        # Outer walls seal down to y=528; inner vault walls seal down to y=362 (touching slanted glass tops!)
+        outer_h = 1240 if lid in (29, 59) else 1420
+        outer_cy = 528 - outer_h * 0.5
+        inner_h = 1060 if lid in (29, 59) else 1240
+        inner_cy = 362 - inner_h * 0.5
         base["staticWalls"] = [
-            {"x": 60, "y": 310, "w": 88, "h": 14, "angleDeg": 30, "friction": 0.02, "role": "ramp"},
-            {"x": 360, "y": 310, "w": 88, "h": 14, "angleDeg": -30, "friction": 0.02, "role": "ramp"},
-            {"x": 152, "y": 486, "w": 116, "h": 14, "angleDeg": 28, "friction": 0.02, "role": "ramp"},
-            {"x": 268, "y": 486, "w": 116, "h": 14, "angleDeg": -28, "friction": 0.02, "role": "ramp"},
+            {"x": 16, "y": outer_cy, "w": 14, "h": outer_h, "angleDeg": 0, "friction": 0.01, "role": "hopper_wall"},
+            {"x": 404, "y": outer_cy, "w": 14, "h": outer_h, "angleDeg": 0, "friction": 0.01, "role": "hopper_wall"},
+            {"x": 110, "y": inner_cy, "w": 12, "h": inner_h, "angleDeg": 0, "friction": 0.01, "role": "hopper_wall"},
+            {"x": 310, "y": inner_cy, "w": 12, "h": inner_h, "angleDeg": 0, "friction": 0.01, "role": "hopper_wall"},
+            # Slick 33° vault floor ramps pouring BOTH shattered vaults straight into the central shredder!
+            {"x": 74, "y": 514, "w": 152, "h": 14, "angleDeg": 33, "friction": 0.01, "role": "ramp"},
+            {"x": 346, "y": 514, "w": 152, "h": 14, "angleDeg": -33, "friction": 0.01, "role": "ramp"},
         ]
+        # Slanted crystal vault gates (top meets inner wall at x=110/310, bottom angles out into ironL/ironR drop path x=140/280!)
         base["glassWalls"] = [
-            {"id": "gL", "x": 168, "y": 398, "w": 12, "h": 120, "angleDeg": 0, "breakSpeed": 2.2},
-            {"id": "gR", "x": 252, "y": 398, "w": 12, "h": 120, "angleDeg": 0, "breakSpeed": 2.2},
+            {"id": f"gL_{lid}", "x": 130, "y": 448, "w": 14, "h": 176, "angleDeg": -16, "breakSpeed": 1.6},
+            {"id": f"gR_{lid}", "x": 290, "y": 448, "w": 14, "h": 176, "angleDeg": 16, "breakSpeed": 1.6},
         ]
+        # Inner pegs at x=196 / x=224 leave wide open shafts so twin_hold halves flip away and ironL/ironR free-fall into gL/gR!
         base["pegs"] = [
-            {"x": 38, "y": 195, "r": 10}, {"x": 114, "y": 195, "r": 10},
-            {"x": 306, "y": 195, "r": 10}, {"x": 382, "y": 195, "r": 10},
+            {"x": 196, "y": 190, "r": 7},
+            {"x": 224, "y": 190, "r": 7},
         ]
+        # Steel shields frame the cutting window cleanly without ever touching falling balls or fruits!
+        base["steelPlates"] = [
+            {"x": 154, "y": 88, "w": 44, "h": 10, "angleDeg": -18},
+            {"x": 266, "y": 88, "w": 44, "h": 10, "angleDeg": 18},
+        ]
+        if has_windmill or lid == 99:
+            base["windmills"].append({"id": f"wm_{lid}", "x": 210, "y": 606, "bladeLength": 52, "bladeWidth": 8, "angularSpeed": 1.8, "initialAngleDeg": 10})
+
         base["objects"] = [
-            make_obj("irL", 76, 122, 36, 36, "iron_core", "circle", r=18, is_target=False, friction=0.02),
-            make_obj("irR", 344, 122, 36, 36, "iron_core", "circle", r=18, is_target=False, friction=0.02),
-            make_obj("hlL", 76, 162, 102, 42, "multi_layer", "rect", color_idx=3, friction=0.34),
-            make_obj("hlR", 344, 162, 102, 42, "multi_layer", "rect", color_idx=1, friction=0.34),
+            make_obj("ironL", 174, 130, 36, 36, "iron_core", "circle", r=18, is_target=False, friction=0.01),
+            make_obj("ironR", 246, 130, 36, 36, "iron_core", "circle", r=18, is_target=False, friction=0.01),
+            make_obj("twin_hold", 210, 166, 98, 28, "multi_layer", "polygon", poly_chamfer_rect(98, 28, 6), color_idx=1, friction=0.14),
         ]
-        base["objects"] += make_poly_grid("mid", 1, 5, 210, 452, 62, 48, gap=1.0, start_color=lid, friction=0.18, shape_fn=lambda r_i, c_i: shA)
+        rows_n = 9 if lid in (29, 59) else 11
+        def vt(r_i, c_i):
+            if has_ice and r_i in (1, 4): return "frozen_shell"
+            return "jelly" if (r_i + c_i) % 2 == 0 else "sliceable"
+        base["objects"] += make_poly_grid("vL", 2, rows_n, 63, 462, 38, 44, gap=1.5, start_color=lid, friction=0.08, type_fn=vt, shape_fn=lambda r_i, c_i: "oct")
+        base["objects"] += make_poly_grid("vR", 2, rows_n, 357, 462, 38, 44, gap=1.5, start_color=lid + 2, friction=0.08, type_fn=vt, shape_fn=lambda r_i, c_i: "oct")
         return base
 
-    # Full Iron-Ball Contraption / Chapter Boss (verified >= 2.2x diameter launch clearance + alternating Left<->Right mirror!)
-    has_overflow = (diff == "super_hard" or "溢出" in txt or "料仓" in txt)
-    base["hopperHeight"] = 740 if has_overflow else 0
-    wall_h = 1060 if has_overflow else 460
-    wall_cy = -198 if has_overflow else 102
-    rwall_h = 1210 if has_overflow else 560
-    rwall_cy = -165 if has_overflow else 190
+    # ⚖️ B. Twin Stacked Seesaw Iron-Ball Relay (Lv.26, Lv.73, Lv.79)
+    if lid in (26, 73, 79):
+        base["nameEn"] = f"Lv.{lid} Seesaw Iron-Ball Relay"
+        base["hintText"] = "跷跷板铁球接力！切开左配重，跷跷板右倾送重铁球撞碎右侧玻璃仓！"
+        base["hintTextEn"] = "Seesaw Iron-Ball Relay! Slice the left counterweight to tip the iron ball into the glass!"
+        base["staticWalls"] = [
+            {"x": 158, "y": 334, "w": 114, "h": 14, "angleDeg": 30, "friction": 0.01, "role": "ramp"},
+            {"x": 274, "y": 140, "w": 14, "h": 420, "angleDeg": 0, "friction": 0.01, "role": "hopper_wall"},
+            {"x": 402, "y": 200, "w": 14, "h": 540, "angleDeg": 0, "friction": 0.01, "role": "hopper_wall"},
+            {"x": 340, "y": 496, "w": 140, "h": 14, "angleDeg": -28, "friction": 0.01, "role": "ramp"},
+            {"x": 36, "y": 616, "w": 96, "h": 14, "angleDeg": 32, "friction": 0.01, "role": "funnel"},
+        ]
+        # Left stopper peg holds seesaw level at idle; slicing left counterweight tips seesaw clockwise to launch iron ball!
+        base["pegs"] = [{"x": 44, "y": 224, "r": 7}]
+        base["seesaws"] = [
+            {"id": f"ss_{lid}", "x": 110, "y": 210, "w": 146, "h": 12, "angleDeg": 0, "friction": 0.02}
+        ]
+        base["glassWalls"] = [
+            {"id": f"g_{lid}", "x": 284, "y": 444, "w": 14, "h": 168, "angleDeg": -10, "breakSpeed": 1.8}
+        ]
+        if has_windmill:
+            base["windmills"].append({"id": f"wm_{lid}", "x": 152, "y": 546, "bladeLength": 96, "bladeWidth": 10, "angularSpeed": 1.65, "initialAngleDeg": 20})
+        base["objects"] = [
+            make_obj("iron_ss", 154, 184, 36, 36, "iron_core", "circle", r=18, is_target=False, friction=0.01, density=0.020),
+            make_obj("cw_ss1", 56, 178, 56, 46, "multi_layer", "polygon", poly_chamfer_rect(56, 46, 7), color_idx=1, friction=0.22, density=0.0055),
+            make_obj("cw_ss2", 56, 130, 44, 44, "sliceable", "polygon", poly_round(44, 44, 12), color_idx=2, friction=0.18, density=0.0032),
+        ]
+        base["objects"] += make_poly_grid(
+            "ssv", 2, 7, 338, 456, 48, 50, gap=1.5, start_color=lid, friction=0.08,
+            type_fn=lambda r_i, c_i: "frozen_shell" if (has_ice and r_i == 2) else ("jelly" if (r_i + c_i) % 2 == 0 else "sliceable"),
+            shape_fn=lambda r_i, c_i: "oct",
+        )
+        if lid == 73:
+            mirror_level(base)
+        return base
 
+    # 🎯 C. Pinball Elastic Bumper Bank-Shot (Lv.42, Lv.48, Lv.67, Lv.83)
+    if lid in (42, 48, 67, 83):
+        base["nameEn"] = f"Lv.{lid} Pinball Bumper Bank-Shot"
+        base["hintText"] = "青色弹性反弹垫！切开上方托块，让重铁球高速弹射撞碎侧仓玻璃！"
+        base["hintTextEn"] = "Elastic Bumper Bank-Shot! Drop the iron ball onto the cyan pad to smash the glass!"
+        base["staticWalls"] = [
+            {"x": 96, "y": 374, "w": 124, "h": 16, "angleDeg": 34, "friction": 0.01, "restitution": 0.94, "role": "bumper"},
+            {"x": 244, "y": 140, "w": 14, "h": 420, "angleDeg": 0, "friction": 0.02, "role": "hopper_wall"},
+            {"x": 402, "y": 200, "w": 14, "h": 540, "angleDeg": 0, "friction": 0.02, "role": "hopper_wall"},
+            {"x": 332, "y": 496, "w": 152, "h": 14, "angleDeg": -28, "friction": 0.02, "role": "ramp"},
+            {"x": 36, "y": 616, "w": 96, "h": 14, "angleDeg": 32, "friction": 0.02, "role": "funnel"},
+        ]
+        base["glassWalls"] = [
+            {"id": f"gb_{lid}", "x": 258, "y": 444, "w": 14, "h": 168, "angleDeg": -10, "breakSpeed": 2.0}
+        ]
+        base["pegs"] = [{"x": 52, "y": 196, "r": 10}, {"x": 134, "y": 196, "r": 10}]
+        if has_windmill:
+            base["windmills"].append({"id": f"wm_{lid}", "x": 146, "y": 544, "bladeLength": 96, "bladeWidth": 10, "angularSpeed": 1.6, "initialAngleDeg": 15})
+        if has_seesaw:
+            base["seesaws"].append({"id": f"ss_{lid}", "x": 126, "y": 542, "w": 130, "h": 12, "angleDeg": 10, "friction": 0.03})
+        base["objects"] = [
+            make_obj("iron_bp", 93, 122, 38, 38, "iron_core", "circle", r=19, is_target=False, friction=0.01),
+            make_obj("bp_hold", 93, 163, 112, 42, "multi_layer", "polygon", poly_chamfer_rect(112, 42, 7), color_idx=2, friction=0.34),
+        ]
+        base["objects"] += make_poly_grid(
+            "bpv", 2, 7, 326, 456, 52, 52, gap=1.0, start_color=lid, friction=0.14,
+            shape_fn=lambda r_i, c_i: "oct" if r_i % 2 == 0 else shA,
+        )
+        if lid in (48, 83):
+            mirror_level(base)
+        return base
+
+    # 🎡 D. Central Windmill Plinko & Twin-Cradle Drop (Lv.33, Lv.39, Lv.54, Lv.62, Lv.88, Lv.93)
+    base["nameEn"] = f"Lv.{lid} Windmill Fruit Plinko"
+    base["hintText"] = "旋转风车双吊篮！切开高空双水果吊篮，看圆果经风车弹射倾泻！"
+    base["hintTextEn"] = "Windmill Plinko! Slice both upper fruit cradles to rain fruits across the blades!"
     base["staticWalls"] = [
-        {"x": 88, "y": 324, "w": 148, "h": 14, "angleDeg": 32, "friction": 0.02, "restitution": 0.85 if has_bumper else 0.04, "role": "bumper" if has_bumper else "ramp"},
-        {"x": 220, "y": wall_cy, "w": 14, "h": wall_h, "angleDeg": 0, "friction": 0.03, "role": "hopper_wall"},
-        {"x": 402, "y": rwall_cy, "w": 14, "h": rwall_h, "angleDeg": 0, "friction": 0.03, "role": "hopper_wall"},
-        {"x": 328, "y": 472, "w": 152, "h": 14, "angleDeg": -28, "friction": 0.03, "role": "ramp"},
-        {"x": 32, "y": 620, "w": 92, "h": 14, "angleDeg": 32, "friction": 0.02, "role": "funnel"},
+        {"x": 40, "y": 584, "w": 116, "h": 14, "angleDeg": 32, "friction": 0.02, "role": "funnel"},
+        {"x": 380, "y": 584, "w": 116, "h": 14, "angleDeg": -32, "friction": 0.02, "role": "funnel"},
     ]
-    base["glassWalls"] = [{"id": f"g_{lid}", "x": 248, "y": 424, "w": 14, "h": 166, "angleDeg": -12, "breakSpeed": 2.4}]
-    base["pegs"] = [{"x": 34, "y": 195, "r": 11}, {"x": 118, "y": 195, "r": 11}]
-    if has_steel or diff == "super_hard":
-        base["steelPlates"].append({"x": 196, "y": 160, "w": 12, "h": 104, "angleDeg": 0})
-        if diff == "super_hard" or "双铁板" in txt:
-            base["steelPlates"].append({"x": 314, "y": 248, "w": 92, "h": 12, "angleDeg": 0})
-    if has_windmill:
-        base["windmills"].append({"id": f"wm_{lid}", "x": 142, "y": 548, "bladeLength": 104, "bladeWidth": 12, "angularSpeed": 1.75, "initialAngleDeg": 20})
-    if has_seesaw:
-        base["seesaws"].append({"id": f"ss_{lid}", "x": 124, "y": 524, "w": 140, "h": 12, "angleDeg": 12, "friction": 0.03})
-    if diff == "super_hard" or "液压" in txt:
-        trig = "after_second_cut" if has_delayed else "after_first_cut"
-        base["squeezeWalls"].append({"side": "right", "x": 382, "y": 170, "w": 20, "h": 280, "angleDeg": 0, "targetX": 330, "speed": 0.42, "maxPressure": 18, "trigger": trig})
-
+    base["windmills"] = [
+        {"id": f"wmC_{lid}", "x": 210, "y": 484 if lid in (54, 62) else 462, "bladeLength": 124, "bladeWidth": 12, "angularSpeed": 1.65 if lid % 2 == 1 else -1.65, "initialAngleDeg": 15}
+    ]
+    base["pegs"] = [
+        {"x": 48, "y": 334, "r": 10}, {"x": 168, "y": 334, "r": 10},
+        {"x": 252, "y": 334, "r": 10}, {"x": 372, "y": 334, "r": 10},
+    ]
+    if has_steel:
+        base["steelPlates"] = [
+            {"x": 108, "y": 112, "w": 76, "h": 12, "angleDeg": -16},
+            {"x": 312, "y": 112, "w": 76, "h": 12, "angleDeg": 16},
+        ]
     base["objects"] = [
-        make_obj("iron1", 76, 119, 38, 38, "iron_core", "circle", r=19, is_target=False, friction=0.02),
-        make_obj("melon_hold", 76, 161, 112, 44, "multi_layer", "rect", color_idx=3, friction=0.34, theme="watermelon"),
-        make_obj("c_base", 321.8, 445.8, 96, 36, "multi_layer", "rect", angle_deg=-28, color_idx=1, friction=0.06, theme="cake"),
+        make_obj("crL_b", 108, 302, 150, 38, "multi_layer", "polygon", poly_chamfer_rect(150, 38, 8), color_idx=0, friction=0.30),
+        make_obj("crR_b", 312, 302, 150, 38, "multi_layer", "polygon", poly_chamfer_rect(150, 38, 8), color_idx=2, friction=0.30),
     ]
-    rows_n = 14 if has_overflow else 6
-    base["objects"] += make_poly_grid(
-        "ch", 2, rows_n, 314, 405, 50, 52, gap=1.0, start_color=lid, friction=0.20,
-        type_fn=lambda r_i, c_i: "hard_shell" if (has_hard and r_i in (2, 6) and c_i == 0) else ("frozen_shell" if (has_ice and r_i in (1, 5) and c_i == 1) else ("jelly" if (r_i + c_i) % 2 == 0 else "sliceable")),
-        shape_fn=lambda r_i, c_i: shA if r_i % 2 == 0 else shB,
-    )
-    # Mirror half of all Chapter 2-5 contraptions so Left->Right & Right->Left alternate cleanly!
-    if lid % 2 == 0 and lid != 99:
-        mirror_level(base)
+    def pl_t(r_i, c_i):
+        if has_hard and r_i == 2 and c_i == 0: return "hard_shell"
+        if has_ice and r_i == 1: return "frozen_shell"
+        return "jelly" if (r_i + c_i) % 2 == 0 else "sliceable"
+    base["objects"] += make_poly_grid("plL", 2, 3, 108, 280, 54, 52, gap=1.0, start_color=lid, friction=0.16, type_fn=pl_t, shape_fn=lambda r_i, c_i: "oct")
+    base["objects"] += make_poly_grid("plR", 2, 3, 312, 280, 54, 52, gap=1.0, start_color=lid + 2, friction=0.16, type_fn=pl_t, shape_fn=lambda r_i, c_i: shA if r_i == 2 else "oct")
+    if lid in (54, 62):
+        # Central glass skylight directly beneath iron ball & ABOVE the windmill — guaranteed 1-cut shatter before blades!
+        base["glassWalls"] = [
+            {"id": f"gC_{lid}", "x": 210, "y": 388, "w": 176, "h": 14, "angleDeg": 0, "breakSpeed": 1.6},
+        ]
+        base["objects"].append(make_obj("ir_pl", 210, 198, 36, 36, "iron_core", "circle", r=18, is_target=False, friction=0.02))
+        base["pegs"].append({"x": 210, "y": 252, "r": 9})
+        base["objects"].append(make_obj("ir_pl_h", 210, 230, 52, 24, "multi_layer", "polygon", poly_chamfer_rect(52, 24, 5), color_idx=1, friction=0.22))
     return base
 
 

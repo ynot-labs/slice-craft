@@ -166,6 +166,7 @@ export class GameEngine {
       },
     });
 
+    let lastGlassToastAt = 0;
     this.world = new PhysicsWorld({
       onGlassShatter: (glass, impactPoint, impactVel) => {
         this.particles.emitGlassShatter(
@@ -176,11 +177,14 @@ export class GameEngine {
         this.sound.playGlassShatter();
         this.addScreenShake(7);
         this.hitstopTimer = Math.max(this.hitstopTimer, 0.024);
+        const now = performance.now();
+        const isSimultaneous = now - lastGlassToastAt < 220;
+        lastGlassToastAt = now;
         this.particles.emitFloatingText(
-          i18n.t('glassShattered'),
-          impactPoint.x,
-          Math.max(120, impactPoint.y - 36),
-          { color: '#8EE3FF', fontSize: 18 }
+          isSimultaneous ? i18n.t('doubleGlassShattered') : i18n.t('glassShattered'),
+          isSimultaneous ? 210 : Math.max(120, Math.min(300, impactPoint.x)),
+          Math.max(115, impactPoint.y - (isSimultaneous ? 72 : 36)),
+          { color: isSimultaneous ? '#FFE600' : '#8EE3FF', fontSize: isSimultaneous ? 21 : 18 }
         );
       },
     });

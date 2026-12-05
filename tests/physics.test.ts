@@ -377,4 +377,59 @@ describe('Slice Craft Core Physics & 100-Level Campaign Playability', () => {
     // Left & right halves point back toward the original center from opposite sides!
     expect(children[0].texOriginOffset.x * children[1].texOriginOffset.x).toBeLessThan(0);
   });
+
+  it('Rebuilt Lv.29/59/99 Twin-Glass Bosses and new Ch.2-5 sculptural archetypes are 100% solvable with ZERO tools', () => {
+    const scenarios: Array<{
+      id: number;
+      cuts: Array<[Vec2, Vec2, number]>;
+      expectBrokenGlass?: number;
+    }> = [
+      { id: 21, cuts: [[{ x: 210, y: 440 }, { x: 210, y: 530 }, 420]] },
+      {
+        id: 25,
+        cuts: [
+          [{ x: 52, y: 472 }, { x: 132, y: 536 }, 60],
+          [{ x: 170, y: 444 }, { x: 250, y: 508 }, 60],
+          [{ x: 288, y: 416 }, { x: 368, y: 480 }, 420],
+        ],
+      },
+      { id: 26, cuts: [[{ x: 56, y: 120 }, { x: 56, y: 205 }, 540]], expectBrokenGlass: 1 },
+      { id: 29, cuts: [[{ x: 210, y: 135 }, { x: 210, y: 215 }, 600]], expectBrokenGlass: 2 },
+      { id: 31, cuts: [[{ x: 210, y: 210 }, { x: 210, y: 550 }, 480]] },
+      { id: 41, cuts: [[{ x: 210, y: 475 }, { x: 210, y: 540 }, 480]] },
+      { id: 42, cuts: [[{ x: 93, y: 135 }, { x: 93, y: 210 }, 540]], expectBrokenGlass: 1 },
+      { id: 47, cuts: [[{ x: 155, y: 485 }, { x: 265, y: 540 }, 480]] },
+      { id: 59, cuts: [[{ x: 210, y: 135 }, { x: 210, y: 215 }, 600]], expectBrokenGlass: 2 },
+      { id: 99, cuts: [[{ x: 210, y: 135 }, { x: 210, y: 215 }, 660]], expectBrokenGlass: 2 },
+    ];
+
+    for (const sc of scenarios) {
+      const lv = LEVELS.find((l) => l.id === sc.id)!;
+      expect(sc.cuts.length).toBeLessThanOrEqual(lv.maxCuts);
+      const world = new PhysicsWorld();
+      const shredder = new ShredderSystem();
+      const metrics = LevelLoader.loadIntoWorld(lv, world);
+      shredder.reset(metrics.totalTargetArea, lv.winPercent);
+
+      sc.cuts.forEach(([p1, p2, waitTicks], idx) => {
+        const res = simulateHeadlessCut(world, shredder, p1, p2, false);
+        expect(res.slicedCount, `Lv.${sc.id} cut #${idx + 1} missed`).toBeGreaterThanOrEqual(1);
+        world.triggerSqueezeWalls(idx + 1);
+        for (let t = 0; t < waitTicks; t++) {
+          world.step(FIXED_DT_SEC);
+          shredder.update(world);
+        }
+      });
+
+      if (sc.expectBrokenGlass !== undefined) {
+        const broken = world.glassWalls.filter((g) => g.broken).length;
+        expect(broken, `Lv.${sc.id} broken glass count`).toBe(sc.expectBrokenGlass);
+      }
+      const stuckOffscreen = world.dynamicBodies.filter(
+        (b) => world.dynamicMeta.get(b.id)?.isTarget && b.position.y < 0
+      ).length;
+      expect(stuckOffscreen, `Lv.${sc.id} offscreen stuck blocks`).toBe(0);
+      expect(shredder.getProgressPercent(), `Lv.${sc.id} zero-tool progress`).toBeGreaterThanOrEqual(90);
+    }
+  });
 });
