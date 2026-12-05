@@ -40,8 +40,8 @@ body {
     transparent 14px,
     transparent 28px
   );
-  font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'PingFang SC', 'Segoe UI', Roboto,
-    sans-serif;
+  font-family: 'Outfit', 'Fredoka', -apple-system, BlinkMacSystemFont, 'PingFang SC', 'Segoe UI',
+    Roboto, sans-serif;
   color: var(--ink);
   touch-action: none;
 }
@@ -423,9 +423,7 @@ body {
 .sc-home-overlay {
   position: absolute;
   inset: 0;
-  background: rgba(247, 246, 242, 0.88);
-  backdrop-filter: blur(6px);
-  -webkit-backdrop-filter: blur(6px);
+  background: rgba(247, 246, 242, 0.94);
   display: flex;
   flex-direction: column;
   justify-content: space-between;
@@ -699,8 +697,7 @@ body {
 .sc-modal-backdrop {
   position: absolute;
   inset: 0;
-  background: rgba(24, 29, 38, 0.68);
-  backdrop-filter: blur(4px);
+  background: rgba(24, 29, 38, 0.74);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -1061,8 +1058,7 @@ body {
 .sc-mock-overlay {
   position: fixed;
   inset: 0;
-  background: rgba(15, 19, 27, 0.85);
-  backdrop-filter: blur(6px);
+  background: rgba(15, 19, 27, 0.88);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -1145,3 +1141,130 @@ body {
   flex-direction: column;
   gap: 8px;
 }
+
+/* === Custom Voodoo Vector Icons, Art-Text Wordmark & Production Banners === */
+.sc-svg-ico {
+  display: inline-block;
+  vertical-align: middle;
+  flex-shrink: 0;
+}
+
+.sc-ico-inline {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  flex-wrap: wrap;
+}
+
+.sc-res-icon,
+.sc-blade-glyph,
+.sc-nav-ico,
+.sc-tool-ico {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  line-height: 1;
+}
+
+.sc-chapter-chip,
+.sc-streak-title,
+.sc-streak-toast,
+.sc-modal-title,
+.sc-warning-box,
+.sc-event-pill,
+.sc-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+}
+
+.sc-modal-title {
+  justify-content: flex-start;
+  font-family: 'Fredoka', 'Outfit', 'PingFang SC', sans-serif;
+}
+
+.sc-warning-box {
+  justify-content: flex-start;
+}
+
+.sc-btn {
+  display: flex;
+  font-family: 'Fredoka', 'Outfit', 'PingFang SC', sans-serif;
+}
+
+.sc-play-label,
+.sc-hero-big,
+.sc-pct-readout,
+.sc-cuts-readout,
+.sc-level-num {
+  font-family: 'Fredoka', 'Outfit', 'PingFang SC', sans-serif;
+}
+
+/* Split-Slash Art-Text Home Wordmark */
+.sc-wordmark-wrap {
+  width: min(312px, 92%);
+  margin: 0 auto 2px;
+}
+
+.sc-wordmark-svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  overflow: visible;
+}
+
+/* Modal Art-Text Ribbon Banners (Victory / Bonus / Near-Miss) */
+.sc-art-banner {
+  margin: -14px -8px 8px;
+}
+
+.sc-art-banner-svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  overflow: visible;
+}
+
+.sc-hero-stars {
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  gap: 6px;
+  margin-bottom: 4px;
+}
+
+/* Custom Blade Skin SVG Art Preview */
+.sc-skin-art {
+  width: 48px;
+  height: 48px;
+  border-radius: 13px;
+  border: 2.5px solid var(--ink);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  box-shadow: 0 3px 0 var(--ink);
+}
+
+/* Shop Bundle Vector Icon Badge */
+.sc-shop-ico-badge {
+  width: 42px;
+  height: 42px;
+  border-radius: 12px;
+  border: 2px solid var(--ink);
+  background: var(--bg-main);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  box-shadow: 0 2px 0 var(--ink);
+}
+
+.sc-mock-ad-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: 8px;
+}
+

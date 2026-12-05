@@ -9,6 +9,13 @@
     <meta name="theme-color" content="#F7F6F2" />
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="mobile-web-app-capable" content="yes" />
+    <link rel="icon" type="image/svg+xml" href="./favicon.svg" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Fredoka:wght@600;700&family=Outfit:wght@700;800;900&display=swap"
+      rel="stylesheet"
+    />
     <title>Slice Craft · 切落工坊</title>
     <!-- CrazyGames HTML5 SDK v3 (gracefully falls back to built-in Mock SDK outside CrazyGames) -->
     <script src="https://sdk.crazygames.com/crazygames-sdk-v3.js" async></script>
@@ -19,9 +26,7 @@
         <!-- Top In-Game Compact Header -->
         <header class="sc-topbar" id="topbar">
           <div class="sc-topbar-left">
-            <button class="sc-icon-btn" id="btn-home" aria-label="Home" title="Home">
-              <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V20a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V9.5"/></svg>
-            </button>
+            <button class="sc-icon-btn" id="btn-home" aria-label="Home" title="Home"></button>
             <div class="sc-level-pill" id="hud-level-pill">
               <span class="sc-level-num" id="hud-level-num">LV.1</span>
               <span class="sc-diff-tag" id="hud-diff-tag">NORMAL</span>
@@ -30,15 +35,15 @@
 
           <div class="sc-topbar-right">
             <button class="sc-res-pill sc-res-hearts" id="btn-hearts">
-              <span class="sc-res-icon">❤️</span>
+              <span class="sc-res-icon" id="ico-hearts"></span>
               <span id="hud-hearts">5</span>
             </button>
             <button class="sc-res-pill sc-res-coins" id="btn-coins">
-              <span class="sc-res-icon">🪙</span>
+              <span class="sc-res-icon" id="ico-coins"></span>
               <span id="hud-coins">0</span>
             </button>
-            <button class="sc-icon-btn" id="btn-mute" aria-label="Sound" title="Sound">🔊</button>
-            <button class="sc-icon-btn" id="btn-settings" aria-label="Settings" title="Settings">⚙️</button>
+            <button class="sc-icon-btn" id="btn-mute" aria-label="Sound" title="Sound"></button>
+            <button class="sc-icon-btn" id="btn-settings" aria-label="Settings" title="Settings"></button>
           </div>
         </header>
 
@@ -53,7 +58,7 @@
             <div class="sc-hint-pill" id="hud-hint">Slice Craft</div>
             <div class="sc-cuts-readout" id="hud-cuts">
               <span id="hud-cuts-num">2</span>
-              <span class="sc-blade-glyph">🔪</span>
+              <span class="sc-blade-glyph" id="ico-cuts-blade"></span>
             </div>
           </div>
         </section>
@@ -75,8 +80,7 @@
             </div>
 
             <div class="sc-logo-block">
-              <div class="sc-logo-slash"></div>
-              <h1 class="sc-logo-title" id="home-title">SLICE CRAFT</h1>
+              <div class="sc-wordmark-wrap" id="home-title"></div>
               <div class="sc-logo-sub" id="home-subtitle">HYBRID PHYSICS SLICER</div>
             </div>
 
@@ -86,7 +90,7 @@
             <!-- 3-Tier Win Streak Meter -->
             <div class="sc-streak-card" id="home-streak-card">
               <div class="sc-streak-header">
-                <span class="sc-streak-title" id="home-streak-label">🔥 WIN STREAK</span>
+                <span class="sc-streak-title" id="home-streak-label">WIN STREAK</span>
                 <span class="sc-streak-status" id="home-streak-status">Unlocks at Lv.6</span>
               </div>
               <div class="sc-streak-tiers">
@@ -97,12 +101,12 @@
                 <div class="sc-tier-line"></div>
                 <div class="sc-tier" data-tier="2">
                   <div class="sc-tier-dot">2</div>
-                  <div class="sc-tier-desc" id="tier2-desc">+1 Cut & 💨</div>
+                  <div class="sc-tier-desc" id="tier2-desc">+1 Cut & Blower</div>
                 </div>
                 <div class="sc-tier-line"></div>
                 <div class="sc-tier" data-tier="3">
                   <div class="sc-tier-dot">3</div>
-                  <div class="sc-tier-desc" id="tier3-desc">+2 Cuts & ⚡</div>
+                  <div class="sc-tier-desc" id="tier3-desc">+2 Cuts & Laser</div>
                 </div>
               </div>
             </div>
@@ -117,15 +121,15 @@
             <!-- Bottom Atelier Navigation -->
             <div class="sc-home-nav">
               <button class="sc-nav-btn" id="btn-open-levels">
-                <span class="sc-nav-ico">🗺️</span>
+                <span class="sc-nav-ico" id="ico-nav-levels"></span>
                 <span id="nav-levels-txt">LEVELS</span>
               </button>
               <button class="sc-nav-btn" id="btn-open-skins">
-                <span class="sc-nav-ico">⚔️</span>
+                <span class="sc-nav-ico" id="ico-nav-skins"></span>
                 <span id="nav-skins-txt">BLADES</span>
               </button>
               <button class="sc-nav-btn" id="btn-open-shop">
-                <span class="sc-nav-ico">🛒</span>
+                <span class="sc-nav-ico" id="ico-nav-shop"></span>
                 <span id="nav-shop-txt">SHOP</span>
               </button>
             </div>
@@ -139,21 +143,21 @@
         <footer class="sc-tooldock" id="tooldock">
           <button class="sc-tool-btn" id="tool-undo">
             <span class="sc-tool-badge" id="badge-undo">1</span>
-            <span class="sc-tool-ico">↩️</span>
+            <span class="sc-tool-ico" id="ico-tool-undo"></span>
             <span class="sc-tool-name" id="lbl-undo">Undo</span>
           </button>
           <button class="sc-tool-btn" id="tool-blower">
             <span class="sc-tool-badge" id="badge-blower">1</span>
-            <span class="sc-tool-ico">💨</span>
+            <span class="sc-tool-ico" id="ico-tool-blower"></span>
             <span class="sc-tool-name" id="lbl-blower">Blower</span>
           </button>
           <button class="sc-tool-btn sc-tool-laser" id="tool-laser">
             <span class="sc-tool-badge" id="badge-laser">AD</span>
-            <span class="sc-tool-ico">⚡</span>
+            <span class="sc-tool-ico" id="ico-tool-laser"></span>
             <span class="sc-tool-name" id="lbl-laser">Laser</span>
           </button>
           <button class="sc-tool-btn sc-tool-retry" id="tool-retry">
-            <span class="sc-tool-ico">↻</span>
+            <span class="sc-tool-ico" id="ico-tool-retry"></span>
             <span class="sc-tool-name" id="lbl-retry">Retry</span>
           </button>
         </footer>

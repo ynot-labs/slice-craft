@@ -420,29 +420,37 @@ export class ParticleSystem {
       ctx.restore();
     }
 
-    // 3. Aggregated bold floating popups (Voodoo style yellow + heavy dark outline)
+    // 3. Aggregated 3D extruded arcade art-text popups (Voodoo bold outline + hard shadow, zero blur!)
     for (const ft of this.floatingTexts) {
       const alpha = Math.min(1, (ft.life / ft.maxLife) * 2.2);
       ctx.save();
       ctx.globalAlpha = alpha;
       ctx.translate(ft.x, ft.y);
       ctx.scale(ft.scale, ft.scale);
-      ctx.font = `900 ${ft.fontSize}px "Inter", "PingFang SC", system-ui, sans-serif`;
+      ctx.font = `900 ${ft.fontSize}px "Fredoka", "Outfit", "PingFang SC", system-ui, sans-serif`;
       ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';
       ctx.lineJoin = 'round';
-      ctx.lineWidth = 6;
+
+      // Hard 3D extrusion offset shadow
+      ctx.fillStyle = ft.strokeColor;
+      ctx.fillText(ft.text, 0, 4);
+
+      // Thick dark ink outline + bright art fill
+      ctx.lineWidth = 7;
       ctx.strokeStyle = ft.strokeColor;
       ctx.strokeText(ft.text, 0, 0);
       ctx.fillStyle = ft.color;
       ctx.fillText(ft.text, 0, 0);
 
       if (ft.subtext) {
-        ctx.font = `800 13px "Inter", "PingFang SC", system-ui, sans-serif`;
-        ctx.lineWidth = 3.5;
-        ctx.strokeText(ft.subtext, 0, 22);
+        ctx.font = `800 13px "Fredoka", "Outfit", "PingFang SC", system-ui, sans-serif`;
+        ctx.fillStyle = ft.strokeColor;
+        ctx.fillText(ft.subtext, 0, 25);
+        ctx.lineWidth = 4;
+        ctx.strokeText(ft.subtext, 0, 23);
         ctx.fillStyle = '#FFFFFF';
-        ctx.fillText(ft.subtext, 0, 22);
+        ctx.fillText(ft.subtext, 0, 23);
       }
       ctx.restore();
     }

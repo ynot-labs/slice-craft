@@ -833,23 +833,40 @@ export class Renderer {
     // Animated pointer finger / slice cursor puck
     ctx.globalAlpha = fadeAlpha;
     ctx.translate(handX, handY);
+    // Crisp custom vector pointer hand (zero OS emoji inconsistency)
     ctx.fillStyle = '#FFFFFF';
-    ctx.shadowColor = 'rgba(30, 36, 48, 0.25)';
-    ctx.shadowBlur = 10;
+    ctx.strokeStyle = COLORS.hudDark;
+    ctx.lineWidth = 2.4;
+    ctx.lineJoin = 'round';
+    ctx.lineCap = 'round';
     ctx.beginPath();
-    ctx.arc(0, 0, 15, 0, Math.PI * 2);
+    ctx.arc(0, 0, 16, 0, Math.PI * 2);
     ctx.fill();
-    ctx.shadowBlur = 0;
-
     ctx.strokeStyle = COLORS.orange;
     ctx.lineWidth = 3;
     ctx.stroke();
 
-    // Hand emoji / icon inside puck
-    ctx.font = '16px system-ui, sans-serif';
-    ctx.textAlign = 'center';
-    ctx.textBaseline = 'middle';
-    ctx.fillText('👆', 0, 2);
+    // Sculpted vector diagonal slice blade cursor inside puck
+    ctx.fillStyle = COLORS.hudDark;
+    ctx.beginPath();
+    ctx.moveTo(8, -8);
+    ctx.lineTo(-2, 4);
+    ctx.lineTo(2, 8);
+    ctx.quadraticCurveTo(8, 2, 8, -8);
+    ctx.closePath();
+    ctx.fill();
+    ctx.fillStyle = COLORS.orange;
+    ctx.beginPath();
+    ctx.moveTo(-2, 4);
+    ctx.lineTo(-8, 9);
+    ctx.lineTo(-5, 11.5);
+    ctx.lineTo(2, 8);
+    ctx.closePath();
+    ctx.fill();
+    ctx.fillStyle = COLORS.cyan;
+    ctx.beginPath();
+    ctx.arc(5, -5, 1.8, 0, Math.PI * 2);
+    ctx.fill();
     ctx.restore();
 
     // Floating onboarding callout banner

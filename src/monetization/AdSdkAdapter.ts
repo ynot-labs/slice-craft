@@ -1,3 +1,5 @@
+import { iconSvg } from '../ui/Icons';
+
 /**
  * Pluggable IAA / IAP Adapter supporting CrazyGames HTML5 SDK v3
  * with automatic fallback to a high-fidelity interactive Mock UI when hosted on GitHub Pages / standalone.
@@ -268,7 +270,7 @@ export class AdSdkAdapter {
         <div class="sc-mock-card sc-mock-ad">
           <div class="sc-mock-badge">${isRV ? 'REWARDED VIDEO · MOCK SDK' : 'MIDGAME AD · MOCK SDK'}</div>
           <div class="sc-mock-ad-stage">
-            <div class="sc-mock-ad-icon">${isRV ? '🎬' : '📺'}</div>
+            <div class="sc-mock-ad-icon">${isRV ? iconSvg('adPlay', 48) : iconSvg('tv', 48)}</div>
             <div class="sc-mock-title">${escapeHtml(label)}</div>
             <div class="sc-mock-bar-wrap"><div class="sc-mock-bar-fill"></div></div>
             <div class="sc-mock-timer">Reward ready in ${durationSec.toFixed(1)}s...</div>

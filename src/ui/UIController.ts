@@ -5,6 +5,13 @@ import type { GameEngine, HudSnapshot } from '../core/GameEngine';
 import { StabilityValidator } from '../core/StabilityValidator';
 import type { AdSdkAdapter } from '../monetization/AdSdkAdapter';
 import { ECONOMY_CONFIG, type EconomyManager } from '../monetization/EconomyManager';
+import {
+  iconSvg,
+  renderChapterEmblem,
+  renderKnifeSkinArt,
+  renderModalArtBanner,
+  renderTitleWordmark,
+} from './Icons';
 
 export class UIController {
   private levels: LevelConfig[];
@@ -61,8 +68,28 @@ export class UIController {
       if (this.lastHud) this.updateHud(this.lastHud);
     });
 
+    this.mountStaticIcons();
     this.refreshStaticLabels();
     this.refreshResourcesAndHome();
+  }
+
+  private mountStaticIcons(): void {
+    const set = (id: string, html: string) => {
+      const el = document.getElementById(id);
+      if (el) el.innerHTML = html;
+    };
+    set('btn-home', iconSvg('home', 19));
+    set('ico-hearts', iconSvg('heart', 17));
+    set('ico-coins', iconSvg('coin', 17));
+    set('btn-settings', iconSvg('settings', 19));
+    set('ico-cuts-blade', iconSvg('blade', 18));
+    set('ico-nav-levels', iconSvg('map', 24));
+    set('ico-nav-skins', iconSvg('skins', 24));
+    set('ico-nav-shop', iconSvg('shop', 24));
+    set('ico-tool-undo', iconSvg('undo', 22));
+    set('ico-tool-blower', iconSvg('blower', 22));
+    set('ico-tool-laser', iconSvg('laser', 22));
+    set('ico-tool-retry', iconSvg('retry', 22));
   }
 
   private bindEvents(): void {
@@ -201,7 +228,9 @@ export class UIController {
           : buff.tier === 2
           ? i18n.t('streakTier2')
           : i18n.t('streakTier3');
-      this.showStreakBanner(`🔥 ${i18n.t('streakActive')} (T${buff.tier}): ${desc}`);
+      this.showStreakBanner(
+        `${iconSvg('flame', 16)} ${i18n.t('streakActive')} (T${buff.tier}): ${desc}`
+      );
     } else if (dda.showGuideHint) {
       this.engine.showToast(i18n.t('ddaHint'), 2.4);
     }
@@ -209,8 +238,8 @@ export class UIController {
     this.refreshToolDock();
   }
 
-  private showStreakBanner(text: string): void {
-    this.elStreakBanner.textContent = text;
+  private showStreakBanner(html: string): void {
+    this.elStreakBanner.innerHTML = html;
     this.elStreakBanner.classList.remove('hidden');
     window.clearTimeout(this.streakToastTimeout);
     this.streakToastTimeout = window.setTimeout(() => {
@@ -275,7 +304,7 @@ export class UIController {
       else if (tool === 'blower') this.engine.useBlower();
       else if (tool === 'laser') {
         this.engine.toggleLaserArm();
-        this.engine.showToast(`⚡ ${i18n.t('laserArmed')}!`, 1.6);
+        this.engine.showToast(`${i18n.t('laserArmed')}!`, 1.6);
       }
     };
 
@@ -323,26 +352,28 @@ export class UIController {
     this.openModal(
       'victory',
       `
-      <div class="sc-modal-header">
-        <h2 class="sc-modal-title">${isBonus ? '🎉 ' + i18n.t('bonusClear') : '🏆 ' + i18n.t('levelClear')}</h2>
-      </div>
+      ${renderModalArtBanner(isBonus ? 'bonus' : 'victory', isBonus ? i18n.t('bonusClear') : i18n.t('levelClear'))}
       <div class="sc-hero-stat">
-        <div class="sc-hero-big">⭐⭐⭐</div>
+        <div class="sc-hero-stars">
+          ${iconSvg('star', 34)}
+          ${iconSvg('star', 42)}
+          ${iconSvg('star', 34)}
+        </div>
         <div class="sc-hero-sub">LV.${level.id} · ${Math.round(progressPercent)}% CLEARED</div>
       </div>
       <div class="sc-reward-rows">
         <div class="sc-reward-row">
           <span>${i18n.t('baseReward')}</span>
-          <span>+${reward.baseCoins} 🪙</span>
+          <span class="sc-ico-inline">+${reward.baseCoins} ${iconSvg('coin', 16)}</span>
         </div>
         <div class="sc-reward-row">
-          <span>${i18n.t('cutBonus')} (${cutsRemaining} 🔪)</span>
-          <span>+${reward.cutBonus} 🪙</span>
+          <span class="sc-ico-inline">${i18n.t('cutBonus')} (${cutsRemaining} ${iconSvg('blade', 15)})</span>
+          <span class="sc-ico-inline">+${reward.cutBonus} ${iconSvg('coin', 16)}</span>
         </div>
         ${
           level.id >= ECONOMY_CONFIG.winStreakUnlockLevel - 1
             ? `<div class="sc-reward-row">
-                <span>🔥 ${i18n.t('winStreak')}</span>
+                <span class="sc-ico-inline">${iconSvg('flame', 16)} ${i18n.t('winStreak')}</span>
                 <span>Tier ${Math.min(3, reward.newStreak)} / 3</span>
               </div>`
             : ''
@@ -350,7 +381,7 @@ export class UIController {
       </div>
       <div class="sc-stack">
         <button class="sc-btn sc-btn-ad" id="btn-vic-2x">
-          🎬 ${i18n.t('claim2x')} (+${reward.totalCoins} 🪙)
+          ${iconSvg('adPlay', 18)} ${i18n.t('claim2x')} (+${reward.totalCoins} ${iconSvg('coin', 16)})
         </button>
         <button class="sc-btn sc-btn-primary" id="btn-vic-next">
           ${i18n.t('nextLevel')} →
@@ -370,7 +401,7 @@ export class UIController {
         this.engine.sound.playCoin();
         if (btn2x) {
           btn2x.disabled = true;
-          btn2x.textContent = `✅ +${reward.totalCoins * 2} 🪙 CLAIMED!`;
+          btn2x.innerHTML = `${iconSvg('check', 18)} +${reward.totalCoins * 2} ${iconSvg('coin', 16)} CLAIMED!`;
         }
       }
     });
@@ -420,31 +451,29 @@ export class UIController {
     this.openModal(
       'near_miss',
       `
-      <div class="sc-modal-header">
-        <h2 class="sc-modal-title">${isNear ? '😱 ' + i18n.t('soClose') : '🔪 ' + i18n.t('outOfCuts')}</h2>
-      </div>
+      ${renderModalArtBanner('near_miss', isNear ? i18n.t('soClose') : i18n.t('outOfCuts'))}
       <div class="sc-hero-stat">
         <div class="sc-hero-big">${pct}% <span style="font-size:16px;color:#687282">/ ${this.lastHud?.winPercent ?? 90}%</span></div>
         <div class="sc-hero-sub">LV.${level.id} · ${i18n.getLang() === 'zh' ? level.name : level.nameEn ?? level.name}</div>
       </div>
       ${
         buff.tier > 0
-          ? `<div class="sc-warning-box">⚠️ ${i18n.t('streakWarning', { tier: buff.tier })}</div>`
+          ? `<div class="sc-warning-box">${iconSvg('warning', 18)} <span>${i18n.t('streakWarning', { tier: buff.tier })}</span></div>`
           : ''
       }
       <div class="sc-stack">
         ${
           !freeRvReviveUsed
             ? `<button class="sc-btn sc-btn-ad" id="btn-rev-rv">
-                🎬 ${i18n.t('reviveFreeAd')} (${i18n.t('watchAd')})
+                ${iconSvg('adPlay', 18)} ${i18n.t('reviveFreeAd')} (${i18n.t('watchAd')})
               </button>`
             : ''
         }
         <button class="sc-btn sc-btn-gold" id="btn-rev-coins">
-          🪙 ${reviveCost.toLocaleString()} · ${reviveLabel}
+          ${iconSvg('coin', 18)} ${reviveCost.toLocaleString()} · ${reviveLabel}
         </button>
         <button class="sc-btn sc-btn-ghost" id="btn-rev-giveup">
-          ${i18n.t('giveUp')}
+          ${iconSvg('heart', 15)} ${i18n.t('giveUp')}
         </button>
       </div>
     `
@@ -498,8 +527,8 @@ export class UIController {
       'rescue',
       `
       <div class="sc-modal-header">
-        <h2 class="sc-modal-title">🛟 ${i18n.t('rescueTitle')}</h2>
-        <button class="sc-close-x" id="btn-close-offer">✕</button>
+        <h2 class="sc-modal-title">${iconSvg('lifebuoy', 22)} ${i18n.t('rescueTitle')}</h2>
+        <button class="sc-close-x" id="btn-close-offer">${iconSvg('close', 16)}</button>
       </div>
       <div class="sc-hero-stat">
         <div class="sc-hero-big">$0.99</div>
@@ -552,8 +581,8 @@ export class UIController {
       'no_ads',
       `
       <div class="sc-modal-header">
-        <h2 class="sc-modal-title">🚫 ${i18n.t('noAdsTitle')}</h2>
-        <button class="sc-close-x" id="btn-close-noads">✕</button>
+        <h2 class="sc-modal-title">${iconSvg('noAds', 22)} ${i18n.t('noAdsTitle')}</h2>
+        <button class="sc-close-x" id="btn-close-noads">${iconSvg('close', 16)}</button>
       </div>
       <div class="sc-hero-stat">
         <div class="sc-hero-big">$3.99</div>
@@ -584,8 +613,8 @@ export class UIController {
       'hard_starter',
       `
       <div class="sc-modal-header">
-        <h2 class="sc-modal-title">🔥 ${i18n.t('hardStarterTitle')}</h2>
-        <button class="sc-close-x" id="btn-close-hard">✕</button>
+        <h2 class="sc-modal-title">${iconSvg('flame', 22)} ${i18n.t('hardStarterTitle')}</h2>
+        <button class="sc-close-x" id="btn-close-hard">${iconSvg('close', 16)}</button>
       </div>
       <div class="sc-hero-stat">
         <div class="sc-hero-big">$2.99</div>
@@ -623,21 +652,23 @@ export class UIController {
       'hearts',
       `
       <div class="sc-modal-header">
-        <h2 class="sc-modal-title">❤️ ${i18n.t('noLivesTitle')}</h2>
-        <button class="sc-close-x" id="btn-close-modal">✕</button>
+        <h2 class="sc-modal-title">${iconSvg('heart', 22)} ${i18n.t('noLivesTitle')}</h2>
+        <button class="sc-close-x" id="btn-close-modal">${iconSvg('close', 16)}</button>
       </div>
       <div class="sc-hero-stat">
-        <div class="sc-hero-big">${this.economy.hasInfiniteHearts() ? '♾️' : `${st.lives} / 5`} ❤️</div>
+        <div class="sc-hero-big sc-ico-inline" style="justify-content:center">
+          ${this.economy.hasInfiniteHearts() ? iconSvg('infinity', 30) : `${st.lives} / 5`} ${iconSvg('heart', 28)}
+        </div>
         <div class="sc-hero-sub">
           ${regenSec > 0 ? `Next heart in ${min}:${sec}` : i18n.t('noLivesDesc')}
         </div>
       </div>
       <div class="sc-stack">
         <button class="sc-btn sc-btn-ad" id="btn-heart-rv" ${!canRv || st.lives >= 5 ? 'disabled' : ''}>
-          🎬 ${i18n.t('refillOneAd')} (${rvLeft}/${ECONOMY_CONFIG.dailyHeartRvLimit})
+          ${iconSvg('adPlay', 18)} ${i18n.t('refillOneAd')} (${rvLeft}/${ECONOMY_CONFIG.dailyHeartRvLimit})
         </button>
         <button class="sc-btn sc-btn-gold" id="btn-heart-coins" ${st.lives >= 5 ? 'disabled' : ''}>
-          🪙 ${ECONOMY_CONFIG.refillHeartsCoins} · ${i18n.t('refillFull')}
+          ${iconSvg('coin', 18)} ${ECONOMY_CONFIG.refillHeartsCoins} · ${i18n.t('refillFull')}
         </button>
       </div>
     `
@@ -712,7 +743,7 @@ export class UIController {
             ${unlocked ? '' : 'disabled'}
             title="Lv.${lv.id} ${lv.nameEn ?? lv.name}"
           >
-            ${lv.isBenchmark ? '<span class="sc-lvl-star">⭐</span>' : ''}
+            ${lv.isBenchmark ? `<span class="sc-lvl-star">${iconSvg('star', 12)}</span>` : ''}
             <span class="sc-lvl-n">${lv.id}</span>
             <span class="sc-lvl-tag">${this.shortDiffTag(lv.difficulty)}</span>
           </button>
@@ -724,14 +755,17 @@ export class UIController {
       'levels',
       `
       <div class="sc-modal-header">
-        <h2 class="sc-modal-title">🗺️ ${i18n.t('levels')} (${st.clearedLevels.length}/${this.levels.length})</h2>
-        <button class="sc-close-x" id="btn-close-modal">✕</button>
+        <h2 class="sc-modal-title">${iconSvg('map', 22)} ${i18n.t('levels')} (${st.clearedLevels.length}/${this.levels.length})</h2>
+        <button class="sc-close-x" id="btn-close-modal">${iconSvg('close', 16)}</button>
       </div>
       <div class="sc-ch-tabs">${tabs}</div>
-      <div class="sc-ch-subtitle">${this.chapterTitle(ch)} · Lv.${minId}–${maxId} (${clearedInCh}/${chapterLevels.length})</div>
+      <div class="sc-ch-subtitle sc-ico-inline" style="justify-content:center">
+        ${renderChapterEmblem(ch, 18)}
+        <span>${this.chapterTitle(ch)} · Lv.${minId}–${maxId} (${clearedInCh}/${chapterLevels.length})</span>
+      </div>
       <div class="sc-level-grid">${cells}</div>
       <div class="sc-setting-row">
-        <span>⭐ ${i18n.t('benchmarkBadge')} · 5 Chapters</span>
+        <span class="sc-ico-inline">${iconSvg('star', 15)} ${i18n.t('benchmarkBadge')} · 5 Chapters</span>
         <button class="sc-mini-btn" id="btn-qa-unlock">
           ${this.qaUnlockAll ? 'QA: ALL 100 OPEN' : 'QA Unlock All 100'}
         </button>
@@ -770,13 +804,13 @@ export class UIController {
       const name = i18n.getLang() === 'zh' ? skin.nameZh : skin.nameEn;
       return `
         <div class="sc-item-card">
-          <div class="sc-skin-swatch" style="background: linear-gradient(135deg, #fff 15%, ${skin.glowColor} 85%);"></div>
+          ${renderKnifeSkinArt(skin.id, skin.glowColor)}
           <div class="sc-item-info">
             <div class="sc-item-name">${name}</div>
-            <div class="sc-item-desc">${owned ? i18n.t('purchased') : `${skin.unlockCost} 🪙`}</div>
+            <div class="sc-item-desc sc-ico-inline">${owned ? i18n.t('purchased') : `${skin.unlockCost} ${iconSvg('coin', 14)}`}</div>
           </div>
-          <button class="sc-mini-btn ${equipped ? 'equipped' : ''}" data-skin="${skin.id}" data-cost="${skin.unlockCost}">
-            ${equipped ? i18n.t('equipped') : owned ? i18n.t('equip') : `${skin.unlockCost} 🪙`}
+          <button class="sc-mini-btn sc-ico-inline ${equipped ? 'equipped' : ''}" data-skin="${skin.id}" data-cost="${skin.unlockCost}">
+            ${equipped ? i18n.t('equipped') : owned ? i18n.t('equip') : `${skin.unlockCost} ${iconSvg('coin', 13)}`}
           </button>
         </div>
       `;
@@ -786,8 +820,8 @@ export class UIController {
       'skins',
       `
       <div class="sc-modal-header">
-        <h2 class="sc-modal-title">⚔️ ${i18n.t('skins')}</h2>
-        <button class="sc-close-x" id="btn-close-modal">✕</button>
+        <h2 class="sc-modal-title">${iconSvg('skins', 22)} ${i18n.t('skins')}</h2>
+        <button class="sc-close-x" id="btn-close-modal">${iconSvg('close', 16)}</button>
       </div>
       <div class="sc-card-list">${cards}</div>
     `
@@ -815,44 +849,49 @@ export class UIController {
       'shop',
       `
       <div class="sc-modal-header">
-        <h2 class="sc-modal-title">🛒 ${i18n.t('shop')}</h2>
-        <button class="sc-close-x" id="btn-close-modal">✕</button>
+        <h2 class="sc-modal-title">${iconSvg('shop', 22)} ${i18n.t('shop')}</h2>
+        <button class="sc-close-x" id="btn-close-modal">${iconSvg('close', 16)}</button>
       </div>
       <div class="sc-card-list">
         <div class="sc-item-card">
+          <div class="sc-shop-ico-badge">${iconSvg('noAds', 26)}</div>
           <div class="sc-item-info">
-            <div class="sc-item-name">🚫 ${i18n.t('noAdsTitle')}</div>
-            <div class="sc-item-desc">No Interstitials + 1,000🪙 + 30m ♾️❤️ + Tools×1</div>
+            <div class="sc-item-name">${i18n.t('noAdsTitle')}</div>
+            <div class="sc-item-desc sc-ico-inline">No Interstitials · 1,000 ${iconSvg('coin', 13)} · 30m ${iconSvg('infinity', 14)}${iconSvg('heart', 13)}</div>
           </div>
           <button class="sc-mini-btn ${st.noAdsOwned ? 'equipped' : ''}" data-sku="no_ads_399" ${st.noAdsOwned ? 'disabled' : ''}>
             ${st.noAdsOwned ? i18n.t('purchased') : '$3.99'}
           </button>
         </div>
         <div class="sc-item-card">
+          <div class="sc-shop-ico-badge">${iconSvg('lifebuoy', 26)}</div>
           <div class="sc-item-info">
-            <div class="sc-item-name">🛟 Rescue Pack</div>
-            <div class="sc-item-desc">1,000🪙 + Blower×1 + Undo×1</div>
+            <div class="sc-item-name">Rescue Pack</div>
+            <div class="sc-item-desc sc-ico-inline">1,000 ${iconSvg('coin', 13)} · Blower×1 · Undo×1</div>
           </div>
           <button class="sc-mini-btn" data-sku="rescue_099">$0.99</button>
         </div>
         <div class="sc-item-card">
+          <div class="sc-shop-ico-badge">${iconSvg('flame', 26)}</div>
           <div class="sc-item-info">
-            <div class="sc-item-name">🔥 Hard Starter Pack</div>
-            <div class="sc-item-desc">1,500🪙 + Laser×2 + Blower×2 + 30m ♾️❤️</div>
+            <div class="sc-item-name">Hard Starter Pack</div>
+            <div class="sc-item-desc sc-ico-inline">1,500 ${iconSvg('coin', 13)} · Laser×2 · Blower×2 · 30m ${iconSvg('heart', 13)}</div>
           </div>
           <button class="sc-mini-btn" data-sku="hard_starter_299">$2.99</button>
         </div>
         <div class="sc-item-card">
+          <div class="sc-shop-ico-badge">${iconSvg('piggy', 26)}</div>
           <div class="sc-item-info">
-            <div class="sc-item-name">🐷 ${i18n.t('piggyBank')} (${st.piggyCoins}/${ECONOMY_CONFIG.piggyBankCap}🪙)</div>
-            <div class="sc-item-desc">Break bank to claim saved coins (min 1,000🪙)</div>
+            <div class="sc-item-name">${i18n.t('piggyBank')} (${st.piggyCoins}/${ECONOMY_CONFIG.piggyBankCap})</div>
+            <div class="sc-item-desc sc-ico-inline">Break bank to claim saved coins (min 1,000 ${iconSvg('coin', 13)})</div>
           </div>
           <button class="sc-mini-btn" data-sku="piggy_299">$2.99</button>
         </div>
         <div class="sc-item-card">
+          <div class="sc-shop-ico-badge">${iconSvg('gem', 26)}</div>
           <div class="sc-item-info">
-            <div class="sc-item-name">💎 Pro Craft Bundle</div>
-            <div class="sc-item-desc">6,000🪙 + All Tools×3 + 60m ♾️❤️</div>
+            <div class="sc-item-name">Pro Craft Bundle</div>
+            <div class="sc-item-desc sc-ico-inline">6,000 ${iconSvg('coin', 13)} · All Tools×3 · 60m ${iconSvg('infinity', 14)}${iconSvg('heart', 13)}</div>
           </div>
           <button class="sc-mini-btn" data-sku="pro_999">$9.99</button>
         </div>
@@ -885,32 +924,32 @@ export class UIController {
       'settings',
       `
       <div class="sc-modal-header">
-        <h2 class="sc-modal-title">⚙️ ${i18n.t('settings')} & ${i18n.t('qaTools')}</h2>
-        <button class="sc-close-x" id="btn-close-modal">✕</button>
+        <h2 class="sc-modal-title">${iconSvg('settings', 22)} ${i18n.t('settings')} & ${i18n.t('qaTools')}</h2>
+        <button class="sc-close-x" id="btn-close-modal">${iconSvg('close', 16)}</button>
       </div>
       <div class="sc-stack">
         <div class="sc-setting-row">
-          <span>🔊 ${i18n.t('sound')}</span>
+          <span class="sc-ico-inline">${iconSvg('soundOn', 18)} ${i18n.t('sound')}</span>
           <button class="sc-mini-btn" id="set-sound">${this.engine.sound.isUserMuted() ? 'OFF' : 'ON'}</button>
         </div>
         <div class="sc-setting-row">
-          <span>📳 ${i18n.t('shake')}</span>
+          <span class="sc-ico-inline">${iconSvg('vibrate', 18)} ${i18n.t('shake')}</span>
           <button class="sc-mini-btn" id="set-shake">${this.engine.shakeEnabled ? 'ON' : 'OFF'}</button>
         </div>
         <div class="sc-setting-row">
-          <span>🌐 ${i18n.t('language')}</span>
+          <span class="sc-ico-inline">${iconSvg('globe', 18)} ${i18n.t('language')}</span>
           <button class="sc-mini-btn" id="set-lang">${i18n.getLang().toUpperCase()}</button>
         </div>
         <div class="sc-setting-row">
-          <span>🧪 ${i18n.t('debugOverlay')}</span>
+          <span class="sc-ico-inline">${iconSvg('debug', 18)} ${i18n.t('debugOverlay')}</span>
           <button class="sc-mini-btn" id="set-debug">${this.engine.debugMode ? 'ON' : 'OFF'}</button>
         </div>
         <div class="sc-setting-row">
-          <span>📡 ${i18n.t('sdkMode')}</span>
+          <span class="sc-ico-inline">${iconSvg('signal', 18)} ${i18n.t('sdkMode')}</span>
           <span style="font-size:12px;color:#0098bd">${this.ads.getMode().toUpperCase()}</span>
         </div>
         <button class="sc-btn sc-btn-cyan" id="btn-run-qa">
-          🛡️ ${i18n.t('runValidator')}
+          ${iconSvg('shield', 18)} ${i18n.t('runValidator')}
         </button>
         <div class="sc-qa-list hidden" id="qa-output"></div>
       </div>
@@ -979,7 +1018,7 @@ export class UIController {
     // Update Home Chapter & Play CTA
     const lvl = this.findLevel(st.currentLevel);
     const ch = lvl.chapter ?? Math.ceil(lvl.id / 20);
-    document.getElementById('home-chapter-chip')!.textContent = `${this.chapterTitle(ch)} (${st.clearedLevels.length}/${this.levels.length})`;
+    document.getElementById('home-chapter-chip')!.innerHTML = `${renderChapterEmblem(ch, 16)} <span>${this.chapterTitle(ch)} (${st.clearedLevels.length}/${this.levels.length})</span>`;
     const playBtn = document.getElementById('btn-play-main')!;
     playBtn.className = `sc-play-cta diff-${lvl.difficulty}`;
     document.getElementById('home-play-diff')!.textContent = this.diffLabel(lvl.difficulty);
@@ -1001,22 +1040,22 @@ export class UIController {
       el.classList.toggle('active', unlocked && t <= activeTier);
     });
 
-    // LiveOps event chips across all 100 levels
+    // LiveOps event chips across all 100 levels (100% custom vector icons)
     const liveOps: string[] = [];
     if (st.clearedLevels.includes(100)) {
-      liveOps.push(`<span class="sc-event-pill piggy">${i18n.t('championsLeague')}</span>`);
+      liveOps.push(`<span class="sc-event-pill piggy">${iconSvg('trophy', 14)} ${i18n.t('championsLeague')}</span>`);
     } else if (st.highestUnlocked >= 45) {
-      liveOps.push(`<span class="sc-event-pill race">✨ ${i18n.t('weekendRush')}</span>`);
+      liveOps.push(`<span class="sc-event-pill race">${iconSvg('sparkle', 14)} ${i18n.t('weekendRush')}</span>`);
     }
     if (st.highestUnlocked >= 12) {
-      liveOps.push(`<span class="sc-event-pill race">🏁 ${i18n.t('sliceRace')}</span>`);
+      liveOps.push(`<span class="sc-event-pill race">${iconSvg('raceFlag', 14)} ${i18n.t('sliceRace')}</span>`);
     }
     if (st.highestUnlocked >= 18) {
-      liveOps.push(`<span class="sc-event-pill lava">🌋 ${i18n.t('lavaQuest')}</span>`);
+      liveOps.push(`<span class="sc-event-pill lava">${iconSvg('lava', 14)} ${i18n.t('lavaQuest')}</span>`);
     }
     if (st.piggyCoins > 0) {
       liveOps.push(
-        `<span class="sc-event-pill piggy">🐷 ${st.piggyCoins}/${ECONOMY_CONFIG.piggyBankCap}🪙</span>`
+        `<span class="sc-event-pill piggy">${iconSvg('piggy', 15)} ${st.piggyCoins}/${ECONOMY_CONFIG.piggyBankCap} ${iconSvg('coin', 13)}</span>`
       );
     }
     document.getElementById('home-liveops')!.innerHTML = liveOps.join('');
@@ -1045,14 +1084,15 @@ export class UIController {
   }
 
   private refreshMuteIcon(): void {
-    this.elMute.textContent = this.engine.sound.isMuted() ? '🔇' : '🔊';
+    this.elMute.innerHTML = this.engine.sound.isMuted()
+      ? iconSvg('soundOff', 19)
+      : iconSvg('soundOn', 19);
   }
 
   private refreshStaticLabels(): void {
-    document.getElementById('home-title')!.textContent = i18n.t('title');
+    document.getElementById('home-title')!.innerHTML = renderTitleWordmark(i18n.getLang());
     document.getElementById('home-subtitle')!.textContent = i18n.t('subtitle');
-    document.getElementById('home-chapter-chip')!.textContent = i18n.t('chapter1');
-    document.getElementById('home-streak-label')!.textContent = `🔥 ${i18n.t('winStreak')}`;
+    document.getElementById('home-streak-label')!.innerHTML = `${iconSvg('flame', 16)} <span>${i18n.t('winStreak')}</span>`;
     document.getElementById('tier1-desc')!.textContent = i18n.t('streakTier1');
     document.getElementById('tier2-desc')!.textContent = i18n.t('streakTier2');
     document.getElementById('tier3-desc')!.textContent = i18n.t('streakTier3');
