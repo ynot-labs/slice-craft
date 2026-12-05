@@ -240,6 +240,7 @@ export class StabilityValidator {
           shapes.add(ys.size >= 3 ? 'diamond' : 'trapezoid');
         } else if (vc === 5) shapes.add('pent');
         else if (vc === 6) shapes.add('hex');
+        else if (vc >= 12) shapes.add('round');
         else shapes.add('oct');
       } else if (obj.shape === 'rect') {
         const aspect = obj.w / Math.max(1, obj.h);

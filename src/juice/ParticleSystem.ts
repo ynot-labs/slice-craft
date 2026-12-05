@@ -44,22 +44,33 @@ export interface FloatingText {
   fontSize: number;
 }
 
-const POOL_SIZE = 160;
+export interface JuiceSplat {
+  x: number;
+  y: number;
+  angle: number;
+  color: string;
+  life: number;
+  maxLife: number;
+  blobs: Array<{ dx: number; dy: number; r: number }>;
+}
+
+const POOL_SIZE = 180;
+const MAX_SPLATS = 28;
 
 /**
- * Zero-GC Object-Pooled Geometric Particle System (Voodoo Scheme 4):
- * - Geometric square/triangle confetti sampled from sliced blocks
- * - 8 elongated #FF8A00 steel sparks
- * - 12 translucent ice-blue glass shards + shockwave ring
- * - Shredder bottom spray chips
- * - Sliver auto-dissolve animations (0.25s)
- * - Aggregated bold outlined floating popups (+24%, COMBO x5!)
+ * Zero-GC Object-Pooled Geometric & Juicy Particle System (Voodoo Scheme 4):
+ * - Geometric square/triangle confetti + velocity-stretched juice droplets
+ * - Persistent background wall juice splat decals (for designated Juicy Release levels!)
+ * - Skin-themed particles (crystals, lightning, petals, starbursts, droplets)
+ * - 8 elongated #FF8A00 steel sparks + 12 glass shards + shockwave rings
+ * - Aggregated 3D extruded floating popups (+24%, COMBO x5!)
  */
 export class ParticleSystem {
   private pool: PooledParticle[] = [];
   private cursor = 0;
   public floatingTexts: FloatingText[] = [];
   public sliverDissolves: SliverDissolveEffect[] = [];
+  public wallSplats: JuiceSplat[] = [];
 
   constructor() {
     for (let i = 0; i < POOL_SIZE; i++) {
@@ -87,6 +98,7 @@ export class ParticleSystem {
     for (const p of this.pool) p.active = false;
     this.floatingTexts = [];
     this.sliverDissolves = [];
+    this.wallSplats = [];
   }
 
   private alloc(): PooledParticle {
@@ -143,6 +155,93 @@ export class ParticleSystem {
       p.gravity = 620;
       p.drag = 0.97;
       p.shape = i % 3 === 0 ? 'triangle' : 'square';
+    }
+  }
+
+  /**
+   * Persistent background wall juice splat decal (strictly for designated juicyRelease levels!).
+   */
+  public emitJuiceSplat(pos: Vec2, cutDir: Vec2, color: string, scale = 1): void {
+    const dirLen = Math.max(0.001, Math.hypot(cutDir.x, cutDir.y));
+    const tx = cutDir.x / dirLen;
+    const ty = cutDir.y / dirLen;
+    const nx = -ty;
+    const ny = tx;
+
+    const baseR = (13 + Math.random() * 8) * scale;
+    const blobs: Array<{ dx: number; dy: number; r: number }> = [
+      { dx: 0, dy: 0, r: baseR },
+      { dx: (Math.random() - 0.5) * baseR * 0.8, dy: (Math.random() - 0.5) * baseR * 0.8, r: baseR * 0.72 },
+    ];
+
+    // 5 directional satellite droplets spraying along the blade sweep & perpendicular pop
+    const satCount = 5;
+    for (let i = 0; i < satCount; i++) {
+      const along = (Math.random() - 0.25) * 44 * scale;
+      const across = (Math.random() - 0.5) * 30 * scale;
+      blobs.push({
+        dx: tx * along + nx * across,
+        dy: ty * along + ny * across,
+        r: (3.2 + Math.random() * 4.5) * scale,
+      });
+    }
+
+    this.wallSplats.push({
+      x: Math.max(24, Math.min(WORLD_WIDTH - 24, pos.x)),
+      y: Math.max(36, Math.min(620, pos.y)),
+      angle: Math.atan2(ty, tx),
+      color,
+      life: 3.6,
+      maxLife: 3.6,
+      blobs,
+    });
+
+    if (this.wallSplats.length > MAX_SPLATS) {
+      this.wallSplats.shift();
+    }
+  }
+
+  /**
+   * Velocity-stretched juicy droplet spray bursting along the sweeping cut line!
+   */
+  public emitJuicyDroplets(
+    cutA: Vec2,
+    cutB: Vec2,
+    cutDir: Vec2,
+    colors: string[],
+    isMulti = false
+  ): void {
+    const count = isMulti ? 22 : 14;
+    const dx = cutB.x - cutA.x;
+    const dy = cutB.y - cutA.y;
+    const dirLen = Math.max(0.001, Math.hypot(cutDir.x, cutDir.y));
+    const tx = cutDir.x / dirLen;
+    const ty = cutDir.y / dirLen;
+    const nx = -ty;
+    const ny = tx;
+
+    for (let i = 0; i < count; i++) {
+      const p = this.alloc();
+      const t = Math.random();
+      const side = i % 2 === 0 ? 1 : -1;
+      const forwardSpd = 120 + Math.random() * 240;
+      const normalSpd = (55 + Math.random() * 175) * side;
+
+      p.active = true;
+      p.x = cutA.x + dx * t;
+      p.y = cutA.y + dy * t;
+      p.vx = tx * forwardSpd + nx * normalSpd;
+      p.vy = ty * forwardSpd + ny * normalSpd - 65;
+      p.size = 4.5 + Math.random() * 6.5;
+      p.angle = Math.atan2(p.vy, p.vx);
+      p.vAngle = 0;
+      p.color = colors[i % colors.length] || COLORS.magenta;
+      p.alpha = 0.95;
+      p.maxLife = 0.38 + Math.random() * 0.28;
+      p.life = p.maxLife;
+      p.gravity = 680;
+      p.drag = 0.975;
+      p.shape = 'droplet';
     }
   }
 
@@ -490,6 +589,36 @@ export class ParticleSystem {
       // Elastic pop-in scale
       ft.scale = progress < 0.18 ? 0.55 + (progress / 0.18) * 0.65 : 1.2 - Math.min(0.2, (progress - 0.18) * 0.5);
     }
+
+    for (let i = this.wallSplats.length - 1; i >= 0; i--) {
+      const sp = this.wallSplats[i];
+      sp.life -= dtSec;
+      if (sp.life <= 0) {
+        this.wallSplats.splice(i, 1);
+      }
+    }
+  }
+
+  /**
+   * Renders persistent fruit juice splats on the background wall BEHIND blocks & shadows.
+   */
+  public renderWallSplats(ctx: CanvasRenderingContext2D): void {
+    if (this.wallSplats.length === 0) return;
+    ctx.save();
+    for (const sp of this.wallSplats) {
+      const fade = sp.life < 1.2 ? Math.max(0, sp.life / 1.2) : 1;
+      ctx.globalAlpha = 0.28 * fade;
+      ctx.fillStyle = sp.color;
+      ctx.beginPath();
+      for (const b of sp.blobs) {
+        const bx = sp.x + b.dx;
+        const by = sp.y + b.dy;
+        ctx.moveTo(bx + b.r, by);
+        ctx.arc(bx, by, b.r, 0, Math.PI * 2);
+      }
+      ctx.fill();
+    }
+    ctx.restore();
   }
 
   public render(ctx: CanvasRenderingContext2D): void {

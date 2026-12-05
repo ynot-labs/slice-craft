@@ -92,6 +92,41 @@ def poly_pentagon(w: float, h: float):
     ]
 
 
+def poly_round(w: float, h: float, sides: int = 14):
+    """Smooth 14-vertex rolling fruit/jelly ellipse with tiny flat top/bottom contact edge for 0px idle stack drift."""
+    rx = w * 0.5
+    ry = h * 0.5
+    # Offset by half-step so top & bottom edges are horizontal flats (stable stacking, instant marble roll on cut!)
+    step = (2.0 * math.pi) / sides
+    y_scale = 1.0 / math.cos(step * 0.5)
+    verts = []
+    for k in range(sides):
+        # Clockwise in Y-down coordinates starting near top-right
+        a = -math.pi * 0.5 + (k + 0.5) * step
+        verts.append({
+            "x": round(math.cos(a) * rx, 2),
+            "y": round(math.sin(a) * ry * y_scale, 2),
+        })
+    return verts
+
+
+def poly_chamfer_rect(w: float, h: float, cut: float = 9.0):
+    """8-vertex beveled slab: rock-solid flat stacking base with zero sharp 90° snagging corners."""
+    hw, hh = w * 0.5, h * 0.5
+    cx = min(cut, w * 0.22)
+    cy = min(cut, h * 0.28)
+    return [
+        {"x": round(-hw + cx, 2), "y": round(-hh, 2)},
+        {"x": round(hw - cx, 2), "y": round(-hh, 2)},
+        {"x": round(hw, 2), "y": round(-hh + cy, 2)},
+        {"x": round(hw, 2), "y": round(hh - cy, 2)},
+        {"x": round(hw - cx, 2), "y": round(hh, 2)},
+        {"x": round(-hw + cx, 2), "y": round(hh, 2)},
+        {"x": round(-hw, 2), "y": round(hh - cy, 2)},
+        {"x": round(-hw, 2), "y": round(-hh + cy, 2)},
+    ]
+
+
 def make_obj(
     oid: str,
     x: float,
@@ -1226,17 +1261,119 @@ def build_ch2_to_5(r):
     return base
 
 
+JUICY_RELEASE_CH1 = {4, 10, 13, 15, 20}
+FRUIT_CYCLE = ["watermelon", "orange", "kiwi", "dragonfruit", "lemon", "berry", "jelly"]
+LV4_SLAB_FRUITS = ["watermelon", "orange", "lemon", "kiwi", "dragonfruit", "cake"]
+FRUIT_BASE_COLORS = {
+    "watermelon": ["#1FA84F", "#FF385C"],
+    "orange": ["#FF6B1A", "#FFA11C"],
+    "lemon": ["#F2BE00", "#FFE84D"],
+    "kiwi": ["#8CE619", "#E8FAB9"],
+    "dragonfruit": ["#FF1E8E", "#FFF9FC"],
+    "berry": ["#9B51FF", "#C89BFF"],
+    "jelly": ["#00D4FF", "#A7F3FF"],
+    "cake": ["#FF7A45", "#FF4D8D"],
+}
+
+
+def upgrade_ch1_to_fruits(lv: dict) -> dict:
+    """
+    Chapter 1 (Lv.1-Lv.20) Vertical Slice Upgrade:
+    - Upgrades blocky Ch.1 filler pieces into smooth 14-vertex rolling fruits & glossy jellies
+    - Bevels wide structural slabs/plugs with 45° chamfers so sliced pieces glide smoothly without snagging
+    - Assigns vivid fruitKind art to every Ch.1 sliceable target
+    - Marks strictly Lv.4, 10, 13, 15, 20 as juicyRelease=True (Fruit-Ninja sweeping cut + wall splatter + micro slow-mo)
+    """
+    import copy
+    lv = copy.deepcopy(lv)
+    lid = lv["id"]
+    if lid in JUICY_RELEASE_CH1:
+        lv["juicyRelease"] = True
+    else:
+        lv.pop("juicyRelease", None)
+
+    # Levels where walled hoppers/chutes benefit maximally from silky low-friction rolling fruit spheres
+    hopper_or_chute_levels = {5, 6, 7, 9, 10, 11, 14, 17, 18, 19}
+    # Levels where rect/oct fillers convert to 14-vertex smooth rolling round fruits
+    round_fill_levels = {1, 5, 6, 7, 10, 11, 14, 16, 17, 18, 19}
+
+    for idx, o in enumerate(lv["objects"]):
+        otype = o.get("type", "sliceable")
+        if otype in ("iron_core", "hard_shell", "frozen_shell"):
+            continue
+
+        oid = o.get("id", "")
+        w = float(o["w"])
+        h = float(o["h"])
+        aspect = w / max(1.0, h)
+        is_slab = (
+            aspect >= 1.55
+            or oid in ("b1", "k1")
+            or oid.startswith(("plug", "cant_beam", "arch", "melon_hold", "c_base", "base", "db_", "v12_0", "wm_"))
+            or (lid == 4 and oid.startswith("l"))
+            or (lid == 20 and oid in ("pc_0", "pc_1", "pc_2"))
+        )
+
+        if is_slab:
+            if o["shape"] == "rect":
+                o["shape"] = "polygon"
+                o["vertices"] = poly_chamfer_rect(w, h, cut=min(9.0, h * 0.25))
+            if lid == 4:
+                fkind = LV4_SLAB_FRUITS[idx % len(LV4_SLAB_FRUITS)]
+            elif lid == 13 or "melon" in oid or o.get("theme") == "watermelon":
+                fkind = "watermelon"
+            elif lid == 20 and oid in ("pc_0", "pc_1", "pc_2"):
+                fkind = "cake"
+            elif lid == 15:
+                fkind = FRUIT_CYCLE[(idx + 1) % len(FRUIT_CYCLE)]
+            else:
+                fkind = "cake" if idx % 2 == 0 else "watermelon"
+        else:
+            verts = o.get("vertices")
+            vc = len(verts) if verts else 0
+            # Upgrade blocky rects (and octagons/14-gons on hopper/squeeze/Lv.1 levels) to 12-vertex rolling fruits!
+            if lid in round_fill_levels and (o["shape"] == "rect" or vc == 14 or (vc == 8 and lid in {1, 5, 6, 11, 16, 17, 18})):
+                o["shape"] = "polygon"
+                o["vertices"] = poly_round(w, h, sides=12)
+                if lid in hopper_or_chute_levels:
+                    o["friction"] = min(float(o.get("friction", 0.2)), 0.16)
+            elif o["shape"] == "rect":
+                # Even non-round open towers get beveled corners so halves never snag on funnels!
+                o["shape"] = "polygon"
+                o["vertices"] = poly_chamfer_rect(w, h, cut=min(7.0, min(w, h) * 0.22))
+
+            fkind = FRUIT_CYCLE[(lid * 3 + idx) % len(FRUIT_CYCLE)]
+            if lid == 13:
+                fkind = "watermelon"
+
+        o["fruitKind"] = fkind
+        # Keep vibrant harmonious colors for particles, sliver dissolves, and cake/berry/jelly fills
+        o["layers"] = FRUIT_BASE_COLORS[fkind]
+        if fkind == "watermelon":
+            o["theme"] = "watermelon"
+        elif fkind == "cake":
+            o["theme"] = "cake"
+        elif fkind in ("jelly", "berry"):
+            o["theme"] = "jelly"
+        else:
+            o["theme"] = "macaron"
+
+    return lv
+
+
 all_levels = []
 for lid in range(1, 101):
     if lid <= 20:
-        all_levels.append(build_ch1_unique(lid))
+        all_levels.append(upgrade_ch1_to_fruits(build_ch1_unique(lid)))
     else:
         all_levels.append(build_ch2_to_5(rows[lid]))
 
 print("Difficulty:", dict(Counter(l["difficulty"] for l in all_levels)))
 print("Archetype:", dict(Counter(l["archetype"] for l in all_levels)))
 poly_levels = sum(1 for l in all_levels if any(o["shape"] == "polygon" for o in l["objects"]))
+juicy_ids = [l["id"] for l in all_levels if l.get("juicyRelease")]
 print(f"Levels featuring non-rectangular convex polygons: {poly_levels}/100")
+print(f"Designated Juicy Release levels: {juicy_ids}")
 
 with open("src/levels/levels.json", "w", encoding="utf-8") as f:
     json.dump(all_levels, f, ensure_ascii=False, indent=2)

@@ -363,6 +363,7 @@ export class PhysicsWorld {
       shape: def.shape,
       isTarget: def.isTarget,
       theme: def.theme,
+      fruitKind: def.fruitKind,
       colors,
       rawLayers: [...def.layers],
       localVertices,
@@ -371,6 +372,9 @@ export class PhysicsWorld {
       originalArea: area,
       cracks: 0,
       flashTimer: 0,
+      squashTimer: 0,
+      faceSeed: (this.uidCounter * 1.618) % 6.28,
+      isAimed: false,
       wobbleTimer: 0,
       lateralPressure: 0,
       dissolving: false,
@@ -387,7 +391,7 @@ export class PhysicsWorld {
 
   /**
    * Spawns a freshly sliced convex polygon body with exact centroid alignment,
-   * juicy low-friction cut planes, and a subtle blade kerf so halves never arch-lock.
+   * juicy low-friction cut planes, crisp counter-spin angular kick, and a subtle blade kerf.
    */
   public spawnSlicedPiece(
     worldVerts: Vec2[],
@@ -395,7 +399,8 @@ export class PhysicsWorld {
     parentMeta: SliceBodyMeta,
     cutA: Vec2,
     cutB: Vec2,
-    separationVel: Vec2
+    separationVel: Vec2,
+    angularKick = 0
   ): Matter.Body | null {
     const cw = ensureClockwise(worldVerts);
     if (cw.length < 3) return null;
@@ -405,7 +410,7 @@ export class PhysicsWorld {
     if (area < 12) return null;
 
     // Freshly sliced juicy surfaces slide cleanly instead of binding at zero-gap seams
-    const sliceFriction = Math.min(parentBody.friction, 0.06);
+    const sliceFriction = Math.min(parentBody.friction, 0.05);
     const body = Matter.Bodies.fromVertices(
       centroid.x,
       centroid.y,
@@ -413,7 +418,7 @@ export class PhysicsWorld {
       {
         density: parentBody.density,
         friction: sliceFriction,
-        frictionStatic: 0.04,
+        frictionStatic: 0.03,
         frictionAir: parentBody.frictionAir,
         restitution: parentBody.restitution,
         sleepThreshold: 75,
@@ -425,10 +430,10 @@ export class PhysicsWorld {
       return null;
     }
 
-    // Subtle 0.8px blade kerf offset along separation direction prevents zero-gap stone-arch locking
+    // Subtle 0.85px blade kerf offset along separation direction prevents zero-gap stone-arch locking
     const sepLen = Math.hypot(separationVel.x, separationVel.y);
-    const kerfX = sepLen > 1e-4 ? (separationVel.x / sepLen) * 0.8 : 0;
-    const kerfY = sepLen > 1e-4 ? (separationVel.y / sepLen) * 0.8 : 0;
+    const kerfX = sepLen > 1e-4 ? (separationVel.x / sepLen) * 0.85 : 0;
+    const kerfY = sepLen > 1e-4 ? (separationVel.y / sepLen) * 0.85 : 0;
     Matter.Body.setPosition(body, {
       x: centroid.x + kerfX,
       y: centroid.y + kerfY,
@@ -440,13 +445,13 @@ export class PhysicsWorld {
     const localCutA = worldToLocal(cutA, body.position, body.angle);
     const localCutB = worldToLocal(cutB, body.position, body.angle);
 
-    // Inherit parent velocity + crisp controlled separation impulse
+    // Inherit parent velocity + crisp controlled separation impulse + opposing cleave spin
     const vx = clamp(parentBody.velocity.x + separationVel.x * 1.45, -MAX_LINEAR_SPEED, MAX_LINEAR_SPEED);
     const vy = clamp(parentBody.velocity.y + separationVel.y * 1.45, -MAX_LINEAR_SPEED, MAX_LINEAR_SPEED);
     Matter.Body.setVelocity(body, { x: vx, y: vy });
     Matter.Body.setAngularVelocity(
       body,
-      clamp(parentBody.angularVelocity, -MAX_ANGULAR_SPEED, MAX_ANGULAR_SPEED)
+      clamp(parentBody.angularVelocity + angularKick, -MAX_ANGULAR_SPEED, MAX_ANGULAR_SPEED)
     );
     Matter.Sleeping.set(body, false);
 
@@ -456,8 +461,10 @@ export class PhysicsWorld {
       shape: 'polygon',
       localVertices,
       area,
-      flashTimer: 0.035, // ~2 frames pure white hit-flash
-      freshCutEdge: { a: localCutA, b: localCutB, timer: 0.22 },
+      flashTimer: 0.04, // crisp pure white hit-flash
+      squashTimer: 0.16, // brief elastic squash-pop recoil
+      isAimed: false,
+      freshCutEdge: { a: localCutA, b: localCutB, timer: 0.32 },
       wobbleTimer: 0,
       lateralPressure: parentMeta.lateralPressure * 0.5,
       dissolving: false,
@@ -666,6 +673,7 @@ export class PhysicsWorld {
       const meta = this.dynamicMeta.get(body.id);
       if (!meta) continue;
       if (meta.flashTimer > 0) meta.flashTimer = Math.max(0, meta.flashTimer - dtSec);
+      if (meta.squashTimer > 0) meta.squashTimer = Math.max(0, meta.squashTimer - dtSec);
       if (meta.wobbleTimer > 0) meta.wobbleTimer = Math.max(0, meta.wobbleTimer - dtSec);
       if (meta.freshCutEdge) {
         meta.freshCutEdge.timer -= dtSec;

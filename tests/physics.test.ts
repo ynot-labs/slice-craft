@@ -317,4 +317,29 @@ describe('Slice Craft Core Physics & 100-Level Campaign Playability', () => {
     const glassHit = segmentPolygonHitPoint(ray.start, ray.end, world.glassWalls[0].body.vertices);
     expect(glassHit).not.toBeNull();
   });
+
+  it('Chapter 1 (Lv.1-Lv.20) uses rolling fruit geometry and scopes juicyRelease strictly to Lv.4, 10, 13, 15, 20', () => {
+    const ch1 = LEVELS.filter((l) => l.id <= 20);
+    const juicyIds = ch1.filter((l) => l.juicyRelease).map((l) => l.id);
+    expect(juicyIds).toEqual([4, 10, 13, 15, 20]);
+
+    for (const lv of ch1) {
+      const sliceableTargets = lv.objects.filter(
+        (o) => o.isTarget && o.type !== 'hard_shell' && o.type !== 'frozen_shell'
+      );
+      expect(sliceableTargets.length).toBeGreaterThan(0);
+      for (const obj of sliceableTargets) {
+        expect(obj.fruitKind, `Lv.${lv.id} ${obj.id} missing fruitKind`).toBeTruthy();
+      }
+    }
+
+    // Confirm smooth 14-vertex rolling fruit polygons exist in Lv.1, Lv.10, Lv.19
+    for (const lid of [1, 10, 19]) {
+      const lv = LEVELS.find((l) => l.id === lid)!;
+      const roundFruits = lv.objects.filter(
+        (o) => o.shape === 'polygon' && (o.vertices?.length ?? 0) >= 12
+      );
+      expect(roundFruits.length, `Lv.${lid} should have rolling round fruits`).toBeGreaterThanOrEqual(8);
+    }
+  });
 });

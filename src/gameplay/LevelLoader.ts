@@ -40,6 +40,7 @@ export class LevelLoader {
       hintText: obj.hintText ?? '',
       hintTextEn: obj.hintTextEn ?? obj.hintText ?? '',
       isBenchmark: Boolean(obj.isBenchmark),
+      juicyRelease: Boolean(obj.juicyRelease),
       tutorialGuide: obj.tutorialGuide,
       designNotes: obj.designNotes,
       staticWalls: Array.isArray(obj.staticWalls) ? obj.staticWalls : [],

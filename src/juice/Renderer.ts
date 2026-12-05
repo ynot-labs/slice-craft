@@ -10,6 +10,7 @@ import type { HopperTracker } from '../gameplay/HopperTracker';
 import type { ShredderSystem } from '../gameplay/ShredderSystem';
 import type { ParticleSystem } from './ParticleSystem';
 import type {
+  FruitKind,
   LevelConfig,
   SlashEffect,
   SliceBodyMeta,
@@ -18,8 +19,10 @@ import type {
 } from '../types';
 import {
   extendLineToViewport,
+  localToWorld,
   raycastSteelPlates,
   segmentPolygonHitPoint,
+  sliceConvexPolygon,
 } from '../core/PolygonSlicer';
 
 export interface RenderState {
@@ -66,6 +69,9 @@ export class Renderer {
 
     // 1. Background central hopper channel (#EAE9E4) funneling into shredder
     this.drawBackgroundChannel(ctx, state);
+
+    // 1b. Persistent background wall juice splat decals (designated juicyRelease levels only!)
+    state.particles.renderWallSplats(ctx);
 
     // 2. Blower wind streaks if active
     if (state.blowerTimer > 0) {
@@ -358,7 +364,10 @@ export class Renderer {
       if (body.bounds.max.y < -12) continue; // off-screen hopper blocks rendered via peeking UI
 
       ctx.save();
-      ctx.translate(body.position.x, body.position.y);
+      // Subtle 0.85px nervous tremor when player's aim line crosses this sliceable fruit/block
+      const aimShakeX = meta.isAimed ? Math.sin(timeSec * 56 + meta.faceSeed) * 0.85 : 0;
+      const aimShakeY = meta.isAimed ? Math.cos(timeSec * 48 + meta.faceSeed) * 0.65 : 0;
+      ctx.translate(body.position.x + aimShakeX, body.position.y + aimShakeY);
 
       // Deflection damped micro-wobble for hard_shell
       let wobbleAngle = 0;
@@ -369,7 +378,11 @@ export class Renderer {
       // Rendering-only Zero-Clipping Squash & Stretch (never mutates collision geometry!)
       const p = meta.lateralPressure;
       const speed = Math.hypot(body.velocity.x, body.velocity.y);
-      if (p > 0.04) {
+      if (meta.squashTimer > 0) {
+        // Brief elastic squash-pop on newly sliced pieces (0.16s recoil snap)
+        const sq = Math.sin((meta.squashTimer / 0.16) * Math.PI);
+        ctx.scale(1 + sq * 0.09, 1 - sq * 0.08);
+      } else if (p > 0.04) {
         const sx = 1 - p * 0.06; // 0.94..1.0
         const sy = 1 + p * 0.06; // 1.0..1.06
         ctx.scale(sx, sy);
@@ -428,7 +441,7 @@ export class Renderer {
   private drawPolygonBlock(
     ctx: CanvasRenderingContext2D,
     meta: SliceBodyMeta,
-    _timeSec: number
+    timeSec: number
   ): void {
     const verts = meta.localVertices;
     if (verts.length < 3) return;
@@ -483,6 +496,8 @@ export class Renderer {
         ctx.lineTo(-6, 14);
         ctx.stroke();
       }
+    } else if (meta.fruitKind) {
+      this.drawFruitPolygonFill(ctx, verts, meta, timeSec);
     } else {
       // Pure solid Voodoo Scheme 4 color — NO outer stroke so sliced clusters stay razor clean!
       ctx.fillStyle = meta.colors[0];
@@ -506,19 +521,340 @@ export class Renderer {
       }
     }
 
-    // Fresh cut edge: 3px crisp pure-white highlight fading out over 0.22s
+    // Fresh cut edge: juicy inner-flesh cross-section glint + crisp white sheen (fading over 0.32s)
     if (meta.freshCutEdge && meta.freshCutEdge.timer > 0) {
-      const alpha = Math.min(1, meta.freshCutEdge.timer / 0.22);
+      const alpha = Math.min(1, meta.freshCutEdge.timer / 0.28);
+      const fleshCol = meta.fruitKind
+        ? getFruitJuiceColor(meta.fruitKind, meta.colors[0])
+        : meta.colors[1] || meta.colors[0];
       ctx.save();
-      ctx.strokeStyle = `rgba(255, 255, 255, ${alpha.toFixed(3)})`;
-      ctx.lineWidth = 3.5;
       ctx.lineCap = 'round';
+      if (meta.fruitKind) {
+        ctx.globalAlpha = alpha * 0.88;
+        ctx.strokeStyle = fleshCol;
+        ctx.lineWidth = 5.5;
+        ctx.beginPath();
+        ctx.moveTo(meta.freshCutEdge.a.x, meta.freshCutEdge.a.y);
+        ctx.lineTo(meta.freshCutEdge.b.x, meta.freshCutEdge.b.y);
+        ctx.stroke();
+      }
+      ctx.globalAlpha = alpha;
+      ctx.strokeStyle = '#FFFFFF';
+      ctx.lineWidth = meta.fruitKind ? 2.6 : 3.5;
       ctx.beginPath();
       ctx.moveTo(meta.freshCutEdge.a.x, meta.freshCutEdge.a.y);
       ctx.lineTo(meta.freshCutEdge.b.x, meta.freshCutEdge.b.y);
       ctx.stroke();
       ctx.restore();
     }
+  }
+
+  /**
+   * Voodoo-minimal procedural fruit & dessert art clipped cleanly inside the polygon silhouette.
+   * Zero shadowBlur, zero external textures — pure <0.04ms Canvas 2D primitives!
+   */
+  private drawFruitPolygonFill(
+    ctx: CanvasRenderingContext2D,
+    verts: Vec2[],
+    meta: SliceBodyMeta,
+    timeSec: number
+  ): void {
+    const kind = meta.fruitKind!;
+    let minX = Infinity;
+    let maxX = -Infinity;
+    let minY = Infinity;
+    let maxY = -Infinity;
+    for (let i = 0; i < verts.length; i++) {
+      const v = verts[i];
+      if (v.x < minX) minX = v.x;
+      if (v.x > maxX) maxX = v.x;
+      if (v.y < minY) minY = v.y;
+      if (v.y > maxY) maxY = v.y;
+    }
+    const rx = Math.max(8, (maxX - minX) * 0.5);
+    const ry = Math.max(8, (maxY - minY) * 0.5);
+    const rad = Math.min(rx, ry);
+    const isSlab = rx / Math.max(1, ry) > 1.55;
+
+    const needsClip = meta.sliceGeneration > 0 || isSlab || kind === 'cake';
+    ctx.save();
+    if (needsClip) {
+      ctx.clip();
+    }
+
+    if (kind === 'watermelon') {
+      // Emerald rind -> crisp mint-white pith -> vibrant crimson flesh + dark seeds
+      ctx.fillStyle = '#1FA84F';
+      if (needsClip) ctx.fillRect(minX - 2, minY - 2, maxX - minX + 4, maxY - minY + 4);
+      else ctx.fill();
+      if (isSlab) {
+        ctx.fillStyle = '#E8FBD8';
+        ctx.fillRect(minX - 2, minY + 4, maxX - minX + 4, maxY - minY - 8);
+        ctx.fillStyle = '#FF385C';
+        ctx.fillRect(minX - 2, minY + 7, maxX - minX + 4, Math.max(4, maxY - minY - 14));
+        // Clean evenly spaced melon seeds across the slab
+        ctx.fillStyle = '#1E2430';
+        const step = Math.max(22, (maxX - minX) / 5);
+        for (let sx = minX + step * 0.6; sx < maxX - 10; sx += step) {
+          ctx.beginPath();
+          ctx.ellipse(sx, 0, 2.2, 3.6, 0.25, 0, Math.PI * 2);
+          ctx.fill();
+        }
+      } else {
+        ctx.fillStyle = '#E8FBD8';
+        ctx.beginPath();
+        ctx.ellipse(0, 0, rx * 0.86, ry * 0.86, 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = '#FF385C';
+        ctx.beginPath();
+        ctx.ellipse(0, 0, rx * 0.76, ry * 0.76, 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = '#1E2430';
+        const seedR = rad * 0.44;
+        for (let i = 0; i < 5; i++) {
+          const a = (i * Math.PI * 2) / 5 - Math.PI / 2;
+          ctx.beginPath();
+          ctx.ellipse(Math.cos(a) * seedR, Math.sin(a) * seedR, 2, 3.2, a + Math.PI / 2, 0, Math.PI * 2);
+          ctx.fill();
+        }
+      }
+    } else if (kind === 'orange' || kind === 'lemon') {
+      const peel = kind === 'orange' ? '#FF6B1A' : '#F2BE00';
+      const pith = kind === 'orange' ? '#FFF1CF' : '#FFFBE0';
+      const flesh = kind === 'orange' ? '#FFA11C' : '#FFE84D';
+      ctx.fillStyle = peel;
+      if (needsClip) ctx.fillRect(minX - 2, minY - 2, maxX - minX + 4, maxY - minY + 4);
+      else ctx.fill();
+      if (isSlab) {
+        ctx.fillStyle = pith;
+        ctx.fillRect(minX - 2, minY + 4, maxX - minX + 4, maxY - minY - 8);
+        ctx.fillStyle = flesh;
+        ctx.fillRect(minX - 2, minY + 7, maxX - minX + 4, Math.max(4, maxY - minY - 14));
+      } else {
+        ctx.fillStyle = pith;
+        ctx.beginPath();
+        ctx.ellipse(0, 0, rx * 0.87, ry * 0.87, 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = flesh;
+        ctx.beginPath();
+        ctx.ellipse(0, 0, rx * 0.78, ry * 0.78, 0, 0, Math.PI * 2);
+        ctx.fill();
+        // Delicate citrus spokes
+        ctx.strokeStyle = pith;
+        ctx.lineWidth = 1.8;
+        ctx.beginPath();
+        for (let i = 0; i < 6; i++) {
+          const a = (i * Math.PI) / 3;
+          ctx.moveTo(0, 0);
+          ctx.lineTo(Math.cos(a) * rx * 0.8, Math.sin(a) * ry * 0.8);
+        }
+        ctx.stroke();
+        ctx.fillStyle = pith;
+        ctx.beginPath();
+        ctx.arc(0, 0, Math.max(2.5, rad * 0.14), 0, Math.PI * 2);
+        ctx.fill();
+      }
+    } else if (kind === 'kiwi') {
+      ctx.fillStyle = '#9C6B30';
+      if (needsClip) ctx.fillRect(minX - 2, minY - 2, maxX - minX + 4, maxY - minY + 4);
+      else ctx.fill();
+      if (isSlab) {
+        ctx.fillStyle = '#8CE619';
+        ctx.fillRect(minX - 2, minY + 4, maxX - minX + 4, maxY - minY - 8);
+        ctx.fillStyle = '#E8FAB9';
+        ctx.fillRect(minX + 12, -3.5, Math.max(8, maxX - minX - 24), 7);
+      } else {
+        ctx.fillStyle = '#8CE619';
+        ctx.beginPath();
+        ctx.ellipse(0, 0, rx * 0.86, ry * 0.86, 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = '#E8FAB9';
+        ctx.beginPath();
+        ctx.ellipse(0, 0, rx * 0.34, ry * 0.34, 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = '#1E2430';
+        const sr = rad * 0.52;
+        for (let i = 0; i < 8; i++) {
+          const a = (i * Math.PI) / 4;
+          ctx.beginPath();
+          ctx.arc(Math.cos(a) * sr, Math.sin(a) * sr, 1.5, 0, Math.PI * 2);
+          ctx.fill();
+        }
+      }
+    } else if (kind === 'dragonfruit') {
+      ctx.fillStyle = '#FF1E8E';
+      if (needsClip) ctx.fillRect(minX - 2, minY - 2, maxX - minX + 4, maxY - minY + 4);
+      else ctx.fill();
+      if (isSlab) {
+        ctx.fillStyle = '#FFF9FC';
+        ctx.fillRect(minX - 2, minY + 5, maxX - minX + 4, Math.max(4, maxY - minY - 10));
+        ctx.fillStyle = '#1E2430';
+        const step = Math.max(16, (maxX - minX) / 7);
+        for (let sx = minX + 14; sx < maxX - 10; sx += step) {
+          ctx.beginPath();
+          ctx.arc(sx, (Math.round(sx) % 2 === 0 ? -3 : 3), 1.6, 0, Math.PI * 2);
+          ctx.fill();
+        }
+      } else {
+        ctx.fillStyle = '#FFF9FC';
+        ctx.beginPath();
+        ctx.ellipse(0, 0, rx * 0.82, ry * 0.82, 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = '#1E2430';
+        for (let i = 0; i < 7; i++) {
+          const a = i * 2.39996;
+          const rr = rad * (0.18 + (i / 7) * 0.44);
+          ctx.beginPath();
+          ctx.arc(Math.cos(a) * rr, Math.sin(a) * rr, 1.5, 0, Math.PI * 2);
+          ctx.fill();
+        }
+      }
+    } else if (kind === 'cake') {
+      // Crisp layered dessert sponge + rich cream band + glossy icing strip
+      ctx.fillStyle = meta.colors[0] || COLORS.orange;
+      ctx.fillRect(minX - 2, minY - 2, maxX - minX + 4, maxY - minY + 4);
+      const bandH = Math.max(5, (maxY - minY) * 0.24);
+      ctx.fillStyle = '#FFFDF7';
+      ctx.fillRect(minX - 2, -bandH * 0.5, maxX - minX + 4, bandH);
+      const topH = Math.max(5, (maxY - minY) * 0.22);
+      ctx.fillStyle = meta.colors[1] || '#FF4D8D';
+      ctx.fillRect(minX - 2, minY - 1, maxX - minX + 4, topH);
+      // Crisp specular icing dash
+      ctx.fillStyle = 'rgba(255,255,255,0.45)';
+      ctx.fillRect(minX + 10, minY + 2.5, Math.max(12, (maxX - minX) * 0.36), 2.8);
+    } else {
+      // 'berry' or 'jelly': ultra-clean glossy fruit/jelly sphere with curved specular highlight!
+      ctx.fillStyle = meta.colors[0];
+      if (needsClip) ctx.fillRect(minX - 2, minY - 2, maxX - minX + 4, maxY - minY + 4);
+      else ctx.fill();
+      if (meta.type === 'multi_layer' && meta.colors[1]) {
+        ctx.fillStyle = meta.colors[1];
+        ctx.beginPath();
+        ctx.ellipse(0, 0, rx * 0.58, ry * 0.54, 0, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      // Subtle translucent bottom bounce rim
+      ctx.fillStyle = 'rgba(255, 255, 255, 0.16)';
+      ctx.beginPath();
+      ctx.ellipse(rx * 0.1, ry * 0.42, rx * 0.55, ry * 0.22, 0, 0, Math.PI * 2);
+      ctx.fill();
+      // Glossy top-left jelly pill highlight + tiny bubble dot
+      ctx.fillStyle = 'rgba(255, 255, 255, 0.42)';
+      ctx.beginPath();
+      ctx.ellipse(-rx * 0.32, -ry * 0.34, Math.max(3, rx * 0.24), Math.max(2, ry * 0.13), -0.6, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.beginPath();
+      ctx.arc(-rx * 0.1, -ry * 0.52, Math.max(1.6, rad * 0.08), 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    // Top-left crisp gloss sheen for all round fruits (except cake which has its own icing dash)
+    if (kind !== 'cake' && kind !== 'berry' && kind !== 'jelly' && !isSlab) {
+      ctx.fillStyle = 'rgba(255, 255, 255, 0.28)';
+      ctx.beginPath();
+      ctx.ellipse(-rx * 0.3, -ry * 0.34, Math.max(3, rx * 0.2), Math.max(1.8, ry * 0.11), -0.65, 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    // Subtle reactive cute micro-faces on intact fruit/jelly spheres (instant viral charm!)
+    if (
+      meta.sliceGeneration === 0 &&
+      meta.originalArea >= 950 &&
+      kind !== 'cake' &&
+      !isSlab &&
+      rad >= 14
+    ) {
+      this.drawReactiveMicroFace(ctx, meta, rad, timeSec);
+    }
+
+    ctx.restore();
+  }
+
+  /**
+   * Subtle reactive kawaii micro-faces on intact fruits:
+   * - Aimed at by blade -> startled O_O
+   * - Squeezed by hydraulic piston -> >_<
+   * - At rest -> calm blinking dot eyes + tiny smile
+   */
+  private drawReactiveMicroFace(
+    ctx: CanvasRenderingContext2D,
+    meta: SliceBodyMeta,
+    rad: number,
+    timeSec: number
+  ): void {
+    const eyeSpan = Math.min(8.5, rad * 0.34);
+    const eyeY = -rad * 0.04;
+    const eyeR = Math.max(1.8, Math.min(2.7, rad * 0.1));
+
+    ctx.save();
+    ctx.strokeStyle = '#1E2430';
+    ctx.fillStyle = '#1E2430';
+    ctx.lineCap = 'round';
+    ctx.lineJoin = 'round';
+
+    if (meta.isAimed) {
+      // Startled O_O eyes + shocked tiny 'o' mouth!
+      for (const sx of [-eyeSpan, eyeSpan]) {
+        ctx.fillStyle = '#FFFFFF';
+        ctx.beginPath();
+        ctx.arc(sx, eyeY, eyeR * 1.45, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.lineWidth = 1.4;
+        ctx.stroke();
+        ctx.fillStyle = '#1E2430';
+        ctx.beginPath();
+        ctx.arc(sx, eyeY, eyeR * 0.72, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      ctx.beginPath();
+      ctx.arc(0, eyeY + eyeR * 2.1, eyeR * 0.85, 0, Math.PI * 2);
+      ctx.fill();
+    } else if (meta.lateralPressure > 0.22) {
+      // Squished >_< eyes
+      ctx.lineWidth = 1.8;
+      ctx.beginPath();
+      ctx.moveTo(-eyeSpan - 2.5, eyeY - 2);
+      ctx.lineTo(-eyeSpan + 1.5, eyeY);
+      ctx.lineTo(-eyeSpan - 2.5, eyeY + 2);
+      ctx.moveTo(eyeSpan + 2.5, eyeY - 2);
+      ctx.lineTo(eyeSpan - 1.5, eyeY);
+      ctx.lineTo(eyeSpan + 2.5, eyeY + 2);
+      ctx.stroke();
+      ctx.beginPath();
+      ctx.moveTo(-2.5, eyeY + 4.5);
+      ctx.lineTo(2.5, eyeY + 4.5);
+      ctx.stroke();
+    } else {
+      // Periodic gentle blink at rest
+      const blinkCycle = (timeSec + meta.faceSeed) % 3.6;
+      const isBlinking = blinkCycle > 3.46;
+      if (isBlinking) {
+        ctx.lineWidth = 1.8;
+        ctx.beginPath();
+        ctx.moveTo(-eyeSpan - 2, eyeY);
+        ctx.lineTo(-eyeSpan + 2, eyeY);
+        ctx.moveTo(eyeSpan - 2, eyeY);
+        ctx.lineTo(eyeSpan + 2, eyeY);
+        ctx.stroke();
+      } else {
+        for (const sx of [-eyeSpan, eyeSpan]) {
+          ctx.beginPath();
+          ctx.arc(sx, eyeY, eyeR, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.fillStyle = '#FFFFFF';
+          ctx.beginPath();
+          ctx.arc(sx - eyeR * 0.3, eyeY - eyeR * 0.3, eyeR * 0.36, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.fillStyle = '#1E2430';
+        }
+      }
+      // Tiny cheerful curved smile
+      ctx.lineWidth = 1.5;
+      ctx.beginPath();
+      ctx.arc(0, eyeY + eyeR * 1.15, eyeR * 1.05, 0.2, Math.PI - 0.2);
+      ctx.stroke();
+    }
+    ctx.restore();
   }
 
   private drawPegs(ctx: CanvasRenderingContext2D, world: PhysicsWorld): void {
@@ -960,6 +1296,27 @@ export class Renderer {
     }
 
     const steelHit = raycastSteelPlates(rawStart, rawEnd, state.world.steelPlates);
+    const activeEnd = steelHit ? steelHit.point : rawEnd;
+
+    // Crisp pre-cut tension highlight line directly across every intersected sliceable block!
+    ctx.save();
+    ctx.lineCap = 'round';
+    for (const body of state.world.dynamicBodies) {
+      const meta = state.world.dynamicMeta.get(body.id);
+      if (!meta || meta.shredded || meta.shape === 'circle' || meta.type === 'hard_shell') continue;
+      if (body.bounds.max.y < -12) continue;
+      const worldVerts = localToWorld(meta.localVertices, body.position, body.angle);
+      const res = sliceConvexPolygon(worldVerts, rawStart, activeEnd);
+      if (!res) continue;
+      ctx.strokeStyle = 'rgba(255, 255, 255, 0.92)';
+      ctx.lineWidth = 3.5;
+      ctx.beginPath();
+      ctx.moveTo(res.cutA.x, res.cutA.y);
+      ctx.lineTo(res.cutB.x, res.cutB.y);
+      ctx.stroke();
+    }
+    ctx.restore();
+
     drawStyledAimBeam(
       ctx,
       rawStart,
@@ -1093,6 +1450,27 @@ export class Renderer {
 
 function easeInOutCubic(t: number): number {
   return t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+}
+
+export function getFruitJuiceColor(kind: FruitKind | undefined, fallback: string): string {
+  switch (kind) {
+    case 'watermelon':
+      return '#FF385C';
+    case 'orange':
+      return '#FF921A';
+    case 'lemon':
+      return '#FFE135';
+    case 'kiwi':
+      return '#8CE619';
+    case 'dragonfruit':
+      return '#FF1E8E';
+    case 'cake':
+      return '#FF6B9A';
+    case 'berry':
+    case 'jelly':
+    default:
+      return fallback;
+  }
 }
 
 /**

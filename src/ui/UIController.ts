@@ -36,6 +36,7 @@ export class UIController {
 
   private elLevelNum = document.getElementById('hud-level-num')!;
   private elDiffTag = document.getElementById('hud-diff-tag')!;
+  private elJuicyTag = document.getElementById('hud-juicy-tag')!;
   private elHearts = document.getElementById('hud-hearts')!;
   private elCoins = document.getElementById('hud-coins')!;
   private elMute = document.getElementById('btn-mute')!;
@@ -256,13 +257,21 @@ export class UIController {
     this.lastHud = hud;
 
     this.elLevelNum.textContent = `LV.${hud.levelId}`;
-    this.elDiffTag.textContent =
-      hud.difficulty === 'super_hard'
-        ? i18n.getLang() === 'zh'
-          ? '极难'
-          : 'BOSS'
-        : this.diffLabel(hud.difficulty);
-    this.elDiffTag.className = `sc-diff-tag diff-${hud.difficulty}`;
+    if (hud.juicyRelease) {
+      this.elDiffTag.classList.add('hidden');
+      this.elJuicyTag.textContent = i18n.t('juicyBadge');
+      this.elJuicyTag.classList.remove('hidden');
+    } else {
+      this.elJuicyTag.classList.add('hidden');
+      this.elDiffTag.classList.remove('hidden');
+      this.elDiffTag.textContent =
+        hud.difficulty === 'super_hard'
+          ? i18n.getLang() === 'zh'
+            ? '极难'
+            : 'BOSS'
+          : this.diffLabel(hud.difficulty);
+      this.elDiffTag.className = `sc-diff-tag diff-${hud.difficulty}`;
+    }
 
     const pct = Math.min(100, Math.floor(hud.progressPercent));
     this.elProgressFill.style.width = `${hud.progressPercent.toFixed(1)}%`;

@@ -95,6 +95,16 @@ export interface SqueezeWallDef {
   centerMounted?: boolean;
 }
 
+export type FruitKind =
+  | 'watermelon'
+  | 'orange'
+  | 'kiwi'
+  | 'dragonfruit'
+  | 'lemon'
+  | 'berry'
+  | 'cake'
+  | 'jelly';
+
 export interface LevelObjectDef {
   id: string;
   type: ObjectType;
@@ -110,6 +120,7 @@ export interface LevelObjectDef {
   restitution: number;
   isTarget: boolean;
   theme: string;
+  fruitKind?: FruitKind;
   layers: string[];
   vertices?: Vec2[];
 }
@@ -142,6 +153,8 @@ export interface LevelConfig {
   hintText: string;
   hintTextEn?: string;
   isBenchmark?: boolean;
+  /** Designated emotional release / frenzy level: sweeping sequential cut + background juice splatter + micro slow-mo */
+  juicyRelease?: boolean;
   tutorialGuide?: TutorialGuideDef;
   designNotes?: DesignNotes;
   staticWalls: StaticWallDef[];
@@ -165,6 +178,7 @@ export interface SliceBodyMeta {
   shape: ObjectShape;
   isTarget: boolean;
   theme: string;
+  fruitKind?: FruitKind;
   /** Mapped Voodoo Scheme 4 high-contrast colors: [outerColor, optionalCoreColor] */
   colors: string[];
   /** Raw colors from JSON */
@@ -181,6 +195,12 @@ export interface SliceBodyMeta {
   cracks: number;
   /** Visual hit-flash timer (seconds, starts at 0.035s) */
   flashTimer: number;
+  /** Elastic squash-pop recoil timer after slice (seconds) */
+  squashTimer: number;
+  /** Random blink phase offset for reactive fruit micro-faces */
+  faceSeed: number;
+  /** True while player's live aim line intersects this block */
+  isAimed: boolean;
   /** Fresh cut edge highlight segment in local coords + fade timer (0.22s) */
   freshCutEdge?: { a: Vec2; b: Vec2; timer: number };
   /** Deflection wobble timer (0.1s) for hard_shell */

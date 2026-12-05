@@ -13,6 +13,7 @@ import type {
   GamePhase,
   LevelConfig,
   SlashEffect,
+  SliceBodyMeta,
   Vec2,
 } from '../types';
 import { PhysicsWorld } from './PhysicsWorld';
@@ -31,15 +32,30 @@ import { ShredderSystem } from '../gameplay/ShredderSystem';
 import { HopperTracker } from '../gameplay/HopperTracker';
 import { ToolsSystem } from '../gameplay/ToolsSystem';
 import { ParticleSystem } from '../juice/ParticleSystem';
-import { Renderer } from '../juice/Renderer';
+import { Renderer, getFruitJuiceColor } from '../juice/Renderer';
 import { SoundSynth } from '../juice/SoundSynth';
 import type { StreakBuff } from '../monetization/EconomyManager';
+
+interface PendingSweepCut {
+  delay: number;
+  body: Matter.Body;
+  meta: SliceBodyMeta;
+  fallbackResult: NonNullable<ReturnType<typeof sliceConvexPolygon>>;
+  cutStart: Vec2;
+  effectiveEnd: Vec2;
+  cutDir: Vec2;
+  isLaser: boolean;
+  isJuicyRelease: boolean;
+  minSliverRatio: number;
+  comboIndex: number;
+}
 
 export interface HudSnapshot {
   phase: GamePhase;
   levelId: number;
   levelName: string;
   difficulty: LevelConfig['difficulty'];
+  juicyRelease: boolean;
   progressPercent: number;
   winPercent: number;
   cutsRemaining: number;
@@ -92,9 +108,11 @@ export class GameEngine {
   private accumulator = 0;
   private timeSec = 0;
   private hitstopTimer = 0;
+  private slowMoTimer = 0;
   private settleTimer = 0;
   private winDelayTimer = 0;
   private ddaGustTimer = -1;
+  private pendingSweepCuts: PendingSweepCut[] = [];
 
   // Screen shake state
   private shakeIntensity = 0;
@@ -209,9 +227,11 @@ export class GameEngine {
     this.reviveUsedCount = 0;
     this.freeRvReviveUsed = false;
     this.hitstopTimer = 0;
+    this.slowMoTimer = 0;
     this.settleTimer = 0;
     this.winDelayTimer = 0;
     this.ddaGustTimer = -1;
+    this.pendingSweepCuts = [];
     this.shakeIntensity = 0;
     this.dragStart = null;
     this.dragEnd = null;
@@ -249,6 +269,9 @@ export class GameEngine {
     this.dragStart = null;
     this.dragEnd = null;
     this.pointerId = null;
+    this.pendingSweepCuts = [];
+    this.slowMoTimer = 0;
+    this.clearAimedTargets();
     this.broadcastHud(true);
   }
 
@@ -269,6 +292,9 @@ export class GameEngine {
     if (this.phase !== 'playing' && this.phase !== 'settling') return false;
     const snap = this.tools.popSnapshot();
     if (!snap) return false;
+    this.pendingSweepCuts = [];
+    this.slowMoTimer = 0;
+    this.clearAimedTargets();
     this.world.restoreSnapshot(snap);
     this.cutsRemaining = snap.cutsRemaining;
     this.cutsMade = snap.cutsMade;
@@ -352,15 +378,49 @@ export class GameEngine {
       return;
     }
 
-    // Hitstop micro-freeze (25ms juicy impact pause)
+    // Sequential sweeping blade cuts on juicyRelease levels (unscaled dtSec for snappy cascade!)
+    if (this.pendingSweepCuts.length > 0 && (this.phase === 'playing' || this.phase === 'settling')) {
+      for (let i = this.pendingSweepCuts.length - 1; i >= 0; i--) {
+        const q = this.pendingSweepCuts[i];
+        q.delay -= dtSec;
+        if (q.delay <= 0) {
+          this.pendingSweepCuts.splice(i, 1);
+          const liveMeta = this.world.dynamicMeta.get(q.body.id);
+          if (liveMeta && !liveMeta.shredded) {
+            const worldVerts = localToWorld(liveMeta.localVertices, q.body.position, q.body.angle);
+            const freshRes = sliceConvexPolygon(worldVerts, q.cutStart, q.effectiveEnd) ?? q.fallbackResult;
+            this.performSingleBodySplit(
+              q.body,
+              liveMeta,
+              freshRes,
+              q.cutDir,
+              q.isLaser,
+              q.isJuicyRelease,
+              q.minSliverRatio,
+              q.comboIndex
+            );
+            this.world.wakeNearCut(q.cutStart, q.effectiveEnd, q.isLaser ? 170 : 120);
+          }
+        }
+      }
+    }
+
+    // Hitstop micro-freeze (16ms–36ms juicy impact pause)
     if (this.hitstopTimer > 0) {
       this.hitstopTimer = Math.max(0, this.hitstopTimer - dtSec);
       this.particles.update(dtSec * 0.25);
       return;
     }
 
+    // Micro slow-mo savor (0.18s @ 0.42x) strictly on juicyRelease 3+ combos!
+    let simScale = 1.0;
+    if (this.slowMoTimer > 0) {
+      this.slowMoTimer = Math.max(0, this.slowMoTimer - dtSec);
+      simScale = 0.42;
+    }
+
     // Fixed Timestep (1/60s) Physics Simulation
-    this.accumulator += dtSec;
+    this.accumulator += dtSec * simScale;
     let substeps = 0;
     while (this.accumulator >= FIXED_DT_SEC && substeps < 4) {
       this.accumulator -= FIXED_DT_SEC;
@@ -368,7 +428,7 @@ export class GameEngine {
       this.fixedStep(FIXED_DT_SEC);
     }
 
-    this.particles.update(dtSec);
+    this.particles.update(dtSec * (simScale < 1 ? 0.65 : 1));
 
     if (this.timeSec - this.lastHudBroadcast > 0.08) {
       this.broadcastHud(false);
@@ -627,80 +687,95 @@ export class GameEngine {
     }
 
     // 3. Perform Polygon Splitting + Sliver Auto-Dissolve (Iron Law 3)
+    const isJuicyRelease = Boolean(this.currentLevel.juicyRelease);
     const minSliverRatio = 0.03 * this.dda.sliverAreaScale * (isLaser ? 1.8 : 1.0);
-    let slicedCount = 0;
+    const cutDir = { x: dx / len, y: dy / len };
 
-    for (const item of targetsToSlice) {
-      const { body, meta, result } = item;
-      if (!meta) continue;
-      slicedCount++;
+    // Sort targets along blade sweep direction (cutStart -> effectiveEnd)
+    targetsToSlice.sort((a, b) => {
+      const ta = (a.body.position.x - cutStart.x) * cutDir.x + (a.body.position.y - cutStart.y) * cutDir.y;
+      const tb = (b.body.position.x - cutStart.x) * cutDir.x + (b.body.position.y - cutStart.y) * cutDir.y;
+      return ta - tb;
+    });
 
-      this.world.removeDynamicBody(body);
+    const slicedCount = targetsToSlice.length;
 
-      // Super Laser delivers 2.4x thermal shockwave separation to blast apart jammed arches!
-      const sepMag = isLaser ? 1.55 : 0.65;
-      const halves = [
-        { poly: result.posPoly, area: result.posArea, sign: 1 },
-        { poly: result.negPoly, area: result.negArea, sign: -1 },
-      ];
+    if (isJuicyRelease && slicedCount >= 2) {
+      // Fruit-Ninja sweeping sequential cut (75–110ms cascade!) strictly on juicyRelease levels
+      const totalSweepSec = Math.min(0.11, Math.max(0.068, (slicedCount - 1) * 0.022));
+      const stepSec = totalSweepSec / (slicedCount - 1);
 
-      for (const half of halves) {
-        const minArea = Math.max(isLaser ? 220 : 125, meta.originalArea * minSliverRatio);
-        const thickness = computeMinThickness(half.poly);
-        const isSliver = half.area < minArea || thickness < (isLaser ? 7.5 : 5.5);
-
-        if (isSliver) {
-          // Iron Law 3: Auto-dissolve micro-slivers & credit progress immediately!
-          const c = polygonCentroid(half.poly);
-          if (meta.isTarget) {
-            this.shredder.creditSliverArea(half.area, c);
-          }
-          const localV = half.poly.map((v) => ({ x: v.x - c.x, y: v.y - c.y }));
-          this.particles.addSliverDissolve({
-            x: c.x,
-            y: c.y,
-            angle: 0,
-            localVertices: localV,
-            color: isLaser ? '#FF1E8E' : meta.colors[0] || COLORS.orange,
-            timer: 0.25,
-            duration: 0.25,
-          });
-        } else {
-          this.world.spawnSlicedPiece(
-            half.poly,
-            body,
-            meta,
-            result.cutA,
-            result.cutB,
-            {
-              x: result.normal.x * half.sign * sepMag,
-              y: result.normal.y * half.sign * sepMag - (isLaser ? 0.35 : 0.15),
-            }
+      targetsToSlice.forEach((item, idx) => {
+        if (!item.meta) return;
+        if (idx === 0) {
+          this.performSingleBodySplit(
+            item.body,
+            item.meta,
+            item.result,
+            cutDir,
+            isLaser,
+            true,
+            minSliverRatio,
+            0
           );
+        } else {
+          this.pendingSweepCuts.push({
+            delay: idx * stepSec,
+            body: item.body,
+            meta: item.meta,
+            fallbackResult: item.result,
+            cutStart: { x: cutStart.x, y: cutStart.y },
+            effectiveEnd: { x: effectiveEnd.x, y: effectiveEnd.y },
+            cutDir,
+            isLaser,
+            isJuicyRelease: true,
+            minSliverRatio,
+            comboIndex: idx,
+          });
         }
-      }
-
-      // Directional confetti burst & ASMR material-aware Foley + marimba pentatonic combo
-      const isMulti = meta.type === 'multi_layer';
-      this.particles.emitSliceConfetti(result.cutA, result.cutB, meta.colors, isMulti || isLaser);
-      this.sound.playSlicePop(slicedCount - 1, isMulti, meta.theme, this.activeSkin.trailStyle);
+      });
+    } else {
+      // Crisp immediate split on regular puzzle levels (clean, zero splatter/slow-mo clutter!)
+      targetsToSlice.forEach((item, idx) => {
+        if (!item.meta) return;
+        this.performSingleBodySplit(
+          item.body,
+          item.meta,
+          item.result,
+          cutDir,
+          isLaser,
+          isJuicyRelease,
+          minSliverRatio,
+          idx
+        );
+      });
     }
 
-    // 4. Hitstop & Combo Juice
+    // 4. Hitstop, Micro Slow-Mo & Combo Juice
     if (isLaser) {
       this.hitstopTimer = Math.max(this.hitstopTimer, 0.036);
       this.addScreenShake(8.5);
     } else if (slicedCount >= 3) {
-      this.hitstopTimer = 0.025; // crisp 25ms Hitstop
-      this.addScreenShake(Math.min(7, 2.5 + slicedCount * 0.7));
+      this.hitstopTimer = 0.024; // crisp 24ms Hitstop
+      if (isJuicyRelease) {
+        this.slowMoTimer = 0.18; // 0.18s @ 0.42x savor strictly on juicyRelease levels!
+      }
+      this.addScreenShake(Math.min(7.5, 2.5 + slicedCount * 0.75));
       const midX = (start.x + effectiveEnd.x) * 0.5;
       const midY = (start.y + effectiveEnd.y) * 0.5;
-      this.particles.emitFloatingText(`COMBO ×${slicedCount}!`, midX, Math.max(115, midY - 24), {
-        color: '#00D4FF',
-        fontSize: 24,
-      });
+      this.particles.emitFloatingText(
+        isJuicyRelease ? `JUICY ×${slicedCount}!` : `COMBO ×${slicedCount}!`,
+        midX,
+        Math.max(115, midY - 24),
+        {
+          color: isJuicyRelease ? '#FF385C' : '#00D4FF',
+          fontSize: isJuicyRelease ? 27 : 24,
+        }
+      );
     } else if (slicedCount > 0) {
-      this.addScreenShake(2.2);
+      // Tactile 16ms blade-bite hitstop even on 1–2 block cuts!
+      this.hitstopTimer = Math.max(this.hitstopTimer, 0.016);
+      this.addScreenShake(2.4);
     }
 
     // 5. Localized wakeup + trigger delayed hydraulic walls + DDA pity gust
@@ -719,6 +794,86 @@ export class GameEngine {
 
     this.broadcastHud(true);
     return { slicedCount, blockedBySteel, hitHardShell, shatteredGlassCount };
+  }
+
+  private performSingleBodySplit(
+    body: Matter.Body,
+    meta: SliceBodyMeta,
+    result: NonNullable<ReturnType<typeof sliceConvexPolygon>>,
+    cutDir: Vec2,
+    isLaser: boolean,
+    isJuicyRelease: boolean,
+    minSliverRatio: number,
+    comboIndex: number
+  ): void {
+    this.world.removeDynamicBody(body);
+
+    // Super Laser delivers 2.4x thermal shockwave; juicyRelease adds brisk fruit-pop recoil!
+    const sepMag = isLaser ? 1.55 : isJuicyRelease ? 0.85 : 0.68;
+    const spinMag = isLaser ? 0.14 : isJuicyRelease ? 0.12 : 0.08;
+    const halves = [
+      { poly: result.posPoly, area: result.posArea, sign: 1 },
+      { poly: result.negPoly, area: result.negArea, sign: -1 },
+    ];
+
+    for (const half of halves) {
+      const minArea = Math.max(isLaser ? 220 : 125, meta.originalArea * minSliverRatio);
+      const thickness = computeMinThickness(half.poly);
+      const isSliver = half.area < minArea || thickness < (isLaser ? 7.5 : 5.5);
+
+      if (isSliver) {
+        // Iron Law 3: Auto-dissolve micro-slivers & credit progress immediately!
+        const c = polygonCentroid(half.poly);
+        if (meta.isTarget) {
+          this.shredder.creditSliverArea(half.area, c);
+        }
+        const localV = half.poly.map((v) => ({ x: v.x - c.x, y: v.y - c.y }));
+        this.particles.addSliverDissolve({
+          x: c.x,
+          y: c.y,
+          angle: 0,
+          localVertices: localV,
+          color: isLaser ? '#FF1E8E' : meta.colors[0] || COLORS.orange,
+          timer: 0.25,
+          duration: 0.25,
+        });
+      } else {
+        this.world.spawnSlicedPiece(
+          half.poly,
+          body,
+          meta,
+          result.cutA,
+          result.cutB,
+          {
+            x: result.normal.x * half.sign * sepMag,
+            y: result.normal.y * half.sign * sepMag - (isLaser ? 0.35 : 0.18),
+          },
+          half.sign * spinMag
+        );
+      }
+    }
+
+    // Material-aware Foley + marimba pentatonic combo + juice splash (juicyRelease) or clean confetti
+    const isMulti = meta.type === 'multi_layer';
+    const juiceColor = getFruitJuiceColor(meta.fruitKind, meta.colors[0] || COLORS.orange);
+
+    if (isJuicyRelease) {
+      const midPos = {
+        x: (result.cutA.x + result.cutB.x) * 0.5,
+        y: (result.cutA.y + result.cutB.y) * 0.5,
+      };
+      this.particles.emitJuicyDroplets(
+        result.cutA,
+        result.cutB,
+        cutDir,
+        [juiceColor, meta.colors[0], '#FFFFFF'],
+        isMulti || isLaser
+      );
+      this.particles.emitJuiceSplat(midPos, cutDir, juiceColor, isMulti ? 1.15 : 0.95);
+    } else {
+      this.particles.emitSliceConfetti(result.cutA, result.cutB, meta.colors, isMulti || isLaser);
+    }
+    this.sound.playSlicePop(comboIndex, isMulti, meta.theme, this.activeSkin.trailStyle);
   }
 
   private render(): void {
@@ -763,6 +918,7 @@ export class GameEngine {
           ? this.currentLevel.name
           : this.currentLevel.nameEn ?? this.currentLevel.name,
       difficulty: this.currentLevel.difficulty,
+      juicyRelease: Boolean(this.currentLevel.juicyRelease),
       progressPercent: this.shredder.getProgressPercent(),
       winPercent: this.shredder.winThresholdPercent,
       cutsRemaining: this.cutsRemaining,
@@ -776,6 +932,45 @@ export class GameEngine {
       streakBuff: this.streakBuff,
       toastText: this.toastText,
     });
+  }
+
+  private clearAimedTargets(): void {
+    for (const meta of this.world.dynamicMeta.values()) {
+      meta.isAimed = false;
+    }
+  }
+
+  private updateAimedTargets(): void {
+    if (!this.dragStart || !this.dragEnd) {
+      this.clearAimedTargets();
+      return;
+    }
+    if (Math.hypot(this.dragEnd.x - this.dragStart.x, this.dragEnd.y - this.dragStart.y) < 10) {
+      this.clearAimedTargets();
+      return;
+    }
+
+    const isLaser = this.tools.laserArmed;
+    const seg = isLaser
+      ? extendLineToViewport(this.dragStart, this.dragEnd, WORLD_WIDTH, WORLD_HEIGHT, 12)
+      : { start: this.dragStart, end: this.dragEnd };
+
+    let activeEnd = seg.end;
+    if (!isLaser && this.world.steelPlates.length > 0) {
+      const steelHit = raycastSteelPlates(seg.start, seg.end, this.world.steelPlates);
+      if (steelHit) activeEnd = steelHit.point;
+    }
+
+    for (const body of this.world.dynamicBodies) {
+      const meta = this.world.dynamicMeta.get(body.id);
+      if (!meta || meta.shredded) continue;
+      if (meta.shape === 'circle' || (meta.type === 'hard_shell' && !isLaser)) {
+        meta.isAimed = false;
+        continue;
+      }
+      const worldVerts = localToWorld(meta.localVertices, body.position, body.angle);
+      meta.isAimed = Boolean(sliceConvexPolygon(worldVerts, seg.start, activeEnd));
+    }
   }
 
   private toWorldCoords(clientX: number, clientY: number): Vec2 {
@@ -805,6 +1000,7 @@ export class GameEngine {
       if (this.pointerId !== e.pointerId || !this.dragStart) return;
       e.preventDefault();
       this.dragEnd = this.toWorldCoords(e.clientX, e.clientY);
+      this.updateAimedTargets();
     });
 
     const finishDrag = (e: PointerEvent) => {
@@ -815,6 +1011,7 @@ export class GameEngine {
       this.pointerId = null;
       this.dragStart = null;
       this.dragEnd = null;
+      this.clearAimedTargets();
       if (start) {
         this.executeSlice(start, end);
       }
@@ -825,6 +1022,7 @@ export class GameEngine {
       this.pointerId = null;
       this.dragStart = null;
       this.dragEnd = null;
+      this.clearAimedTargets();
     });
   }
 }

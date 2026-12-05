@@ -96,6 +96,7 @@ const DICT = {
   rarityRare: { en: 'RARE', zh: '稀有' },
   rarityEpic: { en: 'EPIC', zh: '史诗' },
   rarityLegendary: { en: 'LEGENDARY', zh: '传说' },
+  juicyBadge: { en: 'JUICY', zh: '爆汁' },
 } as const;
 
 export type I18nKey = keyof typeof DICT;

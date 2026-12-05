@@ -161,6 +161,17 @@ body {
   color: var(--ink);
 }
 
+.sc-juicy-tag {
+  font-size: 10px;
+  padding: 2px 6px;
+  border-radius: 999px;
+  background: linear-gradient(135deg, #ff385c, #ff8a00);
+  color: #fff;
+  font-weight: 900;
+  letter-spacing: 0.3px;
+  white-space: nowrap;
+}
+
 .sc-res-pill {
   display: flex;
   align-items: center;
