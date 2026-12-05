@@ -356,6 +356,24 @@ export class PhysicsWorld {
     // Iron Law 4: ALL dynamic stacks begin in quiet Sleeping state (zero initial jitter!)
     Matter.Sleeping.set(body, true);
 
+    // Compute original half-extents for UV-anchored fruit/cake texture slicing
+    let origRx = def.w * 0.5;
+    let origRy = def.h * 0.5;
+    if (localVertices.length >= 3) {
+      let minX = Infinity;
+      let maxX = -Infinity;
+      let minY = Infinity;
+      let maxY = -Infinity;
+      for (const v of localVertices) {
+        if (v.x < minX) minX = v.x;
+        if (v.x > maxX) maxX = v.x;
+        if (v.y < minY) minY = v.y;
+        if (v.y > maxY) maxY = v.y;
+      }
+      origRx = Math.max(4, (maxX - minX) * 0.5);
+      origRy = Math.max(4, (maxY - minY) * 0.5);
+    }
+
     const meta: SliceBodyMeta = {
       uid: `b_${++this.uidCounter}`,
       originId: def.id,
@@ -367,6 +385,9 @@ export class PhysicsWorld {
       colors,
       rawLayers: [...def.layers],
       localVertices,
+      texOriginOffset: { x: 0, y: 0 },
+      texAngleOffset: 0,
+      texExtents: { x: origRx, y: origRy },
       radius: def.shape === 'circle' ? (def.r > 0 ? def.r : def.w * 0.5) : 0,
       area,
       originalArea: area,
@@ -391,6 +412,7 @@ export class PhysicsWorld {
 
   /**
    * Spawns a freshly sliced convex polygon body with exact centroid alignment,
+   * UV-anchored original texture mapping (1 big fruit -> 2 real halves!),
    * juicy low-friction cut planes, crisp counter-spin angular kick, and a subtle blade kerf.
    */
   public spawnSlicedPiece(
@@ -430,6 +452,25 @@ export class PhysicsWorld {
       return null;
     }
 
+    // Propagate parent's ORIGINAL intact texture center & angle into this child's local frame
+    // BEFORE applying kerf so the sliced halves preserve exact zero-seam fruit/cake cross-sections!
+    const cosP = Math.cos(parentBody.angle);
+    const sinP = Math.sin(parentBody.angle);
+    const origWorldX =
+      parentBody.position.x +
+      parentMeta.texOriginOffset.x * cosP -
+      parentMeta.texOriginOffset.y * sinP;
+    const origWorldY =
+      parentBody.position.y +
+      parentMeta.texOriginOffset.x * sinP +
+      parentMeta.texOriginOffset.y * cosP;
+    const childTexOrigin = worldToLocal(
+      { x: origWorldX, y: origWorldY },
+      body.position,
+      body.angle
+    );
+    const childTexAngle = parentMeta.texAngleOffset + parentBody.angle - body.angle;
+
     // Subtle 0.85px blade kerf offset along separation direction prevents zero-gap stone-arch locking
     const sepLen = Math.hypot(separationVel.x, separationVel.y);
     const kerfX = sepLen > 1e-4 ? (separationVel.x / sepLen) * 0.85 : 0;
@@ -460,6 +501,9 @@ export class PhysicsWorld {
       uid: `b_${++this.uidCounter}`,
       shape: 'polygon',
       localVertices,
+      texOriginOffset: childTexOrigin,
+      texAngleOffset: childTexAngle,
+      texExtents: { ...parentMeta.texExtents },
       area,
       flashTimer: 0.04, // crisp pure white hit-flash
       squashTimer: 0.16, // brief elastic squash-pop recoil
@@ -938,6 +982,8 @@ export class PhysicsWorld {
             colors: [...meta.colors],
             rawLayers: [...meta.rawLayers],
             localVertices: meta.localVertices.map((v) => ({ x: v.x, y: v.y })),
+            texOriginOffset: { ...meta.texOriginOffset },
+            texExtents: { ...meta.texExtents },
             freshCutEdge: undefined,
             flashTimer: 0,
           },
@@ -1018,6 +1064,8 @@ export class PhysicsWorld {
         colors: [...m.colors],
         rawLayers: [...m.rawLayers],
         localVertices: m.localVertices.map((v) => ({ x: v.x, y: v.y })),
+        texOriginOffset: { ...m.texOriginOffset },
+        texExtents: { ...m.texExtents },
       });
     }
   }

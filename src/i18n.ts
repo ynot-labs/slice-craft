@@ -97,6 +97,15 @@ const DICT = {
   rarityEpic: { en: 'EPIC', zh: '史诗' },
   rarityLegendary: { en: 'LEGENDARY', zh: '传说' },
   juicyBadge: { en: 'JUICY', zh: '爆汁' },
+  dailyGift: { en: 'Daily Gift', zh: '每日好礼' },
+  dailyGiftTitle: { en: '5-DAY LOGIN REWARDS', zh: '5日连续登录礼' },
+  dailyClaim: { en: 'CLAIM TODAY', zh: '领取今日奖励' },
+  dailyClaimed: { en: 'CLAIMED TODAY', zh: '今日已领取' },
+  dayN: { en: 'DAY {n}', zh: '第{n}天' },
+  starChest: { en: 'STAR CHEST', zh: '星星宝箱' },
+  claimChest: { en: 'CLAIM!', zh: '领取！' },
+  nextUnlockLabel: { en: 'COMING UP IN {n} LVL', zh: '再闯 {n} 关解锁' },
+  nextUnlockNow: { en: 'UNLOCKED NEXT!', zh: '下一关即解锁！' },
 } as const;
 
 export type I18nKey = keyof typeof DICT;

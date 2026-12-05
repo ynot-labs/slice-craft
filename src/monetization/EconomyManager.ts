@@ -62,6 +62,14 @@ export interface PlayerSaveData {
   seenNoAdsOffer: boolean;
   claimedLv16LaserGift: boolean;
   totalBlocksShredded: number;
+  /** Best star rating (1-3) achieved per level for D1 mastery replay & Star Chests */
+  levelStars: Record<number, number>;
+  /** Claimed star milestone thresholds (12, 30, 60, 100, 180) */
+  claimedStarMilestones: number[];
+  /** 5-day consecutive daily login reward counter (0..5) */
+  dailyLoginDay: number;
+  /** Date key (YYYY-M-D) when daily login gift was last claimed */
+  lastLoginClaimKey: string;
 }
 
 export interface StreakBuff {
@@ -70,6 +78,37 @@ export interface StreakBuff {
   freeBlower: number;
   freeLaser: number;
 }
+
+export interface StarMilestone {
+  stars: number;
+  coins: number;
+  blower: number;
+  laser: number;
+}
+
+export const STAR_MILESTONES: StarMilestone[] = [
+  { stars: 12, coins: 200, blower: 0, laser: 0 },
+  { stars: 30, coins: 0, blower: 0, laser: 1 },
+  { stars: 60, coins: 500, blower: 1, laser: 0 },
+  { stars: 100, coins: 0, blower: 0, laser: 2 },
+  { stars: 180, coins: 1200, blower: 2, laser: 2 },
+];
+
+export interface DailyLoginReward {
+  day: number;
+  coins: number;
+  blower: number;
+  laser: number;
+  skinId?: string;
+}
+
+export const DAILY_LOGIN_REWARDS: DailyLoginReward[] = [
+  { day: 1, coins: 150, blower: 0, laser: 0 },
+  { day: 2, coins: 0, blower: 0, laser: 1 },
+  { day: 3, coins: 300, blower: 1, laser: 0 },
+  { day: 4, coins: 0, blower: 0, laser: 2 },
+  { day: 5, coins: 800, blower: 1, laser: 1, skinId: 'electric_cyan' },
+];
 
 export class EconomyManager {
   private state: PlayerSaveData;
@@ -110,6 +149,10 @@ export class EconomyManager {
       seenNoAdsOffer: false,
       claimedLv16LaserGift: false,
       totalBlocksShredded: 0,
+      levelStars: {},
+      claimedStarMilestones: [],
+      dailyLoginDay: 0,
+      lastLoginClaimKey: '',
     };
   }
 
@@ -125,6 +168,10 @@ export class EconomyManager {
         inventory: { ...def.inventory, ...(parsed.inventory ?? {}) },
         dailyToolRvUsed: { ...def.dailyToolRvUsed, ...(parsed.dailyToolRvUsed ?? {}) },
         consecutiveFails: { ...(parsed.consecutiveFails ?? {}) },
+        levelStars: { ...(parsed.levelStars ?? {}) },
+        claimedStarMilestones: Array.isArray(parsed.claimedStarMilestones)
+          ? parsed.claimedStarMilestones
+          : [],
         ownedSkins: Array.isArray(parsed.ownedSkins) && parsed.ownedSkins.length > 0
           ? parsed.ownedSkins
           : def.ownedSkins,
@@ -288,17 +335,29 @@ export class EconomyManager {
   }
 
   /**
-   * Computes level reward breakdown & updates progression on victory
+   * Computes level reward breakdown, 1-3 Star Mastery rating, & updates progression on victory
    */
   public recordWin(
     levelId: number,
     difficulty: Difficulty,
     cutsRemaining: number,
-    maxLevelId: number
-  ): { baseCoins: number; cutBonus: number; totalCoins: number; newStreak: number } {
+    maxLevelId: number,
+    progressPercent = 95
+  ): {
+    baseCoins: number;
+    cutBonus: number;
+    totalCoins: number;
+    newStreak: number;
+    starsEarned: number;
+  } {
     const baseCoins = ECONOMY_CONFIG.baseRewards[difficulty] ?? 35;
     const cutBonus = Math.max(0, cutsRemaining) * ECONOMY_CONFIG.leftoverCutBonus;
     const totalCoins = baseCoins + cutBonus;
+
+    // 3★ if >= 1 cut remaining; 2★ if >= 94% cleared; 1★ otherwise
+    const starsEarned = cutsRemaining >= 1 ? 3 : progressPercent >= 94 ? 2 : 1;
+    const prevStars = this.state.levelStars[levelId] ?? 0;
+    this.state.levelStars[levelId] = Math.max(prevStars, starsEarned);
 
     this.state.coins += totalCoins;
     if (!this.state.clearedLevels.includes(levelId)) {
@@ -322,7 +381,51 @@ export class EconomyManager {
     );
 
     this.save();
-    return { baseCoins, cutBonus, totalCoins, newStreak: this.state.winStreak };
+    return { baseCoins, cutBonus, totalCoins, newStreak: this.state.winStreak, starsEarned };
+  }
+
+  public getTotalStars(): number {
+    return Object.values(this.state.levelStars).reduce((sum, s) => sum + s, 0);
+  }
+
+  public getNextStarMilestone(): StarMilestone | null {
+    return (
+      STAR_MILESTONES.find((m) => !this.state.claimedStarMilestones.includes(m.stars)) ?? null
+    );
+  }
+
+  public claimStarMilestone(starsThreshold: number): StarMilestone | null {
+    if (this.state.claimedStarMilestones.includes(starsThreshold)) return null;
+    if (this.getTotalStars() < starsThreshold) return null;
+    const m = STAR_MILESTONES.find((x) => x.stars === starsThreshold);
+    if (!m) return null;
+    this.state.claimedStarMilestones.push(starsThreshold);
+    if (m.coins > 0) this.state.coins += m.coins;
+    if (m.blower > 0) this.state.inventory.blower += m.blower;
+    if (m.laser > 0) this.state.inventory.laser += m.laser;
+    this.save();
+    return m;
+  }
+
+  public canClaimDailyLogin(): boolean {
+    return this.state.lastLoginClaimKey !== todayKey() && this.state.dailyLoginDay < 5;
+  }
+
+  public claimDailyLogin(): DailyLoginReward | null {
+    if (!this.canClaimDailyLogin()) return null;
+    const nextDay = Math.min(5, this.state.dailyLoginDay + 1);
+    const reward = DAILY_LOGIN_REWARDS[nextDay - 1];
+    this.state.dailyLoginDay = nextDay;
+    this.state.lastLoginClaimKey = todayKey();
+    if (reward.coins > 0) this.state.coins += reward.coins;
+    if (reward.blower > 0) this.state.inventory.blower += reward.blower;
+    if (reward.laser > 0) this.state.inventory.laser += reward.laser;
+    if (reward.skinId && !this.state.ownedSkins.includes(reward.skinId)) {
+      this.state.ownedSkins.push(reward.skinId);
+      this.state.equippedSkinId = reward.skinId;
+    }
+    this.save();
+    return reward;
   }
 
   /**

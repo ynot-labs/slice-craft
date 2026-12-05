@@ -6,7 +6,11 @@ import { StabilityValidator } from '../core/StabilityValidator';
 import { ParticleSystem } from '../juice/ParticleSystem';
 import { drawStyledAimBeam, drawStyledSlashEffect } from '../juice/Renderer';
 import type { AdSdkAdapter } from '../monetization/AdSdkAdapter';
-import { ECONOMY_CONFIG, type EconomyManager } from '../monetization/EconomyManager';
+import {
+  DAILY_LOGIN_REWARDS,
+  ECONOMY_CONFIG,
+  type EconomyManager,
+} from '../monetization/EconomyManager';
 import {
   iconSvg,
   renderChapterEmblem,
@@ -363,24 +367,40 @@ export class UIController {
       level.id,
       level.difficulty,
       cutsRemaining,
-      this.levels.length
+      this.levels.length,
+      progressPercent
     );
 
     const isBonus = level.difficulty === 'bonus';
     let doubled = false;
+    const starHtml = [1, 2, 3]
+      .map((idx) => {
+        const size = idx === 2 ? 42 : 34;
+        const earned = idx <= reward.starsEarned;
+        return `<span class="sc-vic-star ${earned ? 'earned' : 'dim'}">${iconSvg('star', size)}</span>`;
+      })
+      .join('');
+
+    const teaser = this.getNextUnlockTeaser(level.id);
+    const teaserHtml = teaser
+      ? `<div class="sc-unlock-teaser">
+          <div class="sc-unlock-meta">
+            <span>${teaser.remaining <= 1 ? i18n.t('nextUnlockNow') : i18n.t('nextUnlockLabel', { n: teaser.remaining })}</span>
+            <strong>${i18n.getLang() === 'zh' ? teaser.labelZh : teaser.labelEn}</strong>
+          </div>
+          <div class="sc-unlock-bar"><div class="sc-unlock-fill" style="width:${teaser.pct}%"></div></div>
+        </div>`
+      : '';
 
     this.openModal(
       'victory',
       `
       ${renderModalArtBanner(isBonus ? 'bonus' : 'victory', isBonus ? i18n.t('bonusClear') : i18n.t('levelClear'))}
       <div class="sc-hero-stat">
-        <div class="sc-hero-stars">
-          ${iconSvg('star', 34)}
-          ${iconSvg('star', 42)}
-          ${iconSvg('star', 34)}
-        </div>
+        <div class="sc-hero-stars">${starHtml}</div>
         <div class="sc-hero-sub">LV.${level.id} · ${Math.round(progressPercent)}% CLEARED</div>
       </div>
+      ${teaserHtml}
       <div class="sc-reward-rows">
         <div class="sc-reward-row">
           <span>${i18n.t('baseReward')}</span>
@@ -756,20 +776,38 @@ export class UIController {
         const unlocked = this.qaUnlockAll || lv.id <= st.highestUnlocked;
         const cleared = st.clearedLevels.includes(lv.id);
         const isCurrent = lv.id === st.currentLevel;
+        const stars = st.levelStars[lv.id] ?? (cleared ? 3 : 0);
+        const starsRow = cleared
+          ? `<span class="sc-lvl-stars">${'★'.repeat(stars)}${'☆'.repeat(Math.max(0, 3 - stars))}</span>`
+          : `<span class="sc-lvl-tag">${lv.juicyRelease ? i18n.t('juicyBadge') : this.shortDiffTag(lv.difficulty)}</span>`;
         return `
           <button
-            class="sc-lvl-cell diff-${lv.difficulty} ${unlocked ? '' : 'locked'} ${cleared ? 'cleared' : ''} ${isCurrent ? 'current' : ''}"
+            class="sc-lvl-cell diff-${lv.difficulty} ${lv.juicyRelease ? 'is-juicy' : ''} ${unlocked ? '' : 'locked'} ${cleared ? 'cleared' : ''} ${isCurrent ? 'current' : ''}"
             data-lvl="${lv.id}"
             ${unlocked ? '' : 'disabled'}
             title="Lv.${lv.id} ${lv.nameEn ?? lv.name}"
           >
             ${lv.isBenchmark ? `<span class="sc-lvl-star">${iconSvg('star', 12)}</span>` : ''}
             <span class="sc-lvl-n">${lv.id}</span>
-            <span class="sc-lvl-tag">${this.shortDiffTag(lv.difficulty)}</span>
+            ${starsRow}
           </button>
         `;
       })
       .join('');
+
+    const totalStars = this.economy.getTotalStars();
+    const nextChest = this.economy.getNextStarMilestone();
+    const canClaimChest = Boolean(nextChest && totalStars >= nextChest.stars);
+    const chestPct = nextChest ? Math.min(100, Math.round((totalStars / nextChest.stars) * 100)) : 100;
+    const chestRewardText = nextChest
+      ? [
+          nextChest.coins > 0 ? `+${nextChest.coins}` : '',
+          nextChest.blower > 0 ? `+${nextChest.blower} Blower` : '',
+          nextChest.laser > 0 ? `+${nextChest.laser} Laser` : '',
+        ]
+          .filter(Boolean)
+          .join(' · ')
+      : 'MAX!';
 
     this.openModal(
       'levels',
@@ -778,6 +816,21 @@ export class UIController {
         <h2 class="sc-modal-title">${iconSvg('map', 22)} ${i18n.t('levels')} (${st.clearedLevels.length}/${this.levels.length})</h2>
         <button class="sc-close-x" id="btn-close-modal">${iconSvg('close', 16)}</button>
       </div>
+      ${
+        nextChest
+          ? `<div class="sc-star-chest-bar">
+              <div class="sc-star-chest-info">
+                <span class="sc-ico-inline">${iconSvg('star', 15)} <strong>${totalStars}/${nextChest.stars}</strong> · ${i18n.t('starChest')} (${chestRewardText})</span>
+                ${
+                  canClaimChest
+                    ? `<button class="sc-mini-btn sc-chest-claim" id="btn-claim-star-chest">${i18n.t('claimChest')}</button>`
+                    : ''
+                }
+              </div>
+              <div class="sc-unlock-bar"><div class="sc-unlock-fill" style="width:${chestPct}%"></div></div>
+            </div>`
+          : ''
+      }
       <div class="sc-ch-tabs">${tabs}</div>
       <div class="sc-ch-subtitle sc-ico-inline" style="justify-content:center">
         ${renderChapterEmblem(ch, 18)}
@@ -794,6 +847,12 @@ export class UIController {
     );
 
     document.getElementById('btn-close-modal')?.addEventListener('click', () => this.closeModal());
+    document.getElementById('btn-claim-star-chest')?.addEventListener('click', () => {
+      if (nextChest && this.economy.claimStarMilestone(nextChest.stars)) {
+        this.engine.sound.playCoin();
+        this.openLevelsModal(this.selectedChapterTab);
+      }
+    });
     document.getElementById('btn-qa-unlock')?.addEventListener('click', () => {
       this.qaUnlockAll = !this.qaUnlockAll;
       this.openLevelsModal(this.selectedChapterTab);
@@ -1254,6 +1313,11 @@ export class UIController {
 
     // LiveOps event chips across all 100 levels (100% custom vector icons)
     const liveOps: string[] = [];
+    const canClaimDaily = this.economy.canClaimDailyLogin();
+    const dayIdx = Math.min(5, st.dailyLoginDay + (canClaimDaily ? 1 : 0));
+    liveOps.push(
+      `<button class="sc-event-pill daily ${canClaimDaily ? 'ready' : ''}" id="btn-open-daily">${iconSvg('sparkle', 14)} ${i18n.t('dailyGift')} ${dayIdx}/5</button>`
+    );
     if (st.clearedLevels.includes(100)) {
       liveOps.push(`<span class="sc-event-pill piggy">${iconSvg('trophy', 14)} ${i18n.t('championsLeague')}</span>`);
     } else if (st.highestUnlocked >= 45) {
@@ -1271,6 +1335,88 @@ export class UIController {
       );
     }
     document.getElementById('home-liveops')!.innerHTML = liveOps.join('');
+    document.getElementById('btn-open-daily')?.addEventListener('click', () => {
+      this.engine.sound.playClick();
+      this.openDailyGiftModal();
+    });
+  }
+
+  private openDailyGiftModal(): void {
+    const st = this.economy.getState();
+    const canClaim = this.economy.canClaimDailyLogin();
+    const nextDay = Math.min(5, st.dailyLoginDay + 1);
+
+    const cards = DAILY_LOGIN_REWARDS.map((r) => {
+      const claimed = r.day <= st.dailyLoginDay;
+      const isToday = canClaim && r.day === nextDay;
+      const rewardParts = [
+        r.coins > 0 ? `+${r.coins} ${iconSvg('coin', 13)}` : '',
+        r.blower > 0 ? `+${r.blower} ${iconSvg('blower', 13)}` : '',
+        r.laser > 0 ? `+${r.laser} ${iconSvg('laser', 13)}` : '',
+        r.skinId ? `${iconSvg('skins', 13)} SKIN` : '',
+      ]
+        .filter(Boolean)
+        .join(' ');
+      return `
+        <div class="sc-daily-card ${claimed ? 'claimed' : ''} ${isToday ? 'today' : ''} ${r.day === 5 ? 'grand' : ''}">
+          <div class="sc-daily-day">${i18n.t('dayN', { n: r.day })}</div>
+          <div class="sc-daily-reward sc-ico-inline">${rewardParts}</div>
+          <div class="sc-daily-status">${claimed ? iconSvg('check', 15) : isToday ? '★' : ''}</div>
+        </div>
+      `;
+    }).join('');
+
+    this.openModal(
+      'daily',
+      `
+      <div class="sc-modal-header">
+        <h2 class="sc-modal-title">${iconSvg('sparkle', 22)} ${i18n.t('dailyGiftTitle')}</h2>
+        <button class="sc-close-x" id="btn-close-modal">${iconSvg('close', 16)}</button>
+      </div>
+      <div class="sc-daily-grid">${cards}</div>
+      <button class="sc-btn ${canClaim ? 'sc-btn-primary' : 'sc-btn-ghost'}" id="btn-claim-daily" ${canClaim ? '' : 'disabled'}>
+        ${canClaim ? i18n.t('dailyClaim') : i18n.t('dailyClaimed')}
+      </button>
+    `
+    );
+
+    document.getElementById('btn-close-modal')?.addEventListener('click', () => this.closeModal());
+    document.getElementById('btn-claim-daily')?.addEventListener('click', () => {
+      if (this.economy.claimDailyLogin()) {
+        this.engine.sound.playCoin();
+        this.openDailyGiftModal();
+      }
+    });
+  }
+
+  private getNextUnlockTeaser(
+    clearedLevelId: number
+  ): { remaining: number; pct: number; labelEn: string; labelZh: string } | null {
+    const milestones = [
+      { id: 4, labelEn: 'JUICY Rainbow Carve!', labelZh: '爆汁彩虹6连切！' },
+      { id: 6, labelEn: 'Iron Ball Glass Smash!', labelZh: '重铁球撞碎玻璃！' },
+      { id: 7, labelEn: 'Hydraulic Press Walls!', labelZh: '液压挤压机关！' },
+      { id: 10, labelEn: 'JUICY 2-Screen Fruit Flood!', labelZh: '爆汁2屏水果大泄洪！' },
+      { id: 16, labelEn: 'FREE Super Laser Blade!', labelZh: '免费赠送超级激光刀！' },
+      { id: 20, labelEn: 'Ch.1 Grand Party Cake!', labelZh: '第1章派对蛋糕狂欢！' },
+      { id: 31, labelEn: 'Frozen 2-Hit Ice Crusts!', labelZh: '冰冻脆壳新材质！' },
+      { id: 33, labelEn: 'Spinning Windmill Blades!', labelZh: '旋转风车机关！' },
+      { id: 42, labelEn: 'Elastic Bounce Pads!', labelZh: '弹性反弹垫！' },
+      { id: 51, labelEn: 'Delayed Hydraulic Traps!', labelZh: '延迟触发液压墙！' },
+      { id: 81, labelEn: 'Dual Center Hydraulic Jacks!', labelZh: '中置双向液压机关！' },
+      { id: 100, labelEn: 'Centennial 3-Screen Finale!', labelZh: '百关终极3屏盛典！' },
+    ];
+    const next = milestones.find((m) => m.id > clearedLevelId);
+    if (!next) return null;
+    const prevId = milestones.filter((m) => m.id <= clearedLevelId).slice(-1)[0]?.id ?? 0;
+    const span = Math.max(1, next.id - prevId);
+    const pct = Math.min(100, Math.max(14, Math.round(((clearedLevelId - prevId) / span) * 100)));
+    return {
+      remaining: next.id - clearedLevelId,
+      pct,
+      labelEn: next.labelEn,
+      labelZh: next.labelZh,
+    };
   }
 
   private refreshToolDock(): void {

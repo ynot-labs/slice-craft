@@ -1261,9 +1261,7 @@ def build_ch2_to_5(r):
     return base
 
 
-JUICY_RELEASE_CH1 = {4, 10, 13, 15, 20}
-FRUIT_CYCLE = ["watermelon", "orange", "kiwi", "dragonfruit", "lemon", "berry", "jelly"]
-LV4_SLAB_FRUITS = ["watermelon", "orange", "lemon", "kiwi", "dragonfruit", "cake"]
+ROUND_FRUITS = ["watermelon", "orange", "kiwi", "dragonfruit", "lemon"]
 FRUIT_BASE_COLORS = {
     "watermelon": ["#1FA84F", "#FF385C"],
     "orange": ["#FF6B1A", "#FFA11C"],
@@ -1273,39 +1271,107 @@ FRUIT_BASE_COLORS = {
     "berry": ["#9B51FF", "#C89BFF"],
     "jelly": ["#00D4FF", "#A7F3FF"],
     "cake": ["#FF7A45", "#FF4D8D"],
+    "squishy": ["#FF5E8A", "#FFC2D4"],
 }
 
+# Vivid Voodoo Scheme 4 chapter-distinct gummy/cake/squishy palettes (Ch.1 -> Ch.5)
+CHAPTER_GUMMY_PALETTES = {
+    1: [
+        ["#FF6B2B", "#FFE047"],
+        ["#FF1E8E", "#FFB8DC"],
+        ["#00D4FF", "#B8F4FF"],
+        ["#8CE619", "#E2FF9E"],
+        ["#9B51FF", "#DAC2FF"],
+        ["#FFB800", "#FFF0A6"],
+    ],
+    2: [
+        ["#FF5E57", "#FFD08A"],
+        ["#00D2D3", "#B4FFFF"],
+        ["#FF9F1A", "#FFF1A8"],
+        ["#A3CB38", "#E6FF99"],
+        ["#F368E0", "#FFD6FA"],
+        ["#1DD1A1", "#B8FFE9"],
+    ],
+    3: [
+        ["#00D4FF", "#D4FAFF"],
+        ["#9B51FF", "#E0CCFF"],
+        ["#00F5A0", "#C4FFE9"],
+        ["#FF1E8E", "#FFB8DC"],
+        ["#38BDF8", "#BAE6FD"],
+        ["#A855F7", "#E9D5FF"],
+    ],
+    4: [
+        ["#FF6B2B", "#FFD0A8"],
+        ["#FF2E63", "#FFB3C6"],
+        ["#08D9D6", "#B8FFFD"],
+        ["#F9CA24", "#FFF5B8"],
+        ["#6C5CE7", "#D0CAFF"],
+        ["#2ED573", "#C2FFDA"],
+    ],
+    5: [
+        ["#FF1E8E", "#FFE047"],
+        ["#00D4FF", "#8CE619"],
+        ["#FF6B2B", "#FFF0A6"],
+        ["#9B51FF", "#FF85C0"],
+        ["#8CE619", "#00F5A0"],
+        ["#FFD000", "#FF6B2B"],
+    ],
+}
 
-def upgrade_ch1_to_fruits(lv: dict) -> dict:
+# Designated emotional release beats across all 100 levels (~1 every 4-5 levels)
+EXTRA_JUICY_AVALANCHE_IDS = {25, 75}
+
+
+def upgrade_all_levels_to_fruits_and_jellies(lv: dict) -> dict:
     """
-    Chapter 1 (Lv.1-Lv.20) Vertical Slice Upgrade:
-    - Upgrades blocky Ch.1 filler pieces into smooth 14-vertex rolling fruits & glossy jellies
-    - Bevels wide structural slabs/plugs with 45° chamfers so sliced pieces glide smoothly without snagging
-    - Assigns vivid fruitKind art to every Ch.1 sliceable target
-    - Marks strictly Lv.4, 10, 13, 15, 20 as juicyRelease=True (Fruit-Ninja sweeping cut + wall splatter + micro slow-mo)
+    Full 100-Level Reality-Consistent Visual & Rolling-Physics Upgrade:
+    1. STRICT REALISM: ONLY smooth 12-vertex round objects (aspect 0.72..1.45) become real fruits
+       (watermelon, orange, kiwi, dragonfruit, lemon). NEVER rectangular/triangular watermelons!
+    2. All near-circular / boxy filler blocks (rect & oct with aspect 0.72..1.45) convert to smooth
+       12-vertex rolling round fruits with low rolling friction so hoppers pour like liquid marbles.
+    3. All non-round exotic polygons (triangle, trapezoid, pentagon, hexagon, diamond) become
+       expressive kawaii meme-face gummies ('squishy') or translucent 'jelly' (rendered with soft
+       rounded gummy corners when intact!).
+    4. All wide slabs/plugs/beams (aspect >= 1.55) get 45° chamfered non-snagging corners and
+       render as layered patisserie 'cake' or glossy 'jelly' slabs (never fruit rinds!).
+    5. Designated 'juicyRelease' beats (all bonus + asmr_carve + Lv.25/75 = 23 levels) unlock
+       sweeping sequential cuts, background wall juice splats, and 0.42x micro slow-mo!
     """
     import copy
     lv = copy.deepcopy(lv)
     lid = lv["id"]
-    if lid in JUICY_RELEASE_CH1:
+    ch = lv.get("chapter") or ((lid - 1) // 20 + 1)
+    arch = lv.get("archetype", "avalanche")
+    diff = lv.get("difficulty", "normal")
+
+    is_juicy = (diff == "bonus") or (arch == "asmr_carve") or (lid in EXTRA_JUICY_AVALANCHE_IDS)
+    if is_juicy:
         lv["juicyRelease"] = True
     else:
         lv.pop("juicyRelease", None)
 
-    # Levels where walled hoppers/chutes benefit maximally from silky low-friction rolling fruit spheres
-    hopper_or_chute_levels = {5, 6, 7, 9, 10, 11, 14, 17, 18, 19}
-    # Levels where rect/oct fillers convert to 14-vertex smooth rolling round fruits
-    round_fill_levels = {1, 5, 6, 7, 10, 11, 14, 16, 17, 18, 19}
+    is_chute_or_hopper = (
+        lv.get("hopperHeight", 0) > 0
+        or arch in ("hopper_overflow", "active_squeeze", "contraption_hybrid")
+    )
+    ch_palette = CHAPTER_GUMMY_PALETTES.get(ch, CHAPTER_GUMMY_PALETTES[1])
+
+    # Chapter-weighted fruit rotation so each chapter has its own fresh orchard flavor
+    ch_fruit_offset = (ch - 1) * 2
 
     for idx, o in enumerate(lv["objects"]):
         otype = o.get("type", "sliceable")
         if otype in ("iron_core", "hard_shell", "frozen_shell"):
+            o.pop("fruitKind", None)
             continue
 
         oid = o.get("id", "")
         w = float(o["w"])
         h = float(o["h"])
         aspect = w / max(1.0, h)
+        verts = o.get("vertices")
+        vc = len(verts) if verts else 0
+
         is_slab = (
             aspect >= 1.55
             or oid in ("b1", "k1")
@@ -1314,67 +1380,102 @@ def upgrade_ch1_to_fruits(lv: dict) -> dict:
             or (lid == 20 and oid in ("pc_0", "pc_1", "pc_2"))
         )
 
-        if is_slab:
+        # Near-circular / boxy filler blocks become smooth 12-vertex rolling round fruits!
+        # Keep distinct silhouette polygons (tri=3, trap/diamond=4, pent=5, hex=6) as rounded meme-jellies!
+        can_be_round = (
+            (not is_slab)
+            and (0.72 <= aspect <= 1.45)
+            and (o["shape"] == "rect" or vc in (8, 12, 14))
+        )
+
+        if can_be_round:
+            o["shape"] = "polygon"
+            o["vertices"] = poly_round(w, h, sides=12)
+            if is_chute_or_hopper:
+                o["friction"] = min(float(o.get("friction", 0.2)), 0.16)
+
+            # Mix ~78% authentic round fruits + ~22% glossy berry/jelly spheres for crisp color contrast
+            slot = (lid * 3 + idx + ch_fruit_offset) % 7
+            if slot < 5:
+                fkind = ROUND_FRUITS[slot]
+                o["layers"] = FRUIT_BASE_COLORS[fkind]
+            elif slot == 5:
+                fkind = "berry"
+                o["layers"] = ch_palette[(lid + idx) % len(ch_palette)]
+            else:
+                fkind = "jelly"
+                o["layers"] = ch_palette[(lid + idx + 2) % len(ch_palette)]
+            o["fruitKind"] = fkind
+        elif is_slab:
+            # Physically chamfer any plain rect slab so ZERO sharp 90° snagging corners remain!
             if o["shape"] == "rect":
                 o["shape"] = "polygon"
                 o["vertices"] = poly_chamfer_rect(w, h, cut=min(9.0, h * 0.25))
+
+            # Wide flat slabs are ALWAYS realistic layered cakes or glossy jellies — NEVER flat watermelons!
+            pal_pair = ch_palette[(lid + idx) % len(ch_palette)]
             if lid == 4:
-                fkind = LV4_SLAB_FRUITS[idx % len(LV4_SLAB_FRUITS)]
-            elif lid == 13 or "melon" in oid or o.get("theme") == "watermelon":
-                fkind = "watermelon"
-            elif lid == 20 and oid in ("pc_0", "pc_1", "pc_2"):
-                fkind = "cake"
-            elif lid == 15:
-                fkind = FRUIT_CYCLE[(idx + 1) % len(FRUIT_CYCLE)]
+                # Lv.4 Rainbow 6-Layer Mille-Crepe & Jelly Stack!
+                fkind = "cake" if idx % 2 == 0 else "jelly"
+                o["layers"] = ch_palette[idx % len(ch_palette)]
+            elif arch == "asmr_carve" and idx % 2 == 1:
+                fkind = "jelly"
+                o["layers"] = pal_pair
             else:
-                fkind = "cake" if idx % 2 == 0 else "watermelon"
+                fkind = "cake"
+                o["layers"] = pal_pair
+            o["fruitKind"] = fkind
         else:
-            verts = o.get("vertices")
-            vc = len(verts) if verts else 0
-            # Upgrade blocky rects (and octagons/14-gons on hopper/squeeze/Lv.1 levels) to 12-vertex rolling fruits!
-            if lid in round_fill_levels and (o["shape"] == "rect" or vc == 14 or (vc == 8 and lid in {1, 5, 6, 11, 16, 17, 18})):
-                o["shape"] = "polygon"
-                o["vertices"] = poly_round(w, h, sides=12)
-                if lid in hopper_or_chute_levels:
-                    o["friction"] = min(float(o.get("friction", 0.2)), 0.16)
-            elif o["shape"] == "rect":
-                # Even non-round open towers get beveled corners so halves never snag on funnels!
+            # Exotic non-round polygons (triangle, trapezoid, pentagon, hexagon, diamond, tall pillar):
+            # Physically chamfer if rect, visually rendered with soft 7.5px rounded gummy corners!
+            if o["shape"] == "rect":
                 o["shape"] = "polygon"
                 o["vertices"] = poly_chamfer_rect(w, h, cut=min(7.0, min(w, h) * 0.22))
 
-            fkind = FRUIT_CYCLE[(lid * 3 + idx) % len(FRUIT_CYCLE)]
-            if lid == 13:
-                fkind = "watermelon"
+            pal_pair = ch_palette[(lid + idx) % len(ch_palette)]
+            # Non-round shapes become expressive meme-face gummies ('squishy') or glossy 'jelly'!
+            fkind = "squishy" if (idx + lid) % 3 != 0 else "jelly"
+            o["fruitKind"] = fkind
+            o["layers"] = pal_pair
 
-        o["fruitKind"] = fkind
-        # Keep vibrant harmonious colors for particles, sliver dissolves, and cake/berry/jelly fills
-        o["layers"] = FRUIT_BASE_COLORS[fkind]
-        if fkind == "watermelon":
-            o["theme"] = "watermelon"
-        elif fkind == "cake":
+        # Keep ASMR audio material theme aligned cleanly with visual material
+        fk = o["fruitKind"]
+        if fk in ("watermelon", "orange", "lemon", "kiwi", "dragonfruit"):
+            o["theme"] = "watermelon" if fk == "watermelon" else "macaron"
+        elif fk == "cake":
             o["theme"] = "cake"
-        elif fkind in ("jelly", "berry"):
-            o["theme"] = "jelly"
         else:
-            o["theme"] = "macaron"
+            o["theme"] = "jelly"
 
     return lv
 
 
 all_levels = []
 for lid in range(1, 101):
-    if lid <= 20:
-        all_levels.append(upgrade_ch1_to_fruits(build_ch1_unique(lid)))
-    else:
-        all_levels.append(build_ch2_to_5(rows[lid]))
+    raw_lv = build_ch1_unique(lid) if lid <= 20 else build_ch2_to_5(rows[lid])
+    all_levels.append(upgrade_all_levels_to_fruits_and_jellies(raw_lv))
 
 print("Difficulty:", dict(Counter(l["difficulty"] for l in all_levels)))
 print("Archetype:", dict(Counter(l["archetype"] for l in all_levels)))
 poly_levels = sum(1 for l in all_levels if any(o["shape"] == "polygon" for o in l["objects"]))
+plain_rects = sum(
+    1
+    for l in all_levels
+    for o in l["objects"]
+    if o["shape"] == "rect" and o["type"] not in ("iron_core", "hard_shell", "frozen_shell")
+)
+non_round_fruits = sum(
+    1
+    for l in all_levels
+    for o in l["objects"]
+    if o.get("fruitKind") in ROUND_FRUITS and len(o.get("vertices") or []) < 12
+)
 juicy_ids = [l["id"] for l in all_levels if l.get("juicyRelease")]
 print(f"Levels featuring non-rectangular convex polygons: {poly_levels}/100")
-print(f"Designated Juicy Release levels: {juicy_ids}")
+print(f"Remaining sharp plain sliceable rects: {plain_rects} (target 0)")
+print(f"Unrealistic non-round fruits: {non_round_fruits} (target 0)")
+print(f"Designated Juicy Release levels ({len(juicy_ids)}): {juicy_ids}")
 
 with open("src/levels/levels.json", "w", encoding="utf-8") as f:
     json.dump(all_levels, f, ensure_ascii=False, indent=2)
-print("Saved heterogeneous 100-level campaign to src/levels/levels.json!")
+print("Saved reality-consistent 100-level campaign to src/levels/levels.json!")

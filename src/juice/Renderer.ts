@@ -179,6 +179,17 @@ export class Renderer {
         ctx.beginPath();
         ctx.arc(body.position.x, body.position.y, meta.radius, 0, Math.PI * 2);
         ctx.fill();
+      } else if (meta.sliceGeneration === 0 && meta.localVertices.length >= 11) {
+        ctx.save();
+        ctx.translate(body.position.x, body.position.y);
+        ctx.rotate(body.angle);
+        ctx.beginPath();
+        ctx.ellipse(0, 0, meta.texExtents.x, meta.texExtents.y, 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+      } else if (meta.sliceGeneration === 0 && meta.type !== 'hard_shell') {
+        this.traceRoundedPolygon(ctx, body.vertices, 7);
+        ctx.fill();
       } else {
         this.traceBodyVertices(ctx, body.vertices);
         ctx.fill();
@@ -400,7 +411,7 @@ export class Renderer {
       if (meta.shape === 'circle' && meta.type === 'iron_core') {
         this.drawIronBall(ctx, meta);
       } else {
-        this.drawPolygonBlock(ctx, meta, timeSec);
+        this.drawPolygonBlock(ctx, meta, timeSec, speed);
       }
 
       ctx.restore();
@@ -441,12 +452,25 @@ export class Renderer {
   private drawPolygonBlock(
     ctx: CanvasRenderingContext2D,
     meta: SliceBodyMeta,
-    timeSec: number
+    timeSec: number,
+    speed: number
   ): void {
     const verts = meta.localVertices;
     if (verts.length < 3) return;
 
-    this.traceLocalVertices(ctx, verts);
+    const isIntact = meta.sliceGeneration === 0;
+    const isRoundShape = isIntact && verts.length >= 11;
+
+    // Intact round fruits trace a 100% smooth ellipse; intact angular shapes trace soft 7px rounded corners;
+    // sliced pieces trace razor-sharp polygon edges so the blade cut reads crisply!
+    if (isRoundShape) {
+      ctx.beginPath();
+      ctx.ellipse(0, 0, meta.texExtents.x, meta.texExtents.y, 0, 0, Math.PI * 2);
+    } else if (isIntact && meta.type !== 'hard_shell') {
+      this.traceRoundedPolygon(ctx, verts, 7.5);
+    } else {
+      this.traceLocalVertices(ctx, verts);
+    }
 
     if (meta.flashTimer > 0) {
       // 30ms pure white hit-flash on slice!
@@ -475,12 +499,13 @@ export class Renderer {
       ctx.lineJoin = 'round';
       ctx.stroke();
     } else if (meta.type === 'frozen_shell') {
-      // 2-hit ice crust block
+      // 2-hit ice crust block (softly rounded corners when intact!)
       ctx.fillStyle = COLORS.frozenOuter;
       ctx.fill();
       ctx.save();
       ctx.scale(0.74, 0.74);
-      this.traceLocalVertices(ctx, verts);
+      if (isIntact) this.traceRoundedPolygon(ctx, verts, 6);
+      else this.traceLocalVertices(ctx, verts);
       ctx.fillStyle = COLORS.frozenInner;
       ctx.fill();
       ctx.restore();
@@ -497,7 +522,7 @@ export class Renderer {
         ctx.stroke();
       }
     } else if (meta.fruitKind) {
-      this.drawFruitPolygonFill(ctx, verts, meta, timeSec);
+      this.drawFruitPolygonFill(ctx, meta, isIntact, isRoundShape, timeSec, speed);
     } else {
       // Pure solid Voodoo Scheme 4 color — NO outer stroke so sliced clusters stay razor clean!
       ctx.fillStyle = meta.colors[0];
@@ -507,12 +532,12 @@ export class Renderer {
       if (meta.type === 'multi_layer' && meta.colors[1]) {
         ctx.save();
         ctx.scale(0.62, 0.56);
-        this.traceLocalVertices(ctx, verts);
+        if (isIntact) this.traceRoundedPolygon(ctx, verts, 5);
+        else this.traceLocalVertices(ctx, verts);
         ctx.fillStyle = meta.colors[1];
         ctx.fill();
         ctx.restore();
       } else if (meta.type === 'jelly') {
-        // Subtle glossy top-left inner glint for jelly feel without adding border noise
         ctx.save();
         ctx.clip();
         ctx.fillStyle = 'rgba(255, 255, 255, 0.18)';
@@ -550,241 +575,257 @@ export class Renderer {
   }
 
   /**
-   * Voodoo-minimal procedural fruit & dessert art clipped cleanly inside the polygon silhouette.
-   * Zero shadowBlur, zero external textures — pure <0.04ms Canvas 2D primitives!
+   * UV-Anchored Reality-Consistent Fruit, Dessert & Meme-Jelly Renderer:
+   * - Sliced pieces clip to their exact cut polygon and render the ORIGINAL full-size fruit/cake
+   *   anchored at (texOriginOffset, texAngleOffset, texExtents), so 1 big watermelon splits into
+   *   2 real half-watermelons with exposed crimson flesh along the cut — NEVER 2 mini watermelons!
+   * - Only circular fruits draw rinds/segments; non-round shapes render as glossy rounded squishies,
+   *   jellies, or layered patisserie cakes.
    */
   private drawFruitPolygonFill(
     ctx: CanvasRenderingContext2D,
-    verts: Vec2[],
     meta: SliceBodyMeta,
-    timeSec: number
+    isIntact: boolean,
+    isRoundShape: boolean,
+    timeSec: number,
+    speed: number
   ): void {
     const kind = meta.fruitKind!;
-    let minX = Infinity;
-    let maxX = -Infinity;
-    let minY = Infinity;
-    let maxY = -Infinity;
-    for (let i = 0; i < verts.length; i++) {
-      const v = verts[i];
-      if (v.x < minX) minX = v.x;
-      if (v.x > maxX) maxX = v.x;
-      if (v.y < minY) minY = v.y;
-      if (v.y > maxY) maxY = v.y;
-    }
-    const rx = Math.max(8, (maxX - minX) * 0.5);
-    const ry = Math.max(8, (maxY - minY) * 0.5);
+    // ALWAYS use the ORIGINAL un-sliced half-extents so sliced pieces never shrink/re-wrap rind!
+    const rx = Math.max(8, meta.texExtents.x);
+    const ry = Math.max(8, meta.texExtents.y);
     const rad = Math.min(rx, ry);
-    const isSlab = rx / Math.max(1, ry) > 1.55;
 
-    const needsClip = meta.sliceGeneration > 0 || isSlab || kind === 'cake';
+    // Intact round fruits don't need clip() (huge 60fps win!); sliced pieces, cakes & non-round shapes clip cleanly
+    const needsClip = !isIntact || !isRoundShape || kind === 'cake';
+
     ctx.save();
     if (needsClip) {
       ctx.clip();
     }
 
+    // Anchor texture coordinate frame to ORIGINAL intact parent center & angle!
+    if (!isIntact) {
+      ctx.translate(meta.texOriginOffset.x, meta.texOriginOffset.y);
+      ctx.rotate(meta.texAngleOffset);
+    }
+
     if (kind === 'watermelon') {
-      // Emerald rind -> crisp mint-white pith -> vibrant crimson flesh + dark seeds
+      // Pure circular watermelon cross-section (green rind -> white pith -> crimson flesh + seeds)
       ctx.fillStyle = '#1FA84F';
-      if (needsClip) ctx.fillRect(minX - 2, minY - 2, maxX - minX + 4, maxY - minY + 4);
-      else ctx.fill();
-      if (isSlab) {
-        ctx.fillStyle = '#E8FBD8';
-        ctx.fillRect(minX - 2, minY + 4, maxX - minX + 4, maxY - minY - 8);
-        ctx.fillStyle = '#FF385C';
-        ctx.fillRect(minX - 2, minY + 7, maxX - minX + 4, Math.max(4, maxY - minY - 14));
-        // Clean evenly spaced melon seeds across the slab
-        ctx.fillStyle = '#1E2430';
-        const step = Math.max(22, (maxX - minX) / 5);
-        for (let sx = minX + step * 0.6; sx < maxX - 10; sx += step) {
-          ctx.beginPath();
-          ctx.ellipse(sx, 0, 2.2, 3.6, 0.25, 0, Math.PI * 2);
-          ctx.fill();
-        }
-      } else {
-        ctx.fillStyle = '#E8FBD8';
+      ctx.beginPath();
+      ctx.ellipse(0, 0, rx + 1, ry + 1, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = '#E8FBD8';
+      ctx.beginPath();
+      ctx.ellipse(0, 0, rx * 0.87, ry * 0.87, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = '#FF385C';
+      ctx.beginPath();
+      ctx.ellipse(0, 0, rx * 0.77, ry * 0.77, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = '#1E2430';
+      const seedR = rad * 0.46;
+      for (let i = 0; i < 6; i++) {
+        const a = (i * Math.PI) / 3 - Math.PI / 6;
         ctx.beginPath();
-        ctx.ellipse(0, 0, rx * 0.86, ry * 0.86, 0, 0, Math.PI * 2);
+        ctx.ellipse(
+          Math.cos(a) * seedR,
+          Math.sin(a) * seedR,
+          Math.max(1.8, rad * 0.08),
+          Math.max(2.8, rad * 0.13),
+          a + Math.PI / 2,
+          0,
+          Math.PI * 2
+        );
         ctx.fill();
-        ctx.fillStyle = '#FF385C';
-        ctx.beginPath();
-        ctx.ellipse(0, 0, rx * 0.76, ry * 0.76, 0, 0, Math.PI * 2);
-        ctx.fill();
-        ctx.fillStyle = '#1E2430';
-        const seedR = rad * 0.44;
-        for (let i = 0; i < 5; i++) {
-          const a = (i * Math.PI * 2) / 5 - Math.PI / 2;
-          ctx.beginPath();
-          ctx.ellipse(Math.cos(a) * seedR, Math.sin(a) * seedR, 2, 3.2, a + Math.PI / 2, 0, Math.PI * 2);
-          ctx.fill();
-        }
       }
     } else if (kind === 'orange' || kind === 'lemon') {
       const peel = kind === 'orange' ? '#FF6B1A' : '#F2BE00';
       const pith = kind === 'orange' ? '#FFF1CF' : '#FFFBE0';
       const flesh = kind === 'orange' ? '#FFA11C' : '#FFE84D';
       ctx.fillStyle = peel;
-      if (needsClip) ctx.fillRect(minX - 2, minY - 2, maxX - minX + 4, maxY - minY + 4);
-      else ctx.fill();
-      if (isSlab) {
-        ctx.fillStyle = pith;
-        ctx.fillRect(minX - 2, minY + 4, maxX - minX + 4, maxY - minY - 8);
-        ctx.fillStyle = flesh;
-        ctx.fillRect(minX - 2, minY + 7, maxX - minX + 4, Math.max(4, maxY - minY - 14));
-      } else {
-        ctx.fillStyle = pith;
-        ctx.beginPath();
-        ctx.ellipse(0, 0, rx * 0.87, ry * 0.87, 0, 0, Math.PI * 2);
-        ctx.fill();
-        ctx.fillStyle = flesh;
-        ctx.beginPath();
-        ctx.ellipse(0, 0, rx * 0.78, ry * 0.78, 0, 0, Math.PI * 2);
-        ctx.fill();
-        // Delicate citrus spokes
-        ctx.strokeStyle = pith;
-        ctx.lineWidth = 1.8;
-        ctx.beginPath();
-        for (let i = 0; i < 6; i++) {
-          const a = (i * Math.PI) / 3;
-          ctx.moveTo(0, 0);
-          ctx.lineTo(Math.cos(a) * rx * 0.8, Math.sin(a) * ry * 0.8);
-        }
-        ctx.stroke();
-        ctx.fillStyle = pith;
-        ctx.beginPath();
-        ctx.arc(0, 0, Math.max(2.5, rad * 0.14), 0, Math.PI * 2);
-        ctx.fill();
+      ctx.beginPath();
+      ctx.ellipse(0, 0, rx + 1, ry + 1, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = pith;
+      ctx.beginPath();
+      ctx.ellipse(0, 0, rx * 0.87, ry * 0.87, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = flesh;
+      ctx.beginPath();
+      ctx.ellipse(0, 0, rx * 0.78, ry * 0.78, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.strokeStyle = pith;
+      ctx.lineWidth = 1.9;
+      ctx.beginPath();
+      for (let i = 0; i < 6; i++) {
+        const a = (i * Math.PI) / 3;
+        ctx.moveTo(0, 0);
+        ctx.lineTo(Math.cos(a) * rx * 0.8, Math.sin(a) * ry * 0.8);
       }
+      ctx.stroke();
+      ctx.fillStyle = pith;
+      ctx.beginPath();
+      ctx.arc(0, 0, Math.max(2.5, rad * 0.14), 0, Math.PI * 2);
+      ctx.fill();
     } else if (kind === 'kiwi') {
       ctx.fillStyle = '#9C6B30';
-      if (needsClip) ctx.fillRect(minX - 2, minY - 2, maxX - minX + 4, maxY - minY + 4);
-      else ctx.fill();
-      if (isSlab) {
-        ctx.fillStyle = '#8CE619';
-        ctx.fillRect(minX - 2, minY + 4, maxX - minX + 4, maxY - minY - 8);
-        ctx.fillStyle = '#E8FAB9';
-        ctx.fillRect(minX + 12, -3.5, Math.max(8, maxX - minX - 24), 7);
-      } else {
-        ctx.fillStyle = '#8CE619';
+      ctx.beginPath();
+      ctx.ellipse(0, 0, rx + 1, ry + 1, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = '#8CE619';
+      ctx.beginPath();
+      ctx.ellipse(0, 0, rx * 0.86, ry * 0.86, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = '#E8FAB9';
+      ctx.beginPath();
+      ctx.ellipse(0, 0, rx * 0.34, ry * 0.34, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = '#1E2430';
+      const sr = rad * 0.54;
+      for (let i = 0; i < 8; i++) {
+        const a = (i * Math.PI) / 4;
         ctx.beginPath();
-        ctx.ellipse(0, 0, rx * 0.86, ry * 0.86, 0, 0, Math.PI * 2);
+        ctx.arc(Math.cos(a) * sr, Math.sin(a) * sr, 1.55, 0, Math.PI * 2);
         ctx.fill();
-        ctx.fillStyle = '#E8FAB9';
-        ctx.beginPath();
-        ctx.ellipse(0, 0, rx * 0.34, ry * 0.34, 0, 0, Math.PI * 2);
-        ctx.fill();
-        ctx.fillStyle = '#1E2430';
-        const sr = rad * 0.52;
-        for (let i = 0; i < 8; i++) {
-          const a = (i * Math.PI) / 4;
-          ctx.beginPath();
-          ctx.arc(Math.cos(a) * sr, Math.sin(a) * sr, 1.5, 0, Math.PI * 2);
-          ctx.fill();
-        }
       }
     } else if (kind === 'dragonfruit') {
       ctx.fillStyle = '#FF1E8E';
-      if (needsClip) ctx.fillRect(minX - 2, minY - 2, maxX - minX + 4, maxY - minY + 4);
-      else ctx.fill();
-      if (isSlab) {
-        ctx.fillStyle = '#FFF9FC';
-        ctx.fillRect(minX - 2, minY + 5, maxX - minX + 4, Math.max(4, maxY - minY - 10));
-        ctx.fillStyle = '#1E2430';
-        const step = Math.max(16, (maxX - minX) / 7);
-        for (let sx = minX + 14; sx < maxX - 10; sx += step) {
-          ctx.beginPath();
-          ctx.arc(sx, (Math.round(sx) % 2 === 0 ? -3 : 3), 1.6, 0, Math.PI * 2);
-          ctx.fill();
-        }
-      } else {
-        ctx.fillStyle = '#FFF9FC';
+      ctx.beginPath();
+      ctx.ellipse(0, 0, rx + 1, ry + 1, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = '#FFF9FC';
+      ctx.beginPath();
+      ctx.ellipse(0, 0, rx * 0.82, ry * 0.82, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = '#1E2430';
+      for (let i = 0; i < 8; i++) {
+        const a = i * 2.39996;
+        const rr = rad * (0.2 + (i / 8) * 0.45);
         ctx.beginPath();
-        ctx.ellipse(0, 0, rx * 0.82, ry * 0.82, 0, 0, Math.PI * 2);
+        ctx.arc(Math.cos(a) * rr, Math.sin(a) * rr, 1.55, 0, Math.PI * 2);
         ctx.fill();
-        ctx.fillStyle = '#1E2430';
-        for (let i = 0; i < 7; i++) {
-          const a = i * 2.39996;
-          const rr = rad * (0.18 + (i / 7) * 0.44);
-          ctx.beginPath();
-          ctx.arc(Math.cos(a) * rr, Math.sin(a) * rr, 1.5, 0, Math.PI * 2);
-          ctx.fill();
-        }
       }
     } else if (kind === 'cake') {
-      // Crisp layered dessert sponge + rich cream band + glossy icing strip
+      // Crisp layered mille-crepe / patisserie dessert slab (continuous aligned layers when sliced!)
       ctx.fillStyle = meta.colors[0] || COLORS.orange;
-      ctx.fillRect(minX - 2, minY - 2, maxX - minX + 4, maxY - minY + 4);
-      const bandH = Math.max(5, (maxY - minY) * 0.24);
+      ctx.fillRect(-rx - 3, -ry - 3, (rx + 3) * 2, (ry + 3) * 2);
+      const bandH = Math.max(5.5, ry * 0.46);
       ctx.fillStyle = '#FFFDF7';
-      ctx.fillRect(minX - 2, -bandH * 0.5, maxX - minX + 4, bandH);
-      const topH = Math.max(5, (maxY - minY) * 0.22);
+      ctx.fillRect(-rx - 3, -bandH * 0.5, (rx + 3) * 2, bandH);
+      const topH = Math.max(6, ry * 0.44);
       ctx.fillStyle = meta.colors[1] || '#FF4D8D';
-      ctx.fillRect(minX - 2, minY - 1, maxX - minX + 4, topH);
-      // Crisp specular icing dash
-      ctx.fillStyle = 'rgba(255,255,255,0.45)';
-      ctx.fillRect(minX + 10, minY + 2.5, Math.max(12, (maxX - minX) * 0.36), 2.8);
+      ctx.fillRect(-rx - 3, -ry - 2, (rx + 3) * 2, topH);
+      // Glossy top icing sheen
+      ctx.fillStyle = 'rgba(255, 255, 255, 0.45)';
+      ctx.fillRect(-rx + 10, -ry + 3, Math.max(16, rx * 0.72), 3);
     } else {
-      // 'berry' or 'jelly': ultra-clean glossy fruit/jelly sphere with curved specular highlight!
+      // 'squishy' (kawaii meme-face gummy), 'jelly', or 'berry':
+      // Candy-glossy translucent gummy with inner bounce rim + specular pill highlight!
       ctx.fillStyle = meta.colors[0];
-      if (needsClip) ctx.fillRect(minX - 2, minY - 2, maxX - minX + 4, maxY - minY + 4);
-      else ctx.fill();
-      if (meta.type === 'multi_layer' && meta.colors[1]) {
-        ctx.fillStyle = meta.colors[1];
-        ctx.beginPath();
-        ctx.ellipse(0, 0, rx * 0.58, ry * 0.54, 0, 0, Math.PI * 2);
+      if (needsClip) {
+        ctx.fillRect(-rx - 3, -ry - 3, (rx + 3) * 2, (ry + 3) * 2);
+      } else {
         ctx.fill();
       }
-      // Subtle translucent bottom bounce rim
-      ctx.fillStyle = 'rgba(255, 255, 255, 0.16)';
+
+      // Inner translucent jelly glow layer (stays anchored on slice!)
+      if (meta.colors[1] && (kind === 'jelly' || meta.type === 'multi_layer')) {
+        ctx.fillStyle = meta.colors[1];
+        ctx.globalAlpha = kind === 'jelly' ? 0.38 : 0.65;
+        ctx.beginPath();
+        ctx.ellipse(0, 0, rx * 0.66, ry * 0.58, 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.globalAlpha = 1;
+      }
+
+      // Soft bottom bounce glow + top-left glossy jelly highlight pill + bubble dot
+      ctx.fillStyle = 'rgba(255, 255, 255, 0.18)';
       ctx.beginPath();
-      ctx.ellipse(rx * 0.1, ry * 0.42, rx * 0.55, ry * 0.22, 0, 0, Math.PI * 2);
+      ctx.ellipse(rx * 0.08, ry * 0.44, rx * 0.58, ry * 0.22, 0, 0, Math.PI * 2);
       ctx.fill();
-      // Glossy top-left jelly pill highlight + tiny bubble dot
+
       ctx.fillStyle = 'rgba(255, 255, 255, 0.42)';
       ctx.beginPath();
-      ctx.ellipse(-rx * 0.32, -ry * 0.34, Math.max(3, rx * 0.24), Math.max(2, ry * 0.13), -0.6, 0, Math.PI * 2);
+      ctx.ellipse(
+        -rx * 0.34,
+        -ry * 0.36,
+        Math.max(3.5, Math.min(18, rx * 0.24)),
+        Math.max(2, Math.min(8, ry * 0.15)),
+        -0.45,
+        0,
+        Math.PI * 2
+      );
       ctx.fill();
       ctx.beginPath();
-      ctx.arc(-rx * 0.1, -ry * 0.52, Math.max(1.6, rad * 0.08), 0, Math.PI * 2);
+      ctx.arc(-rx * 0.12, -ry * 0.54, Math.max(1.8, Math.min(4, rad * 0.1)), 0, Math.PI * 2);
       ctx.fill();
     }
 
-    // Top-left crisp gloss sheen for all round fruits (except cake which has its own icing dash)
-    if (kind !== 'cake' && kind !== 'berry' && kind !== 'jelly' && !isSlab) {
-      ctx.fillStyle = 'rgba(255, 255, 255, 0.28)';
-      ctx.beginPath();
-      ctx.ellipse(-rx * 0.3, -ry * 0.34, Math.max(3, rx * 0.2), Math.max(1.8, ry * 0.11), -0.65, 0, Math.PI * 2);
-      ctx.fill();
-    }
-
-    // Subtle reactive cute micro-faces on intact fruit/jelly spheres (instant viral charm!)
+    // Top-left crisp gloss sheen for round fruits
     if (
-      meta.sliceGeneration === 0 &&
-      meta.originalArea >= 950 &&
-      kind !== 'cake' &&
-      !isSlab &&
-      rad >= 14
+      kind === 'watermelon' ||
+      kind === 'orange' ||
+      kind === 'lemon' ||
+      kind === 'kiwi' ||
+      kind === 'dragonfruit'
     ) {
-      this.drawReactiveMicroFace(ctx, meta, rad, timeSec);
+      ctx.fillStyle = 'rgba(255, 255, 255, 0.3)';
+      ctx.beginPath();
+      ctx.ellipse(
+        -rx * 0.3,
+        -ry * 0.34,
+        Math.max(3, rx * 0.2),
+        Math.max(1.8, ry * 0.11),
+        -0.65,
+        0,
+        Math.PI * 2
+      );
+      ctx.fill();
+    }
+
+    // Viral expressive meme/kawaii faces ONLY on intact fruits & squishy/jelly gummies (never half-chopped faces!)
+    const showFace =
+      isIntact &&
+      meta.originalArea >= 900 &&
+      rad >= 13 &&
+      (kind === 'squishy' ||
+        kind === 'berry' ||
+        kind === 'watermelon' ||
+        kind === 'orange' ||
+        kind === 'lemon' ||
+        kind === 'kiwi' ||
+        kind === 'dragonfruit' ||
+        (kind === 'jelly' && rx / Math.max(1, ry) < 2.6));
+
+    if (showFace) {
+      this.drawReactiveMicroFace(ctx, meta, rad, timeSec, speed, kind === 'squishy');
     }
 
     ctx.restore();
   }
 
   /**
-   * Subtle reactive kawaii micro-faces on intact fruits:
-   * - Aimed at by blade -> startled O_O
-   * - Squeezed by hydraulic piston -> >_<
-   * - At rest -> calm blinking dot eyes + tiny smile
+   * 6 Viral Kawaii/Meme Personalities + Reactive Physics Expressions:
+   * - Aimed at by blade -> Terrified O口O + anime blue sweat drop!
+   * - Squeezed by piston -> Squished >﹏<
+   * - Falling fast (>5.2) -> Screaming ﾟДﾟ (O ▽ O)!
+   * - At rest -> Periodic blink + one of 6 personalities (cat •ω•, happy ^◡^, chill ‾◡‾, starry ★◡★, blep •ڡ•, deadpan •_•)
    */
   private drawReactiveMicroFace(
     ctx: CanvasRenderingContext2D,
     meta: SliceBodyMeta,
     rad: number,
-    timeSec: number
+    timeSec: number,
+    speed: number,
+    isMemeSquishy: boolean
   ): void {
-    const eyeSpan = Math.min(8.5, rad * 0.34);
+    const faceScale = isMemeSquishy ? 1.15 : 1.0;
+    const eyeSpan = Math.min(11, rad * 0.35 * faceScale);
     const eyeY = -rad * 0.04;
-    const eyeR = Math.max(1.8, Math.min(2.7, rad * 0.1));
+    const eyeR = Math.max(1.9, Math.min(3.1, rad * 0.105 * faceScale));
+    const personality = Math.floor(meta.faceSeed * 10) % 6;
 
     ctx.save();
     ctx.strokeStyle = '#1E2430';
@@ -793,66 +834,162 @@ export class Renderer {
     ctx.lineJoin = 'round';
 
     if (meta.isAimed) {
-      // Startled O_O eyes + shocked tiny 'o' mouth!
+      // Terrified O口O + blue anime sweat drop!
       for (const sx of [-eyeSpan, eyeSpan]) {
         ctx.fillStyle = '#FFFFFF';
         ctx.beginPath();
-        ctx.arc(sx, eyeY, eyeR * 1.45, 0, Math.PI * 2);
+        ctx.arc(sx, eyeY, eyeR * 1.55, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.lineWidth = 1.5;
+        ctx.stroke();
+        ctx.fillStyle = '#1E2430';
+        ctx.beginPath();
+        ctx.arc(sx, eyeY, eyeR * 0.65, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      // Open screaming mouth
+      ctx.fillStyle = '#FF385C';
+      ctx.beginPath();
+      ctx.ellipse(0, eyeY + eyeR * 2.2, eyeR * 1.1, eyeR * 1.35, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.lineWidth = 1.4;
+      ctx.stroke();
+
+      // Cute blue sweat drop on upper right temple
+      ctx.fillStyle = '#00D4FF';
+      const drX = eyeSpan + eyeR * 1.8;
+      const drY = eyeY - eyeR * 1.6;
+      ctx.beginPath();
+      ctx.moveTo(drX, drY - 3.6);
+      ctx.quadraticCurveTo(drX + 3, drY + 1, drX, drY + 3.2);
+      ctx.quadraticCurveTo(drX - 3, drY + 1, drX, drY - 3.6);
+      ctx.fill();
+    } else if (meta.lateralPressure > 0.22) {
+      // Squished >﹏< face
+      ctx.lineWidth = 1.9;
+      ctx.beginPath();
+      ctx.moveTo(-eyeSpan - 2.6, eyeY - 2.2);
+      ctx.lineTo(-eyeSpan + 1.6, eyeY);
+      ctx.lineTo(-eyeSpan - 2.6, eyeY + 2.2);
+      ctx.moveTo(eyeSpan + 2.6, eyeY - 2.2);
+      ctx.lineTo(eyeSpan - 1.6, eyeY);
+      ctx.lineTo(eyeSpan + 2.6, eyeY + 2.2);
+      ctx.stroke();
+      ctx.beginPath();
+      ctx.moveTo(-3.2, eyeY + 4.4);
+      ctx.quadraticCurveTo(-1.2, eyeY + 2.6, 0, eyeY + 4.4);
+      ctx.quadraticCurveTo(1.2, eyeY + 6.2, 3.2, eyeY + 4.4);
+      ctx.stroke();
+    } else if (speed > 5.2) {
+      // Free-falling screaming ﾟДﾟ face!
+      for (const sx of [-eyeSpan, eyeSpan]) {
+        ctx.fillStyle = '#FFFFFF';
+        ctx.beginPath();
+        ctx.arc(sx, eyeY, eyeR * 1.35, 0, Math.PI * 2);
         ctx.fill();
         ctx.lineWidth = 1.4;
         ctx.stroke();
         ctx.fillStyle = '#1E2430';
         ctx.beginPath();
-        ctx.arc(sx, eyeY, eyeR * 0.72, 0, Math.PI * 2);
+        ctx.arc(sx, eyeY + eyeR * 0.2, eyeR * 0.55, 0, Math.PI * 2);
         ctx.fill();
       }
+      ctx.fillStyle = '#1E2430';
       ctx.beginPath();
-      ctx.arc(0, eyeY + eyeR * 2.1, eyeR * 0.85, 0, Math.PI * 2);
+      ctx.moveTo(-eyeR * 1.25, eyeY + eyeR * 1.6);
+      ctx.lineTo(eyeR * 1.25, eyeY + eyeR * 1.6);
+      ctx.quadraticCurveTo(0, eyeY + eyeR * 3.8, -eyeR * 1.25, eyeY + eyeR * 1.6);
       ctx.fill();
-    } else if (meta.lateralPressure > 0.22) {
-      // Squished >_< eyes
-      ctx.lineWidth = 1.8;
-      ctx.beginPath();
-      ctx.moveTo(-eyeSpan - 2.5, eyeY - 2);
-      ctx.lineTo(-eyeSpan + 1.5, eyeY);
-      ctx.lineTo(-eyeSpan - 2.5, eyeY + 2);
-      ctx.moveTo(eyeSpan + 2.5, eyeY - 2);
-      ctx.lineTo(eyeSpan - 1.5, eyeY);
-      ctx.lineTo(eyeSpan + 2.5, eyeY + 2);
-      ctx.stroke();
-      ctx.beginPath();
-      ctx.moveTo(-2.5, eyeY + 4.5);
-      ctx.lineTo(2.5, eyeY + 4.5);
-      ctx.stroke();
     } else {
-      // Periodic gentle blink at rest
+      // Soft rosy cheeks for kawaii personalities
+      if (isMemeSquishy || personality === 0 || personality === 1 || personality === 4) {
+        ctx.fillStyle = 'rgba(255, 77, 141, 0.34)';
+        ctx.beginPath();
+        ctx.ellipse(-eyeSpan * 1.25, eyeY + eyeR * 1.3, eyeR * 1.15, eyeR * 0.65, 0, 0, Math.PI * 2);
+        ctx.ellipse(eyeSpan * 1.25, eyeY + eyeR * 1.3, eyeR * 1.15, eyeR * 0.65, 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = '#1E2430';
+      }
+
       const blinkCycle = (timeSec + meta.faceSeed) % 3.6;
       const isBlinking = blinkCycle > 3.46;
-      if (isBlinking) {
-        ctx.lineWidth = 1.8;
-        ctx.beginPath();
-        ctx.moveTo(-eyeSpan - 2, eyeY);
-        ctx.lineTo(-eyeSpan + 2, eyeY);
-        ctx.moveTo(eyeSpan - 2, eyeY);
-        ctx.lineTo(eyeSpan + 2, eyeY);
-        ctx.stroke();
+
+      if (isBlinking || personality === 1) {
+        // Happy ^ ^ or blinking eyes
+        ctx.lineWidth = 1.9;
+        for (const sx of [-eyeSpan, eyeSpan]) {
+          ctx.beginPath();
+          if (isBlinking) {
+            ctx.moveTo(sx - eyeR * 1.1, eyeY);
+            ctx.lineTo(sx + eyeR * 1.1, eyeY);
+          } else {
+            ctx.arc(sx, eyeY + eyeR * 0.35, eyeR * 1.05, Math.PI * 1.15, Math.PI * 1.85);
+          }
+          ctx.stroke();
+        }
+      } else if (personality === 2 && isMemeSquishy) {
+        // Chill cool half-lidded meme eyes
+        ctx.lineWidth = 1.9;
+        for (const sx of [-eyeSpan, eyeSpan]) {
+          ctx.beginPath();
+          ctx.moveTo(sx - eyeR * 1.25, eyeY - eyeR * 0.25);
+          ctx.lineTo(sx + eyeR * 1.25, eyeY - eyeR * 0.25);
+          ctx.stroke();
+          ctx.beginPath();
+          ctx.arc(sx, eyeY + eyeR * 0.2, eyeR * 0.72, 0, Math.PI);
+          ctx.fill();
+        }
       } else {
+        // Sparkling round kawaii eyes
         for (const sx of [-eyeSpan, eyeSpan]) {
           ctx.beginPath();
           ctx.arc(sx, eyeY, eyeR, 0, Math.PI * 2);
           ctx.fill();
           ctx.fillStyle = '#FFFFFF';
           ctx.beginPath();
-          ctx.arc(sx - eyeR * 0.3, eyeY - eyeR * 0.3, eyeR * 0.36, 0, Math.PI * 2);
+          ctx.arc(sx - eyeR * 0.32, eyeY - eyeR * 0.32, eyeR * 0.4, 0, Math.PI * 2);
           ctx.fill();
+          if (personality === 3) {
+            ctx.beginPath();
+            ctx.arc(sx + eyeR * 0.28, eyeY + eyeR * 0.28, eyeR * 0.22, 0, Math.PI * 2);
+            ctx.fill();
+          }
           ctx.fillStyle = '#1E2430';
         }
       }
-      // Tiny cheerful curved smile
-      ctx.lineWidth = 1.5;
-      ctx.beginPath();
-      ctx.arc(0, eyeY + eyeR * 1.15, eyeR * 1.05, 0.2, Math.PI - 0.2);
-      ctx.stroke();
+
+      // Expressive mouth by personality
+      ctx.lineWidth = 1.6;
+      if (personality === 0) {
+        // Cat smile ω
+        ctx.beginPath();
+        ctx.arc(-eyeR * 0.8, eyeY + eyeR * 1.3, eyeR * 0.8, 0.1, Math.PI - 0.1);
+        ctx.arc(eyeR * 0.8, eyeY + eyeR * 1.3, eyeR * 0.8, 0.1, Math.PI - 0.1);
+        ctx.stroke();
+      } else if (personality === 4) {
+        // Cheeky blep (tiny pink tongue sticking out!)
+        ctx.beginPath();
+        ctx.moveTo(-eyeR * 1.1, eyeY + eyeR * 1.4);
+        ctx.lineTo(eyeR * 1.1, eyeY + eyeR * 1.4);
+        ctx.stroke();
+        ctx.fillStyle = '#FF5E8A';
+        ctx.beginPath();
+        ctx.arc(eyeR * 0.35, eyeY + eyeR * 1.5, eyeR * 0.72, 0, Math.PI);
+        ctx.fill();
+        ctx.lineWidth = 1.2;
+        ctx.stroke();
+      } else if (personality === 5 && isMemeSquishy) {
+        // Hilarious deadpan meme • _ •
+        ctx.beginPath();
+        ctx.moveTo(-eyeR * 1.1, eyeY + eyeR * 1.65);
+        ctx.lineTo(eyeR * 1.1, eyeY + eyeR * 1.65);
+        ctx.stroke();
+      } else {
+        // Cheerful curved smile
+        ctx.beginPath();
+        ctx.arc(0, eyeY + eyeR * 1.1, eyeR * 1.05, 0.2, Math.PI - 0.2);
+        ctx.stroke();
+      }
     }
     ctx.restore();
   }
@@ -1425,6 +1562,43 @@ export class Renderer {
     ctx.closePath();
   }
 
+  /**
+   * Soft gummy rounded-corner polygon tracer for intact angular blocks (triangles, trapezoids,
+   * hexagons, pentagons, slabs) — zero heap allocations, fast 60fps Canvas 2D primitives.
+   */
+  private traceRoundedPolygon(
+    ctx: CanvasRenderingContext2D,
+    verts: Vec2[],
+    radius: number
+  ): void {
+    const n = verts.length;
+    if (n < 3) return;
+    ctx.beginPath();
+    for (let i = 0; i < n; i++) {
+      const prev = verts[(i - 1 + n) % n];
+      const curr = verts[i];
+      const next = verts[(i + 1) % n];
+
+      const dx1 = prev.x - curr.x;
+      const dy1 = prev.y - curr.y;
+      const len1 = Math.hypot(dx1, dy1);
+      const dx2 = next.x - curr.x;
+      const dy2 = next.y - curr.y;
+      const len2 = Math.hypot(dx2, dy2);
+
+      const r = Math.min(radius, len1 * 0.36, len2 * 0.36);
+      const sx = curr.x + (dx1 / Math.max(0.001, len1)) * r;
+      const sy = curr.y + (dy1 / Math.max(0.001, len1)) * r;
+      const ex = curr.x + (dx2 / Math.max(0.001, len2)) * r;
+      const ey = curr.y + (dy2 / Math.max(0.001, len2)) * r;
+
+      if (i === 0) ctx.moveTo(sx, sy);
+      else ctx.lineTo(sx, sy);
+      ctx.quadraticCurveTo(curr.x, curr.y, ex, ey);
+    }
+    ctx.closePath();
+  }
+
   private roundRect(
     ctx: CanvasRenderingContext2D,
     x: number,
@@ -1466,6 +1640,7 @@ export function getFruitJuiceColor(kind: FruitKind | undefined, fallback: string
       return '#FF1E8E';
     case 'cake':
       return '#FF6B9A';
+    case 'squishy':
     case 'berry':
     case 'jelly':
     default:

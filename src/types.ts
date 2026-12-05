@@ -103,7 +103,8 @@ export type FruitKind =
   | 'lemon'
   | 'berry'
   | 'cake'
-  | 'jelly';
+  | 'jelly'
+  | 'squishy';
 
 export interface LevelObjectDef {
   id: string;
@@ -185,6 +186,12 @@ export interface SliceBodyMeta {
   rawLayers: string[];
   /** Exact convex polygon vertices in local body coordinates (centroid-relative) */
   localVertices: Vec2[];
+  /** Vector from this piece's centroid to the ORIGINAL un-sliced parent's center (local coords) */
+  texOriginOffset: Vec2;
+  /** Rotation offset from this piece's local frame to the ORIGINAL un-sliced parent's frame (radians) */
+  texAngleOffset: number;
+  /** Half-extents (rx, ry) of the ORIGINAL un-sliced parent — keeps fruit rinds & cake layers realistically anchored! */
+  texExtents: Vec2;
   /** Circle radius if shape === 'circle' */
   radius: number;
   /** Area of this piece in px^2 */
@@ -197,11 +204,11 @@ export interface SliceBodyMeta {
   flashTimer: number;
   /** Elastic squash-pop recoil timer after slice (seconds) */
   squashTimer: number;
-  /** Random blink phase offset for reactive fruit micro-faces */
+  /** Random blink & meme-face seed */
   faceSeed: number;
   /** True while player's live aim line intersects this block */
   isAimed: boolean;
-  /** Fresh cut edge highlight segment in local coords + fade timer (0.22s) */
+  /** Fresh cut edge highlight segment in local coords + fade timer (0.32s) */
   freshCutEdge?: { a: Vec2; b: Vec2; timer: number };
   /** Deflection wobble timer (0.1s) for hard_shell */
   wobbleTimer: number;

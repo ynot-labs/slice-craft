@@ -318,28 +318,63 @@ describe('Slice Craft Core Physics & 100-Level Campaign Playability', () => {
     expect(glassHit).not.toBeNull();
   });
 
-  it('Chapter 1 (Lv.1-Lv.20) uses rolling fruit geometry and scopes juicyRelease strictly to Lv.4, 10, 13, 15, 20', () => {
-    const ch1 = LEVELS.filter((l) => l.id <= 20);
-    const juicyIds = ch1.filter((l) => l.juicyRelease).map((l) => l.id);
-    expect(juicyIds).toEqual([4, 10, 13, 15, 20]);
+  it('All 100 levels enforce strict fruit realism, rounded corners, paced juicyRelease beats, and UV-anchored fruit slicing', () => {
+    const ROUND_FRUITS = new Set(['watermelon', 'orange', 'kiwi', 'dragonfruit', 'lemon']);
+    const ch1JuicyIds = LEVELS.filter((l) => l.id <= 20 && l.juicyRelease).map((l) => l.id);
+    expect(ch1JuicyIds).toEqual([4, 10, 13, 15, 20]);
 
-    for (const lv of ch1) {
+    const totalJuicy = LEVELS.filter((l) => l.juicyRelease).length;
+    expect(totalJuicy).toBeGreaterThanOrEqual(20);
+    expect(totalJuicy).toBeLessThanOrEqual(26);
+
+    for (const lv of LEVELS) {
       const sliceableTargets = lv.objects.filter(
         (o) => o.isTarget && o.type !== 'hard_shell' && o.type !== 'frozen_shell'
       );
       expect(sliceableTargets.length).toBeGreaterThan(0);
       for (const obj of sliceableTargets) {
         expect(obj.fruitKind, `Lv.${lv.id} ${obj.id} missing fruitKind`).toBeTruthy();
+        // Zero plain sharp 90-degree sliceable rectangles anywhere in 100 levels!
+        expect(obj.shape, `Lv.${lv.id} ${obj.id} should be chamfered/round polygon`).not.toBe('rect');
+        // Fruits MUST ONLY be circular (>= 12 vertices)!
+        if (ROUND_FRUITS.has(obj.fruitKind!)) {
+          expect(
+            obj.vertices?.length ?? 0,
+            `Lv.${lv.id} ${obj.id} (${obj.fruitKind}) must be circular`
+          ).toBeGreaterThanOrEqual(12);
+        }
       }
     }
 
-    // Confirm smooth 14-vertex rolling fruit polygons exist in Lv.1, Lv.10, Lv.19
-    for (const lid of [1, 10, 19]) {
-      const lv = LEVELS.find((l) => l.id === lid)!;
-      const roundFruits = lv.objects.filter(
-        (o) => o.shape === 'polygon' && (o.vertices?.length ?? 0) >= 12
-      );
-      expect(roundFruits.length, `Lv.${lid} should have rolling round fruits`).toBeGreaterThanOrEqual(8);
+    // Verify UV-anchored fruit slicing: slicing 1 big watermelon preserves original texExtents
+    // and shifts texOriginOffset symmetrically so halves expose real flesh (never 2 mini watermelons!)
+    const lv10 = LEVELS.find((l) => l.id === 10)!;
+    const world = new PhysicsWorld();
+    const shredder = new ShredderSystem();
+    const metrics = LevelLoader.loadIntoWorld(lv10, world);
+    shredder.reset(metrics.totalTargetArea, 90);
+    const fruitBody = world.dynamicBodies.find((b) => {
+      const m = world.dynamicMeta.get(b.id);
+      return m?.fruitKind === 'watermelon' && m.localVertices.length >= 12;
+    })!;
+    expect(fruitBody).toBeTruthy();
+    const origMeta = world.dynamicMeta.get(fruitBody.id)!;
+    const origExtents = { ...origMeta.texExtents };
+    const cx = fruitBody.position.x;
+    const cy = fruitBody.position.y;
+    const cut = simulateHeadlessCut(world, shredder, { x: cx, y: cy - 60 }, { x: cx, y: cy + 60 });
+    expect(cut.slicedCount).toBeGreaterThanOrEqual(1);
+
+    const children = world.dynamicBodies
+      .map((b) => world.dynamicMeta.get(b.id)!)
+      .filter((m) => m.originId === origMeta.originId && m.sliceGeneration === 1);
+    expect(children.length).toBe(2);
+    for (const cm of children) {
+      expect(cm.texExtents.x).toBeCloseTo(origExtents.x, 1);
+      expect(cm.texExtents.y).toBeCloseTo(origExtents.y, 1);
+      expect(Math.hypot(cm.texOriginOffset.x, cm.texOriginOffset.y)).toBeGreaterThan(6);
     }
+    // Left & right halves point back toward the original center from opposite sides!
+    expect(children[0].texOriginOffset.x * children[1].texOriginOffset.x).toBeLessThan(0);
   });
 });
