@@ -302,4 +302,17 @@ describe('Slice Craft Core Physics & 100-Level Campaign Playability', () => {
     }
     expect(shredder.getProgressPercent()).toBeGreaterThanOrEqual(30);
   });
+
+  it('Super Laser Blade: extends short drag edge-to-edge and detects steel & glass piercing hits', async () => {
+    const { extendLineToViewport, segmentPolygonHitPoint } = await import('../src/core/PolygonSlicer');
+    const ray = extendLineToViewport({ x: 180, y: 424 }, { x: 210, y: 424 }, 420, 740, 16);
+    expect(ray.start.x).toBeLessThanOrEqual(-15);
+    expect(ray.end.x).toBeGreaterThanOrEqual(435);
+
+    const lv6 = LEVELS.find((l) => l.id === 6)!;
+    const world = new PhysicsWorld();
+    LevelLoader.loadIntoWorld(lv6, world);
+    const glassHit = segmentPolygonHitPoint(ray.start, ray.end, world.glassWalls[0].body.vertices);
+    expect(glassHit).not.toBeNull();
+  });
 });

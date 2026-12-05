@@ -1,8 +1,10 @@
 import { i18n } from '../i18n';
-import { KNIFE_SKINS } from '../theme';
-import type { LevelConfig, ToolType } from '../types';
+import { KNIFE_SKINS, type KnifeSkin } from '../theme';
+import type { LevelConfig, SlashEffect, ToolType, Vec2 } from '../types';
 import type { GameEngine, HudSnapshot } from '../core/GameEngine';
 import { StabilityValidator } from '../core/StabilityValidator';
+import { ParticleSystem } from '../juice/ParticleSystem';
+import { drawStyledAimBeam, drawStyledSlashEffect } from '../juice/Renderer';
 import type { AdSdkAdapter } from '../monetization/AdSdkAdapter';
 import { ECONOMY_CONFIG, type EconomyManager } from '../monetization/EconomyManager';
 import {
@@ -23,6 +25,8 @@ export class UIController {
   private lastHud: HudSnapshot | null = null;
   private activeModal: string | null = null;
   private streakToastTimeout = 0;
+  private previewRafId = 0;
+  private previewSkinId: string | null = null;
 
   // Cached DOM references
   private elHome = document.getElementById('home-overlay')!;
@@ -42,6 +46,7 @@ export class UIController {
   private elCuts = document.getElementById('hud-cuts')!;
   private elCutsNum = document.getElementById('hud-cuts-num')!;
   private elStreakBanner = document.getElementById('streak-banner')!;
+  private elLaserBanner = document.getElementById('laser-banner')!;
   private elGameToast = document.getElementById('game-toast')!;
 
   private btnUndo = document.getElementById('tool-undo') as HTMLButtonElement;
@@ -279,6 +284,13 @@ export class UIController {
       this.elGameToast.classList.add('hidden');
     }
 
+    if (hud.laserArmed && (hud.phase === 'playing' || hud.phase === 'settling')) {
+      this.elLaserBanner.innerHTML = `${iconSvg('laser', 16)} <span>${i18n.t('laserBanner')}</span>`;
+      this.elLaserBanner.classList.remove('hidden');
+    } else {
+      this.elLaserBanner.classList.add('hidden');
+    }
+
     this.btnLaser.classList.toggle('armed', hud.laserArmed);
     this.btnUndo.disabled = !hud.canUndo;
     this.refreshToolDock();
@@ -304,7 +316,6 @@ export class UIController {
       else if (tool === 'blower') this.engine.useBlower();
       else if (tool === 'laser') {
         this.engine.toggleLaserArm();
-        this.engine.showToast(`${i18n.t('laserArmed')}!`, 1.6);
       }
     };
 
@@ -796,18 +807,41 @@ export class UIController {
     });
   }
 
-  private openSkinsModal(): void {
+  private rarityLabel(rarity: KnifeSkin['rarity']): string {
+    switch (rarity) {
+      case 'legendary':
+        return i18n.t('rarityLegendary');
+      case 'epic':
+        return i18n.t('rarityEpic');
+      case 'rare':
+        return i18n.t('rarityRare');
+      default:
+        return i18n.t('rarityCommon');
+    }
+  }
+
+  private openSkinsModal(selectedId?: string): void {
     const st = this.economy.getState();
+    const activePreviewId = selectedId ?? this.previewSkinId ?? st.equippedSkinId;
+    this.previewSkinId = activePreviewId;
+    const previewSkin = KNIFE_SKINS.find((s) => s.id === activePreviewId) ?? KNIFE_SKINS[0];
+    const lang = i18n.getLang();
+
     const cards = KNIFE_SKINS.map((skin) => {
       const owned = st.ownedSkins.includes(skin.id);
       const equipped = st.equippedSkinId === skin.id;
-      const name = i18n.getLang() === 'zh' ? skin.nameZh : skin.nameEn;
+      const selected = skin.id === previewSkin.id;
+      const name = lang === 'zh' ? skin.nameZh : skin.nameEn;
+      const perk = lang === 'zh' ? skin.perkZh : skin.perkEn;
       return `
-        <div class="sc-item-card">
+        <div class="sc-item-card sc-skin-card ${selected ? 'selected' : ''}" data-preview-skin="${skin.id}">
           ${renderKnifeSkinArt(skin.id, skin.glowColor)}
           <div class="sc-item-info">
-            <div class="sc-item-name">${name}</div>
-            <div class="sc-item-desc sc-ico-inline">${owned ? i18n.t('purchased') : `${skin.unlockCost} ${iconSvg('coin', 14)}`}</div>
+            <div class="sc-item-name sc-ico-inline">
+              <span>${name}</span>
+              <span class="sc-rarity-tag rarity-${skin.rarity}">${this.rarityLabel(skin.rarity)}</span>
+            </div>
+            <div class="sc-item-desc">${perk}</div>
           </div>
           <button class="sc-mini-btn sc-ico-inline ${equipped ? 'equipped' : ''}" data-skin="${skin.id}" data-cost="${skin.unlockCost}">
             ${equipped ? i18n.t('equipped') : owned ? i18n.t('equip') : `${skin.unlockCost} ${iconSvg('coin', 13)}`}
@@ -823,24 +857,191 @@ export class UIController {
         <h2 class="sc-modal-title">${iconSvg('skins', 22)} ${i18n.t('skins')}</h2>
         <button class="sc-close-x" id="btn-close-modal">${iconSvg('close', 16)}</button>
       </div>
+      <div class="sc-skin-preview-box">
+        <canvas id="skin-preview-canvas" class="sc-skin-preview-canvas" width="340" height="114"></canvas>
+        <div class="sc-skin-preview-meta">
+          <span class="sc-rarity-tag rarity-${previewSkin.rarity}">${this.rarityLabel(previewSkin.rarity)}</span>
+          <span class="sc-skin-preview-hint">${i18n.t('skinPreviewHint')}</span>
+        </div>
+      </div>
       <div class="sc-card-list">${cards}</div>
     `
     );
 
+    this.startSkinPreviewLoop(previewSkin);
+
     document.getElementById('btn-close-modal')?.addEventListener('click', () => this.closeModal());
+
+    this.elModal.querySelectorAll('[data-preview-skin]').forEach((card) => {
+      card.addEventListener('click', (e) => {
+        if ((e.target as HTMLElement).closest('[data-skin]')) return;
+        const sid = (card as HTMLElement).dataset.previewSkin!;
+        this.engine.sound.playClick();
+        this.openSkinsModal(sid);
+      });
+    });
+
     this.elModal.querySelectorAll('[data-skin]').forEach((btn) => {
-      btn.addEventListener('click', () => {
+      btn.addEventListener('click', (e) => {
+        e.stopPropagation();
         const skinId = (btn as HTMLElement).dataset.skin!;
         const cost = Number((btn as HTMLElement).dataset.cost);
         if (this.economy.unlockOrEquipSkin(skinId, cost)) {
           this.engine.setSkin(skinId);
           this.engine.sound.playCoin();
-          this.openSkinsModal();
+          this.openSkinsModal(skinId);
         } else {
           this.engine.sound.playFail();
+          this.openSkinsModal(skinId);
         }
       });
     });
+  }
+
+  private stopSkinPreviewLoop(): void {
+    if (this.previewRafId) {
+      cancelAnimationFrame(this.previewRafId);
+      this.previewRafId = 0;
+    }
+  }
+
+  private startSkinPreviewLoop(skin: KnifeSkin): void {
+    this.stopSkinPreviewLoop();
+    const canvas = document.getElementById('skin-preview-canvas') as HTMLCanvasElement | null;
+    if (!canvas) return;
+    const ctx = canvas.getContext('2d');
+    if (!ctx) return;
+
+    const W = 340;
+    const H = 114;
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    canvas.width = W * dpr;
+    canvas.height = H * dpr;
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+    const previewParticles = new ParticleSystem();
+    const effects: SlashEffect[] = [];
+    let dragStart: Vec2 | null = null;
+    let dragEnd: Vec2 | null = null;
+    let autoTimer = 0.2;
+    let tSec = 0;
+    let lastTs = performance.now();
+
+    const triggerSlash = (a: Vec2, b: Vec2, playSfx: boolean) => {
+      effects.push({
+        start: a,
+        end: b,
+        timer: 0.42,
+        duration: 0.42,
+        isLaser: false,
+        trailColor: skin.glowColor,
+        secondaryColor: skin.secondaryColor,
+        trailStyle: skin.trailStyle,
+      });
+      previewParticles.emitSkinSlashParticles(a, b, skin);
+      if (playSfx) {
+        this.engine.sound.playWhoosh(false);
+        this.engine.sound.playSlicePop(2, true, 'cake', skin.trailStyle);
+      }
+    };
+
+    const toLocal = (e: PointerEvent): Vec2 => {
+      const r = canvas.getBoundingClientRect();
+      return {
+        x: ((e.clientX - r.left) / Math.max(1, r.width)) * W,
+        y: ((e.clientY - r.top) / Math.max(1, r.height)) * H,
+      };
+    };
+
+    canvas.addEventListener('pointerdown', (e) => {
+      this.engine.sound.unlock();
+      e.preventDefault();
+      canvas.setPointerCapture?.(e.pointerId);
+      dragStart = toLocal(e);
+      dragEnd = dragStart;
+      autoTimer = 2.4;
+    });
+    canvas.addEventListener('pointermove', (e) => {
+      if (!dragStart) return;
+      e.preventDefault();
+      dragEnd = toLocal(e);
+    });
+    const endSwipe = (e: PointerEvent) => {
+      if (!dragStart) return;
+      const end = toLocal(e);
+      if (Math.hypot(end.x - dragStart.x, end.y - dragStart.y) >= 14) {
+        triggerSlash(dragStart, end, true);
+      }
+      dragStart = null;
+      dragEnd = null;
+      autoTimer = 1.6;
+    };
+    canvas.addEventListener('pointerup', endSwipe);
+    canvas.addEventListener('pointercancel', () => {
+      dragStart = null;
+      dragEnd = null;
+    });
+
+    const tick = (now: number) => {
+      if (this.activeModal !== 'skins') {
+        this.previewRafId = 0;
+        return;
+      }
+      const dt = Math.min(0.05, Math.max(0.001, (now - lastTs) / 1000));
+      lastTs = now;
+      tSec += dt;
+
+      if (!dragStart) {
+        autoTimer -= dt;
+        if (autoTimer <= 0) {
+          autoTimer = 1.35;
+          const flip = Math.floor(tSec) % 2 === 0;
+          triggerSlash(
+            flip ? { x: 42, y: 84 } : { x: 298, y: 84 },
+            flip ? { x: 298, y: 26 } : { x: 42, y: 26 },
+            false
+          );
+        }
+      }
+
+      for (let i = effects.length - 1; i >= 0; i--) {
+        effects[i].timer -= dt;
+        if (effects[i].timer <= 0) effects.splice(i, 1);
+      }
+      previewParticles.update(dt);
+
+      // Dark studio showcase backdrop so every skin's glow pops vividly!
+      ctx.fillStyle = '#1E2430';
+      ctx.fillRect(0, 0, W, H);
+      ctx.strokeStyle = 'rgba(255,255,255,0.06)';
+      ctx.lineWidth = 1;
+      for (let gx = 24; gx < W; gx += 28) {
+        ctx.beginPath();
+        ctx.moveTo(gx, 0);
+        ctx.lineTo(gx, H);
+        ctx.stroke();
+      }
+      for (let gy = 22; gy < H; gy += 28) {
+        ctx.beginPath();
+        ctx.moveTo(0, gy);
+        ctx.lineTo(W, gy);
+        ctx.stroke();
+      }
+
+      // Showcase live aim beam while auto-previewing or dragging!
+      if (dragStart && dragEnd) {
+        drawStyledAimBeam(ctx, dragStart, dragEnd, skin, tSec, false, null);
+      } else if (effects.length === 0) {
+        drawStyledAimBeam(ctx, { x: 52, y: 82 }, { x: 288, y: 28 }, skin, tSec, false, null);
+      }
+      for (const fx of effects) {
+        drawStyledSlashEffect(ctx, fx, tSec);
+      }
+      previewParticles.render(ctx);
+
+      this.previewRafId = requestAnimationFrame(tick);
+    };
+    this.previewRafId = requestAnimationFrame(tick);
   }
 
   private openShopModal(): void {
@@ -994,12 +1195,14 @@ export class UIController {
   }
 
   private openModal(id: string, html: string): void {
+    this.stopSkinPreviewLoop();
     this.activeModal = id;
     this.elModal.innerHTML = `<div class="sc-modal">${html}</div>`;
     this.elModal.classList.remove('hidden');
   }
 
   private closeModal(): void {
+    this.stopSkinPreviewLoop();
     this.activeModal = null;
     this.elModal.classList.add('hidden');
     this.elModal.innerHTML = '';

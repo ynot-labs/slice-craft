@@ -188,17 +188,33 @@ export class SoundSynth {
     const now = ctx.currentTime;
 
     if (isLaser) {
+      // Crisp high-energy plasma laser sweep + harmonic sparkle (zero muddy boom)
       const osc = ctx.createOscillator();
       const gain = ctx.createGain();
-      osc.type = 'triangle';
-      osc.frequency.setValueAtTime(1680, now);
-      osc.frequency.exponentialRampToValueAtTime(520, now + 0.15);
-      gain.gain.setValueAtTime(0.11, now);
-      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.16);
-      osc.connect(gain).connect(ctx.destination);
+      osc.type = 'sawtooth';
+      osc.frequency.setValueAtTime(2200, now);
+      osc.frequency.exponentialRampToValueAtTime(520, now + 0.24);
+      const hp = ctx.createBiquadFilter();
+      hp.type = 'highpass';
+      hp.frequency.value = 380;
+      gain.gain.setValueAtTime(0.13, now);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.26);
+      osc.connect(hp).connect(gain).connect(ctx.destination);
       osc.start(now);
-      osc.stop(now + 0.17);
-      this.playCustomSample('blade_whoosh', 1.25, 0.35, 0, 500);
+      osc.stop(now + 0.27);
+
+      const shimmer = ctx.createOscillator();
+      const sGain = ctx.createGain();
+      shimmer.type = 'sine';
+      shimmer.frequency.setValueAtTime(1760, now);
+      shimmer.frequency.exponentialRampToValueAtTime(3520, now + 0.14);
+      sGain.gain.setValueAtTime(0.075, now);
+      sGain.gain.exponentialRampToValueAtTime(0.001, now + 0.18);
+      shimmer.connect(sGain).connect(ctx.destination);
+      shimmer.start(now);
+      shimmer.stop(now + 0.19);
+
+      this.playCustomSample('blade_whoosh', 1.32, 0.42, 0, 520);
       return;
     }
 
@@ -233,11 +249,16 @@ export class SoundSynth {
   }
 
   /**
-   * ASMR Crisp Material Cut + Soft Marimba Pentatonic Sparkle:
+   * ASMR Crisp Material Cut + Soft Marimba Pentatonic Sparkle (+ Legendary Prism crystal chime):
    * - Crisp knife-through-soap/sand/jelly ASMR texture (high-passed >= 380Hz, zero boom!)
    * - Staggered multi-block delay with ascending pentatonic pitch
    */
-  public playSlicePop(comboIndex: number, isMultiLayer = false, theme = 'cake'): void {
+  public playSlicePop(
+    comboIndex: number,
+    isMultiLayer = false,
+    theme = 'cake',
+    skinStyle = 'blade'
+  ): void {
     const ctx = this.ready();
     if (!ctx) return;
 
@@ -247,6 +268,20 @@ export class SoundSynth {
     const delaySec = Math.min(comboIndex * 0.028, 0.16);
     const comboRate = Math.pow(1.045, Math.min(comboIndex, 6));
     const slot: SfxSlot = theme === 'jelly' ? 'slice_jelly' : 'slice_crisp';
+
+    // Legendary Prism skin adds an ethereal crystal bell shimmer!
+    if (skinStyle === 'prism' && comboIndex <= 3) {
+      const chime = ctx.createOscillator();
+      const cg = ctx.createGain();
+      const t0 = ctx.currentTime + delaySec;
+      chime.type = 'sine';
+      chime.frequency.setValueAtTime(PENTATONIC_HZ[comboIndex % PENTATONIC_HZ.length] * 4, t0);
+      cg.gain.setValueAtTime(0.04, t0);
+      cg.gain.exponentialRampToValueAtTime(0.001, t0 + 0.18);
+      chime.connect(cg).connect(ctx.destination);
+      chime.start(t0);
+      chime.stop(t0 + 0.19);
+    }
 
     const played = this.playCustomSample(
       slot,

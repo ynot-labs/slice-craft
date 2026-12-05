@@ -1,7 +1,16 @@
-import { COLORS, WORLD_WIDTH } from '../theme';
+import { COLORS, WORLD_WIDTH, type KnifeSkin } from '../theme';
 import type { SliverDissolveEffect, Vec2 } from '../types';
 
-type ParticleShape = 'square' | 'triangle' | 'spark' | 'shard' | 'ring';
+type ParticleShape =
+  | 'square'
+  | 'triangle'
+  | 'spark'
+  | 'shard'
+  | 'ring'
+  | 'crystal'
+  | 'petal'
+  | 'star'
+  | 'droplet';
 
 interface PooledParticle {
   active: boolean;
@@ -134,6 +143,138 @@ export class ParticleSystem {
       p.gravity = 620;
       p.drag = 0.97;
       p.shape = i % 3 === 0 ? 'triangle' : 'square';
+    }
+  }
+
+  /**
+   * Skin-signature trail particles emitted along the player's slash (frost crystals, lightning sparks,
+   * venom droplets, fluttering sakura petals, or rainbow prism starbursts).
+   */
+  public emitSkinSlashParticles(start: Vec2, end: Vec2, skin: KnifeSkin): void {
+    const dx = end.x - start.x;
+    const dy = end.y - start.y;
+    const len = Math.max(1, Math.hypot(dx, dy));
+    const nx = -dy / len;
+    const ny = dx / len;
+    const prismColors = ['#FF1E8E', '#FF6B2B', '#FFD000', '#8CE619', '#00D4FF'];
+
+    const count = skin.trailStyle === 'blade' ? 8 : 14;
+    for (let i = 0; i < count; i++) {
+      const p = this.alloc();
+      const t = (i + Math.random() * 0.7) / count;
+      const side = i % 2 === 0 ? 1 : -1;
+      const spread = 45 + Math.random() * 115;
+
+      p.active = true;
+      p.x = start.x + dx * t + (Math.random() - 0.5) * 6;
+      p.y = start.y + dy * t + (Math.random() - 0.5) * 6;
+      p.vx = nx * side * spread + (dx / len) * (40 + Math.random() * 70);
+      p.vy = ny * side * spread + (dy / len) * (40 + Math.random() * 70) - 35;
+      p.angle = Math.random() * Math.PI * 2;
+      p.vAngle = (Math.random() - 0.5) * 10;
+      p.alpha = 1;
+      p.drag = 0.96;
+
+      switch (skin.trailStyle) {
+        case 'frost':
+          p.shape = 'crystal';
+          p.size = 6 + Math.random() * 5;
+          p.color = i % 2 === 0 ? '#00D4FF' : '#E8FBFF';
+          p.gravity = 160;
+          p.maxLife = 0.52 + Math.random() * 0.25;
+          break;
+        case 'lightning':
+          p.shape = 'spark';
+          p.size = 10 + Math.random() * 7;
+          p.color = i % 3 === 0 ? '#FFFFFF' : i % 2 === 0 ? '#FF1E8E' : '#9B51FF';
+          p.gravity = 120;
+          p.maxLife = 0.28 + Math.random() * 0.16;
+          break;
+        case 'venom':
+          p.shape = 'droplet';
+          p.size = 5.5 + Math.random() * 4.5;
+          p.color = i % 2 === 0 ? '#8CE619' : '#00F5A0';
+          p.gravity = 420;
+          p.maxLife = 0.45 + Math.random() * 0.22;
+          break;
+        case 'sakura':
+          p.shape = 'petal';
+          p.size = 7 + Math.random() * 4.5;
+          p.color = i % 2 === 0 ? '#FF7EB6' : '#FFD6EA';
+          p.gravity = 95;
+          p.drag = 0.94;
+          p.maxLife = 0.72 + Math.random() * 0.32;
+          break;
+        case 'prism':
+          p.shape = 'star';
+          p.size = 7 + Math.random() * 5;
+          p.color = prismColors[i % prismColors.length];
+          p.gravity = 140;
+          p.maxLife = 0.58 + Math.random() * 0.26;
+          break;
+        default:
+          p.shape = 'star';
+          p.size = 4.5 + Math.random() * 3.5;
+          p.color = i % 2 === 0 ? '#FFE047' : '#FFFFFF';
+          p.gravity = 220;
+          p.maxLife = 0.34 + Math.random() * 0.16;
+          break;
+      }
+      p.life = p.maxLife;
+    }
+  }
+
+  /**
+   * High-energy edge-to-edge thermal plasma burst for Super Laser Blade!
+   */
+  public emitLaserBeamBurst(start: Vec2, end: Vec2): void {
+    const dx = end.x - start.x;
+    const dy = end.y - start.y;
+    const len = Math.max(1, Math.hypot(dx, dy));
+    const nx = -dy / len;
+    const ny = dx / len;
+
+    // 2 expanding shockwave rings along the beam
+    for (const t of [0.32, 0.68]) {
+      const ring = this.alloc();
+      ring.active = true;
+      ring.x = start.x + dx * t;
+      ring.y = start.y + dy * t;
+      ring.vx = 0;
+      ring.vy = 0;
+      ring.size = 14;
+      ring.angle = 0;
+      ring.vAngle = 0;
+      ring.color = '#FF1E8E';
+      ring.alpha = 0.95;
+      ring.maxLife = 0.28;
+      ring.life = 0.28;
+      ring.gravity = 0;
+      ring.drag = 1;
+      ring.shape = 'ring';
+    }
+
+    // 22 high-velocity plasma embers shooting perpendicular to the beam
+    for (let i = 0; i < 22; i++) {
+      const p = this.alloc();
+      const t = (i + Math.random()) / 22;
+      const side = i % 2 === 0 ? 1 : -1;
+      const spd = 110 + Math.random() * 240;
+      p.active = true;
+      p.x = start.x + dx * t;
+      p.y = start.y + dy * t;
+      p.vx = nx * side * spd + (Math.random() - 0.5) * 60;
+      p.vy = ny * side * spd + (Math.random() - 0.5) * 60;
+      p.size = 9 + Math.random() * 7;
+      p.angle = Math.atan2(p.vy, p.vx);
+      p.vAngle = 0;
+      p.color = i % 3 === 0 ? '#FFFFFF' : i % 2 === 0 ? '#FF1E8E' : '#FFE047';
+      p.alpha = 1;
+      p.maxLife = 0.34 + Math.random() * 0.2;
+      p.life = p.maxLife;
+      p.gravity = 180;
+      p.drag = 0.94;
+      p.shape = i % 4 === 0 ? 'star' : 'spark';
     }
   }
 
@@ -400,6 +541,59 @@ export class ParticleSystem {
         ctx.strokeStyle = 'rgba(255,255,255,0.75)';
         ctx.lineWidth = 1;
         ctx.stroke();
+      } else if (p.shape === 'crystal') {
+        ctx.rotate(p.angle);
+        ctx.fillStyle = p.color;
+        ctx.strokeStyle = '#FFFFFF';
+        ctx.lineWidth = 1.2;
+        const r = p.size * 0.72;
+        ctx.beginPath();
+        for (let k = 0; k < 6; k++) {
+          const a = (k * Math.PI) / 3;
+          const x = Math.cos(a) * r;
+          const y = Math.sin(a) * r;
+          if (k === 0) ctx.moveTo(x, y);
+          else ctx.lineTo(x, y);
+        }
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
+      } else if (p.shape === 'petal') {
+        ctx.rotate(p.angle);
+        ctx.fillStyle = p.color;
+        const r = p.size * 0.65;
+        ctx.beginPath();
+        ctx.moveTo(0, -r);
+        ctx.quadraticCurveTo(r * 0.95, -r * 0.1, 0, r);
+        ctx.quadraticCurveTo(-r * 0.95, -r * 0.1, 0, -r);
+        ctx.closePath();
+        ctx.fill();
+      } else if (p.shape === 'star') {
+        ctx.rotate(p.angle);
+        ctx.fillStyle = p.color;
+        const rOut = p.size * 0.75;
+        const rIn = rOut * 0.42;
+        ctx.beginPath();
+        for (let k = 0; k < 10; k++) {
+          const a = (k * Math.PI) / 5 - Math.PI / 2;
+          const rad = k % 2 === 0 ? rOut : rIn;
+          const x = Math.cos(a) * rad;
+          const y = Math.sin(a) * rad;
+          if (k === 0) ctx.moveTo(x, y);
+          else ctx.lineTo(x, y);
+        }
+        ctx.closePath();
+        ctx.fill();
+      } else if (p.shape === 'droplet') {
+        ctx.rotate(Math.atan2(p.vy, p.vx) + Math.PI / 2);
+        ctx.fillStyle = p.color;
+        const r = p.size * 0.55;
+        ctx.beginPath();
+        ctx.moveTo(0, -r * 1.4);
+        ctx.quadraticCurveTo(r, r * 0.2, 0, r);
+        ctx.quadraticCurveTo(-r, r * 0.2, 0, -r * 1.4);
+        ctx.closePath();
+        ctx.fill();
       } else if (p.shape === 'triangle') {
         ctx.rotate(p.angle);
         ctx.fillStyle = p.color;

@@ -3,6 +3,7 @@ import {
   SHREDDER_TOP_Y,
   WORLD_HEIGHT,
   WORLD_WIDTH,
+  type KnifeSkin,
 } from '../theme';
 import type { PhysicsWorld } from '../core/PhysicsWorld';
 import type { HopperTracker } from '../gameplay/HopperTracker';
@@ -15,7 +16,11 @@ import type {
   TutorialGuideDef,
   Vec2,
 } from '../types';
-import { raycastSteelPlates } from '../core/PolygonSlicer';
+import {
+  extendLineToViewport,
+  raycastSteelPlates,
+  segmentPolygonHitPoint,
+} from '../core/PolygonSlicer';
 
 export interface RenderState {
   world: PhysicsWorld;
@@ -27,7 +32,7 @@ export interface RenderState {
   dragEnd: Vec2 | null;
   laserArmed: boolean;
   slashEffects: SlashEffect[];
-  activeTrailColor: string;
+  activeSkin: KnifeSkin;
   blowerTimer: number;
   shakeOffset: Vec2;
   timeSec: number;
@@ -91,11 +96,14 @@ export class Renderer {
       this.drawTutorialGuide(ctx, state.tutorialGuide, state.timeSec, state.tutorialLang);
     }
 
-    // 8. Aiming beam (with live steel-plate red truncation) & slash arcs
+    // 8. Laser armed neon frame + aiming beam + styled slash arcs
+    if (state.laserArmed) {
+      this.drawLaserArmedFrame(ctx, state.timeSec);
+    }
     if (state.dragStart && state.dragEnd) {
       this.drawAimBeam(ctx, state);
     }
-    this.drawSlashEffects(ctx, state.slashEffects);
+    this.drawSlashEffects(ctx, state.slashEffects, state.timeSec);
 
     // 9. Geometric confetti, shards, sparks & aggregated floating text
     state.particles.render(ctx);
@@ -891,121 +899,90 @@ export class Renderer {
     }
   }
 
-  /**
-   * Animated aiming beam with real-time steel-plate truncation in crimson red
-   */
-  private drawAimBeam(ctx: CanvasRenderingContext2D, state: RenderState): void {
-    const start = state.dragStart!;
-    const end = state.dragEnd!;
-    if (Math.hypot(end.x - start.x, end.y - start.y) < 6) return;
-
-    const steelHit = state.laserArmed
-      ? null
-      : raycastSteelPlates(start, end, state.world.steelPlates);
-    const activeEnd = steelHit ? steelHit.point : end;
-
+  private drawLaserArmedFrame(ctx: CanvasRenderingContext2D, timeSec: number): void {
+    const pulse = 0.5 + 0.5 * Math.sin(timeSec * 8);
     ctx.save();
-    ctx.lineCap = 'round';
-
-    // Glow halo
-    ctx.strokeStyle = state.laserArmed
-      ? 'rgba(255, 30, 142, 0.4)'
-      : 'rgba(255, 224, 71, 0.45)';
-    ctx.lineWidth = state.laserArmed ? 11 : 8;
-    ctx.beginPath();
-    ctx.moveTo(start.x, start.y);
-    ctx.lineTo(activeEnd.x, activeEnd.y);
-    ctx.stroke();
-
-    // Animated flowing dashed beam core
-    ctx.strokeStyle = state.laserArmed ? '#FF1E8E' : '#232933';
-    ctx.lineWidth = 3;
-    ctx.setLineDash([10, 8]);
-    ctx.lineDashOffset = -state.timeSec * 85;
-    ctx.beginPath();
-    ctx.moveTo(start.x, start.y);
-    ctx.lineTo(activeEnd.x, activeEnd.y);
-    ctx.stroke();
-
-    // Blocked segment past steel plate turns dark crimson + X stop marker
-    if (steelHit) {
-      ctx.strokeStyle = 'rgba(255, 59, 48, 0.72)';
-      ctx.lineWidth = 2.5;
-      ctx.setLineDash([5, 6]);
-      ctx.beginPath();
-      ctx.moveTo(steelHit.point.x, steelHit.point.y);
-      ctx.lineTo(end.x, end.y);
-      ctx.stroke();
-      ctx.setLineDash([]);
-
-      // Red X stop reticle at steel collision point
-      ctx.translate(steelHit.point.x, steelHit.point.y);
-      ctx.fillStyle = COLORS.blockedRed;
-      ctx.beginPath();
-      ctx.arc(0, 0, 10, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.strokeStyle = '#FFFFFF';
-      ctx.lineWidth = 2.5;
-      ctx.beginPath();
-      ctx.moveTo(-4, -4);
-      ctx.lineTo(4, 4);
-      ctx.moveTo(4, -4);
-      ctx.lineTo(-4, 4);
-      ctx.stroke();
-    } else {
-      ctx.setLineDash([]);
-      // Start & end precision handles
-      ctx.fillStyle = state.laserArmed ? COLORS.laserGlow : COLORS.bladeGlow;
-      ctx.beginPath();
-      ctx.arc(start.x, start.y, 4.5, 0, Math.PI * 2);
-      ctx.arc(activeEnd.x, activeEnd.y, 5.5, 0, Math.PI * 2);
-      ctx.fill();
-    }
-
+    ctx.strokeStyle = `rgba(255, 30, 142, ${(0.28 + pulse * 0.34).toFixed(3)})`;
+    ctx.lineWidth = 6;
+    ctx.strokeRect(3, 3, WORLD_WIDTH - 6, WORLD_HEIGHT - 6);
+    ctx.strokeStyle = `rgba(255, 224, 71, ${(0.35 + pulse * 0.35).toFixed(3)})`;
+    ctx.lineWidth = 2;
+    ctx.strokeRect(6, 6, WORLD_WIDTH - 12, WORLD_HEIGHT - 12);
     ctx.restore();
   }
 
   /**
-   * 0.08s ultra-fast tapered blade slash arc (#FFFFFF core + skin/laser glow)
+   * Animated skin-styled aiming beam, or full-screen edge-to-edge Super Laser sightline
+   * with live piercing crosshairs on Steel Plates & Glass Walls!
    */
-  private drawSlashEffects(ctx: CanvasRenderingContext2D, effects: SlashEffect[]): void {
-    for (const fx of effects) {
-      const t = Math.max(0, fx.timer / fx.duration);
-      const dx = fx.end.x - fx.start.x;
-      const dy = fx.end.y - fx.start.y;
-      const len = Math.max(1, Math.hypot(dx, dy));
-      const nx = -dy / len;
-      const ny = dx / len;
-      const midX = (fx.start.x + fx.end.x) * 0.5;
-      const midY = (fx.start.y + fx.end.y) * 0.5;
+  private drawAimBeam(ctx: CanvasRenderingContext2D, state: RenderState): void {
+    const rawStart = state.dragStart!;
+    const rawEnd = state.dragEnd!;
+    if (Math.hypot(rawEnd.x - rawStart.x, rawEnd.y - rawStart.y) < 6) return;
 
-      const glowW = (fx.isLaser ? 13 : 9) * t;
-      const coreW = (fx.isLaser ? 5 : 3.5) * t;
+    if (state.laserArmed) {
+      const ray = extendLineToViewport(rawStart, rawEnd, WORLD_WIDTH, WORLD_HEIGHT, 10);
+      drawStyledAimBeam(ctx, ray.start, ray.end, state.activeSkin, state.timeSec, true, null);
 
+      // Highlight every steel plate & glass wall that this full-screen laser will PIERCE/SHATTER!
       ctx.save();
-      ctx.globalAlpha = Math.min(1, t * 1.4);
-
-      // Outer tapered glow diamond
-      ctx.fillStyle = fx.isLaser ? COLORS.laserGlow : fx.trailColor;
-      ctx.beginPath();
-      ctx.moveTo(fx.start.x, fx.start.y);
-      ctx.lineTo(midX + nx * glowW, midY + ny * glowW);
-      ctx.lineTo(fx.end.x, fx.end.y);
-      ctx.lineTo(midX - nx * glowW, midY - ny * glowW);
-      ctx.closePath();
-      ctx.fill();
-
-      // Pure white razor core
-      ctx.fillStyle = COLORS.bladeCore;
-      ctx.beginPath();
-      ctx.moveTo(fx.start.x, fx.start.y);
-      ctx.lineTo(midX + nx * coreW, midY + ny * coreW);
-      ctx.lineTo(fx.end.x, fx.end.y);
-      ctx.lineTo(midX - nx * coreW, midY - ny * coreW);
-      ctx.closePath();
-      ctx.fill();
-
+      for (const plate of state.world.steelPlates) {
+        const hit = segmentPolygonHitPoint(ray.start, ray.end, plate.body.vertices);
+        if (hit) this.drawLaserPierceReticle(ctx, hit, '#FFE047', state.timeSec);
+      }
+      for (const glass of state.world.glassWalls) {
+        if (glass.broken) continue;
+        const hit = segmentPolygonHitPoint(ray.start, ray.end, glass.body.vertices);
+        if (hit) this.drawLaserPierceReticle(ctx, hit, '#00D4FF', state.timeSec);
+      }
       ctx.restore();
+      return;
+    }
+
+    const steelHit = raycastSteelPlates(rawStart, rawEnd, state.world.steelPlates);
+    drawStyledAimBeam(
+      ctx,
+      rawStart,
+      rawEnd,
+      state.activeSkin,
+      state.timeSec,
+      false,
+      steelHit ? steelHit.point : null
+    );
+  }
+
+  private drawLaserPierceReticle(
+    ctx: CanvasRenderingContext2D,
+    pt: Vec2,
+    color: string,
+    timeSec: number
+  ): void {
+    const r = 11 + Math.sin(timeSec * 14) * 2;
+    ctx.save();
+    ctx.translate(pt.x, pt.y);
+    ctx.strokeStyle = color;
+    ctx.lineWidth = 2.5;
+    ctx.beginPath();
+    ctx.arc(0, 0, r, 0, Math.PI * 2);
+    ctx.stroke();
+    ctx.strokeStyle = '#FFFFFF';
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.moveTo(-r - 3, 0);
+    ctx.lineTo(r + 3, 0);
+    ctx.moveTo(0, -r - 3);
+    ctx.lineTo(0, r + 3);
+    ctx.stroke();
+    ctx.restore();
+  }
+
+  private drawSlashEffects(
+    ctx: CanvasRenderingContext2D,
+    effects: SlashEffect[],
+    timeSec: number
+  ): void {
+    for (const fx of effects) {
+      drawStyledSlashEffect(ctx, fx, timeSec);
     }
   }
 
@@ -1097,3 +1074,390 @@ export class Renderer {
 function easeInOutCubic(t: number): number {
   return t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
 }
+
+/**
+ * Shared Skin-Styled Aim Beam renderer (used both in-game and in Blades Shop interactive preview!)
+ */
+export function drawStyledAimBeam(
+  ctx: CanvasRenderingContext2D,
+  start: Vec2,
+  end: Vec2,
+  skin: KnifeSkin,
+  timeSec: number,
+  isLaser: boolean,
+  blockedPoint: Vec2 | null
+): void {
+  const activeEnd = blockedPoint ?? end;
+  const dx = activeEnd.x - start.x;
+  const dy = activeEnd.y - start.y;
+  const len = Math.max(1, Math.hypot(dx, dy));
+  const nx = -dy / len;
+  const ny = dx / len;
+
+  ctx.save();
+  ctx.lineCap = 'round';
+  ctx.lineJoin = 'round';
+
+  if (isLaser) {
+    // Full-screen pulsing plasma laser sightline!
+    const pulse = 0.65 + 0.35 * Math.sin(timeSec * 18);
+    ctx.strokeStyle = `rgba(255, 30, 142, ${(0.28 + pulse * 0.22).toFixed(3)})`;
+    ctx.lineWidth = 18;
+    ctx.beginPath();
+    ctx.moveTo(start.x, start.y);
+    ctx.lineTo(activeEnd.x, activeEnd.y);
+    ctx.stroke();
+
+    ctx.strokeStyle = '#FF1E8E';
+    ctx.lineWidth = 6;
+    ctx.beginPath();
+    ctx.moveTo(start.x, start.y);
+    ctx.lineTo(activeEnd.x, activeEnd.y);
+    ctx.stroke();
+
+    ctx.strokeStyle = '#FFFFFF';
+    ctx.lineWidth = 2.4;
+    ctx.setLineDash([14, 10]);
+    ctx.lineDashOffset = -timeSec * 160;
+    ctx.beginPath();
+    ctx.moveTo(start.x, start.y);
+    ctx.lineTo(activeEnd.x, activeEnd.y);
+    ctx.stroke();
+    ctx.setLineDash([]);
+    ctx.restore();
+    return;
+  }
+
+  // Skin-specific vibrant outer halo
+  if (skin.trailStyle === 'prism') {
+    const grad = ctx.createLinearGradient(start.x, start.y, activeEnd.x, activeEnd.y);
+    const shift = (timeSec * 0.8) % 1;
+    const stops = ['#FF1E8E', '#FF6B2B', '#FFD000', '#8CE619', '#00D4FF', '#FF1E8E'];
+    stops.forEach((c, idx) => grad.addColorStop(((idx / (stops.length - 1)) + shift) % 1, c));
+    ctx.strokeStyle = grad;
+    ctx.globalAlpha = 0.65;
+    ctx.lineWidth = 12;
+  } else {
+    ctx.strokeStyle = skin.glowColor;
+    ctx.globalAlpha = 0.48;
+    ctx.lineWidth = 11;
+  }
+  ctx.beginPath();
+  ctx.moveTo(start.x, start.y);
+  ctx.lineTo(activeEnd.x, activeEnd.y);
+  ctx.stroke();
+  ctx.globalAlpha = 1;
+
+  // Skin-specific animated core rail
+  if (skin.trailStyle === 'lightning') {
+    // Crackling miniature plasma zigzag along aim line
+    const segs = Math.max(4, Math.floor(len / 22));
+    ctx.strokeStyle = '#FF1E8E';
+    ctx.lineWidth = 3;
+    ctx.beginPath();
+    for (let i = 0; i <= segs; i++) {
+      const f = i / segs;
+      const jitter =
+        i === 0 || i === segs ? 0 : Math.sin(timeSec * 28 + i * 2.7) * 4.5;
+      const px = start.x + dx * f + nx * jitter;
+      const py = start.y + dy * f + ny * jitter;
+      if (i === 0) ctx.moveTo(px, py);
+      else ctx.lineTo(px, py);
+    }
+    ctx.stroke();
+  } else if (skin.trailStyle === 'venom') {
+    // Flowing sine wave ribbon
+    const segs = Math.max(6, Math.floor(len / 14));
+    ctx.strokeStyle = skin.aimColor;
+    ctx.lineWidth = 3.2;
+    ctx.beginPath();
+    for (let i = 0; i <= segs; i++) {
+      const f = i / segs;
+      const wave =
+        i === 0 || i === segs ? 0 : Math.sin(f * Math.PI * 5 - timeSec * 14) * 4;
+      const px = start.x + dx * f + nx * wave;
+      const py = start.y + dy * f + ny * wave;
+      if (i === 0) ctx.moveTo(px, py);
+      else ctx.lineTo(px, py);
+    }
+    ctx.stroke();
+  } else {
+    ctx.strokeStyle = skin.trailStyle === 'blade' ? '#232933' : skin.aimColor;
+    ctx.lineWidth = 3.2;
+    ctx.setLineDash(skin.trailStyle === 'sakura' ? [12, 6] : [10, 7]);
+    ctx.lineDashOffset = -timeSec * 95;
+    ctx.beginPath();
+    ctx.moveTo(start.x, start.y);
+    ctx.lineTo(activeEnd.x, activeEnd.y);
+    ctx.stroke();
+    ctx.setLineDash([]);
+  }
+
+  // Crisp inner white highlight filament
+  ctx.strokeStyle = 'rgba(255, 255, 255, 0.85)';
+  ctx.lineWidth = 1.4;
+  ctx.beginPath();
+  ctx.moveTo(start.x, start.y);
+  ctx.lineTo(activeEnd.x, activeEnd.y);
+  ctx.stroke();
+
+  if (blockedPoint) {
+    ctx.strokeStyle = 'rgba(255, 59, 48, 0.72)';
+    ctx.lineWidth = 2.5;
+    ctx.setLineDash([5, 6]);
+    ctx.beginPath();
+    ctx.moveTo(blockedPoint.x, blockedPoint.y);
+    ctx.lineTo(end.x, end.y);
+    ctx.stroke();
+    ctx.setLineDash([]);
+
+    ctx.translate(blockedPoint.x, blockedPoint.y);
+    ctx.fillStyle = COLORS.blockedRed;
+    ctx.beginPath();
+    ctx.arc(0, 0, 10, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.strokeStyle = '#FFFFFF';
+    ctx.lineWidth = 2.5;
+    ctx.beginPath();
+    ctx.moveTo(-4, -4);
+    ctx.lineTo(4, 4);
+    ctx.moveTo(4, -4);
+    ctx.lineTo(-4, 4);
+    ctx.stroke();
+  } else {
+    // Skin-styled start & tip handles
+    for (const [pt, rad] of [
+      [start, 5],
+      [activeEnd, 6.5],
+    ] as const) {
+      ctx.fillStyle = skin.glowColor;
+      ctx.strokeStyle = '#232933';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.arc(pt.x, pt.y, rad, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+    }
+  }
+  ctx.restore();
+}
+
+/**
+ * Shared 0.34s Multi-Layer Bespoke Blade Slash & Super Laser Beam Renderer.
+ * Every skin renders its own signature geometry (not just a tint swap!).
+ */
+export function drawStyledSlashEffect(
+  ctx: CanvasRenderingContext2D,
+  fx: SlashEffect,
+  timeSec: number
+): void {
+  const t = Math.max(0, fx.timer / fx.duration);
+  if (t <= 0) return;
+
+  const dx = fx.end.x - fx.start.x;
+  const dy = fx.end.y - fx.start.y;
+  const len = Math.max(1, Math.hypot(dx, dy));
+  const nx = -dy / len;
+  const ny = dx / len;
+  const midX = (fx.start.x + fx.end.x) * 0.5;
+  const midY = (fx.start.y + fx.end.y) * 0.5;
+
+  ctx.save();
+  ctx.lineCap = 'round';
+  ctx.lineJoin = 'round';
+
+  // === SUPER LASER PIERCE BEAM (Full-screen blazing 3-layer plasma + steel melt flares!) ===
+  if (fx.isLaser) {
+    const ease = Math.pow(t, 0.7);
+    ctx.globalAlpha = Math.min(1, ease * 1.3);
+
+    // Outer wide plasma bloom
+    ctx.strokeStyle = 'rgba(255, 30, 142, 0.42)';
+    ctx.lineWidth = 34 * ease;
+    ctx.beginPath();
+    ctx.moveTo(fx.start.x, fx.start.y);
+    ctx.lineTo(fx.end.x, fx.end.y);
+    ctx.stroke();
+
+    // Hot magenta energy beam
+    ctx.strokeStyle = '#FF1E8E';
+    ctx.lineWidth = 16 * ease;
+    ctx.beginPath();
+    ctx.moveTo(fx.start.x, fx.start.y);
+    ctx.lineTo(fx.end.x, fx.end.y);
+    ctx.stroke();
+
+    // Golden-white plasma core
+    ctx.strokeStyle = '#FFE047';
+    ctx.lineWidth = 9 * ease;
+    ctx.beginPath();
+    ctx.moveTo(fx.start.x, fx.start.y);
+    ctx.lineTo(fx.end.x, fx.end.y);
+    ctx.stroke();
+
+    ctx.strokeStyle = '#FFFFFF';
+    ctx.lineWidth = 4.5 * ease;
+    ctx.beginPath();
+    ctx.moveTo(fx.start.x, fx.start.y);
+    ctx.lineTo(fx.end.x, fx.end.y);
+    ctx.stroke();
+
+    // Blazing molten scorch flares wherever Laser cut through a Steel Plate!
+    if (fx.steelHits) {
+      for (const hit of fx.steelHits) {
+        ctx.fillStyle = '#FFE047';
+        ctx.beginPath();
+        ctx.arc(hit.x, hit.y, 16 * ease, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = '#FFFFFF';
+        ctx.beginPath();
+        ctx.arc(hit.x, hit.y, 8 * ease, 0, Math.PI * 2);
+        ctx.fill();
+      }
+    }
+    ctx.restore();
+    return;
+  }
+
+  const style = fx.trailStyle ?? 'blade';
+  const secondary = fx.secondaryColor ?? fx.trailColor;
+  const fade = Math.pow(t, 0.75);
+  ctx.globalAlpha = Math.min(1, fade * 1.35);
+
+  const glowW = 16 * fade;
+  const midW = 10 * fade;
+  const coreW = 4.2 * fade;
+
+  // Build primary fill (dynamic rainbow gradient for Legendary Prism!)
+  let outerFill: string | CanvasGradient = fx.trailColor;
+  if (style === 'prism') {
+    const grad = ctx.createLinearGradient(fx.start.x, fx.start.y, fx.end.x, fx.end.y);
+    grad.addColorStop(0, '#FF1E8E');
+    grad.addColorStop(0.25, '#FF6B2B');
+    grad.addColorStop(0.5, '#FFD000');
+    grad.addColorStop(0.75, '#8CE619');
+    grad.addColorStop(1, '#00D4FF');
+    outerFill = grad;
+  }
+
+  // 1. Wide luminous blade sweep halo
+  ctx.fillStyle = outerFill;
+  ctx.globalAlpha = Math.min(0.45, fade * 0.5);
+  ctx.beginPath();
+  ctx.moveTo(fx.start.x, fx.start.y);
+  ctx.quadraticCurveTo(midX + nx * glowW * 1.4, midY + ny * glowW * 1.4, fx.end.x, fx.end.y);
+  ctx.quadraticCurveTo(midX - nx * glowW * 0.8, midY - ny * glowW * 0.8, fx.start.x, fx.start.y);
+  ctx.closePath();
+  ctx.fill();
+
+  // 2. Signature tapered main slash blade
+  ctx.globalAlpha = Math.min(1, fade * 1.25);
+  ctx.fillStyle = outerFill;
+  ctx.beginPath();
+  ctx.moveTo(fx.start.x, fx.start.y);
+  ctx.lineTo(midX + nx * midW, midY + ny * midW);
+  ctx.lineTo(fx.end.x, fx.end.y);
+  ctx.lineTo(midX - nx * midW, midY - ny * midW);
+  ctx.closePath();
+  ctx.fill();
+
+  // 3. Unique Per-Skin Secondary VFX Overlay!
+  if (style === 'frost') {
+    // Crystalline jagged frost spikes jutting out along the slash
+    ctx.strokeStyle = secondary;
+    ctx.lineWidth = 2.4 * fade;
+    const spikes = 7;
+    for (let i = 1; i < spikes; i++) {
+      const f = i / spikes;
+      const side = i % 2 === 0 ? 1 : -1;
+      const bx = fx.start.x + dx * f;
+      const by = fx.start.y + dy * f;
+      const spLen = (11 + (i % 3) * 4) * fade;
+      ctx.beginPath();
+      ctx.moveTo(bx, by);
+      ctx.lineTo(bx + nx * side * spLen + (dx / len) * 6, by + ny * side * spLen + (dy / len) * 6);
+      ctx.stroke();
+    }
+  } else if (style === 'lightning') {
+    // Twin crackling purple + white lightning bolts dancing along the slash!
+    const segs = 10;
+    for (const [col, amp, phase] of [
+      [secondary, 13 * fade, timeSec * 40],
+      ['#FFFFFF', 8 * fade, -timeSec * 52 + 1.5],
+    ] as const) {
+      ctx.strokeStyle = col;
+      ctx.lineWidth = 2.6 * fade;
+      ctx.beginPath();
+      for (let i = 0; i <= segs; i++) {
+        const f = i / segs;
+        const env = Math.sin(f * Math.PI);
+        const jag = i === 0 || i === segs ? 0 : Math.sin(phase + i * 4.3) * amp * env;
+        const px = fx.start.x + dx * f + nx * jag;
+        const py = fx.start.y + dy * f + ny * jag;
+        if (i === 0) ctx.moveTo(px, py);
+        else ctx.lineTo(px, py);
+      }
+      ctx.stroke();
+    }
+  } else if (style === 'venom') {
+    // Twin opposing neon speed vortex sine ribbons
+    const segs = 14;
+    for (const sign of [1, -1]) {
+      ctx.strokeStyle = sign > 0 ? secondary : '#F4FF9E';
+      ctx.lineWidth = 2.6 * fade;
+      ctx.beginPath();
+      for (let i = 0; i <= segs; i++) {
+        const f = i / segs;
+        const env = Math.sin(f * Math.PI);
+        const w = Math.sin(f * Math.PI * 3.5) * 11 * fade * env * sign;
+        const px = fx.start.x + dx * f + nx * w;
+        const py = fx.start.y + dy * f + ny * w;
+        if (i === 0) ctx.moveTo(px, py);
+        else ctx.lineTo(px, py);
+      }
+      ctx.stroke();
+    }
+  } else if (style === 'sakura') {
+    // Silky curved double-ribbon + golden edge trim
+    ctx.strokeStyle = '#FFE047';
+    ctx.lineWidth = 2 * fade;
+    ctx.beginPath();
+    ctx.moveTo(fx.start.x, fx.start.y);
+    ctx.quadraticCurveTo(midX + nx * 16 * fade, midY + ny * 16 * fade, fx.end.x, fx.end.y);
+    ctx.stroke();
+    ctx.strokeStyle = secondary;
+    ctx.lineWidth = 3.5 * fade;
+    ctx.beginPath();
+    ctx.moveTo(fx.start.x, fx.start.y);
+    ctx.quadraticCurveTo(midX - nx * 12 * fade, midY - ny * 12 * fade, fx.end.x, fx.end.y);
+    ctx.stroke();
+  } else if (style === 'prism') {
+    // Sparkling prism cross-glints along the rainbow slash!
+    for (const f of [0.25, 0.5, 0.75]) {
+      const gx = fx.start.x + dx * f;
+      const gy = fx.start.y + dy * f;
+      const r = (f === 0.5 ? 14 : 9) * fade;
+      ctx.strokeStyle = '#FFFFFF';
+      ctx.lineWidth = 2.2 * fade;
+      ctx.beginPath();
+      ctx.moveTo(gx - r, gy);
+      ctx.lineTo(gx + r, gy);
+      ctx.moveTo(gx, gy - r);
+      ctx.lineTo(gx, gy + r);
+      ctx.stroke();
+    }
+  }
+
+  // 4. Blazing pure-white razor core
+  ctx.fillStyle = COLORS.bladeCore;
+  ctx.beginPath();
+  ctx.moveTo(fx.start.x, fx.start.y);
+  ctx.lineTo(midX + nx * coreW, midY + ny * coreW);
+  ctx.lineTo(fx.end.x, fx.end.y);
+  ctx.lineTo(midX - nx * coreW, midY - ny * coreW);
+  ctx.closePath();
+  ctx.fill();
+
+  ctx.restore();
+}
+

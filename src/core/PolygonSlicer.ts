@@ -190,6 +190,82 @@ export function raycastSteelPlates(
 }
 
 /**
+ * Extends a drag segment (a -> b) infinitely in both directions until it exits the playfield viewport.
+ * Used by Laser Blade for full-screen edge-to-edge piercing beams!
+ */
+export function extendLineToViewport(
+  a: Vec2,
+  b: Vec2,
+  width: number,
+  height: number,
+  margin = 16
+): { start: Vec2; end: Vec2 } {
+  const dx = b.x - a.x;
+  const dy = b.y - a.y;
+  const len = Math.hypot(dx, dy);
+  if (len < 1e-4) {
+    return { start: { x: a.x, y: a.y }, end: { x: b.x, y: b.y } };
+  }
+  const ux = dx / len;
+  const uy = dy / len;
+
+  const minX = -margin;
+  const maxX = width + margin;
+  const minY = -margin;
+  const maxY = height + margin;
+
+  let tMin = -Infinity;
+  let tMax = Infinity;
+
+  if (Math.abs(ux) > 1e-6) {
+    const tx1 = (minX - a.x) / ux;
+    const tx2 = (maxX - a.x) / ux;
+    tMin = Math.max(tMin, Math.min(tx1, tx2));
+    tMax = Math.min(tMax, Math.max(tx1, tx2));
+  } else if (a.x < minX || a.x > maxX) {
+    return { start: { x: a.x, y: a.y }, end: { x: b.x, y: b.y } };
+  }
+
+  if (Math.abs(uy) > 1e-6) {
+    const ty1 = (minY - a.y) / uy;
+    const ty2 = (maxY - a.y) / uy;
+    tMin = Math.max(tMin, Math.min(ty1, ty2));
+    tMax = Math.min(tMax, Math.max(ty1, ty2));
+  } else if (a.y < minY || a.y > maxY) {
+    return { start: { x: a.x, y: a.y }, end: { x: b.x, y: b.y } };
+  }
+
+  if (tMin > tMax || !Number.isFinite(tMin) || !Number.isFinite(tMax)) {
+    return { start: { x: a.x, y: a.y }, end: { x: b.x, y: b.y } };
+  }
+
+  return {
+    start: { x: a.x + ux * tMin, y: a.y + uy * tMin },
+    end: { x: a.x + ux * tMax, y: a.y + uy * tMax },
+  };
+}
+
+/**
+ * Returns the midpoint of intersection if segment (start -> end) crosses a convex polygon.
+ */
+export function segmentPolygonHitPoint(
+  start: Vec2,
+  end: Vec2,
+  verts: Vec2[]
+): Vec2 | null {
+  if (pointInConvexPolygon(start, verts)) return { x: start.x, y: start.y };
+  const crossings = findSegmentPolygonCrossings(start, end, verts);
+  if (crossings.length >= 2) {
+    return {
+      x: (crossings[0].x + crossings[crossings.length - 1].x) * 0.5,
+      y: (crossings[0].y + crossings[crossings.length - 1].y) * 0.5,
+    };
+  }
+  if (crossings.length === 1) return crossings[0];
+  return null;
+}
+
+/**
  * Sutherland-Hodgman half-plane polygon clipping.
  * Keeps the half-space where dot(p - origin, normal) >= 0.
  */

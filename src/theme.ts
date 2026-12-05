@@ -158,12 +158,22 @@ export function mapToVoodooColors(rawLayers: string[], type: string, indexHint =
   return [primary];
 }
 
+import type { SkinTrailStyle } from './types';
+
+export type SkinRarity = 'common' | 'rare' | 'epic' | 'legendary';
+
 export interface KnifeSkin {
   id: string;
   nameEn: string;
   nameZh: string;
+  rarity: SkinRarity;
+  trailStyle: SkinTrailStyle;
   glowColor: string;
+  secondaryColor: string;
   coreColor: string;
+  aimColor: string;
+  perkEn: string;
+  perkZh: string;
   unlockCost: number; // 0 = default free
   unlockLevel?: number;
 }
@@ -173,33 +183,85 @@ export const KNIFE_SKINS: KnifeSkin[] = [
     id: 'classic_gold',
     nameEn: 'Sunbeam Blade',
     nameZh: '金光主厨刀',
+    rarity: 'common',
+    trailStyle: 'blade',
     glowColor: '#FFE047',
+    secondaryColor: '#FF8A00',
     coreColor: '#FFFFFF',
+    aimColor: '#FFB800',
+    perkEn: 'Golden Crescent Arc + Warm Sparkles',
+    perkZh: '暖金弯月刀气 · 经典锋刃',
     unlockCost: 0,
   },
   {
     id: 'electric_cyan',
-    nameEn: 'Cryo Edge',
-    nameZh: '电光青刃',
+    nameEn: 'Cryo Frost Edge',
+    nameZh: '极寒霜裂刃',
+    rarity: 'rare',
+    trailStyle: 'frost',
     glowColor: '#00D4FF',
+    secondaryColor: '#A7F3FF',
     coreColor: '#FFFFFF',
+    aimColor: '#00B8FF',
+    perkEn: 'Jagged Frost Slash + Ice Crystal Shards',
+    perkZh: '冰蓝锯齿霜痕 · 六角冰晶四溅',
     unlockCost: 600,
   },
   {
     id: 'neon_magenta',
-    nameEn: 'Hyper Plasma',
-    nameZh: '霓虹品红刃',
+    nameEn: 'Hyper Plasma Volt',
+    nameZh: '赛博雷电刃',
+    rarity: 'rare',
+    trailStyle: 'lightning',
     glowColor: '#FF1E8E',
+    secondaryColor: '#9B51FF',
     coreColor: '#FFFFFF',
+    aimColor: '#FF1E8E',
+    perkEn: 'Twin Lightning Arcs + Plasma Sparks',
+    perkZh: '双轨紫红电弧 · 雷电火花迸裂',
     unlockCost: 1200,
   },
   {
     id: 'acid_lime',
-    nameEn: 'Venom Slice',
-    nameZh: '青柠极速刃',
+    nameEn: 'Venom Vortex',
+    nameZh: '青柠疾风刃',
+    rarity: 'epic',
+    trailStyle: 'venom',
     glowColor: '#8CE619',
-    coreColor: '#FFFFFF',
+    secondaryColor: '#00F5A0',
+    coreColor: '#F4FF9E',
+    aimColor: '#6AD400',
+    perkEn: 'Double Vortex Wave + Neon Acid Drops',
+    perkZh: '双涡流荧光风刃 · 炫绿液滴飞溅',
     unlockCost: 1800,
+  },
+  {
+    id: 'sakura_ribbon',
+    nameEn: 'Sakura Silk Katana',
+    nameZh: '绯樱流光刃',
+    rarity: 'epic',
+    trailStyle: 'sakura',
+    glowColor: '#FF7EB6',
+    secondaryColor: '#FFD6EA',
+    coreColor: '#FFFFFF',
+    aimColor: '#FF5C9E',
+    perkEn: 'Silky Pink Ribbon + Falling Sakura Petals',
+    perkZh: '粉白绸带刀气 · 旋转樱花瓣飘落',
+    unlockCost: 2400,
+  },
+  {
+    id: 'prism_rainbow',
+    nameEn: 'Prism Star Saber',
+    nameZh: '棱镜彩虹斩',
+    rarity: 'legendary',
+    trailStyle: 'prism',
+    glowColor: '#00D4FF',
+    secondaryColor: '#FF1E8E',
+    coreColor: '#FFFFFF',
+    aimColor: '#FF6B2B',
+    perkEn: 'Live Rainbow Beam + Starbursts + Crystal Chime',
+    perkZh: '动态全光谱彩虹刀光 · 五角星芒 · 专属晶铃音',
+    unlockCost: 3600,
   },
 ];
 

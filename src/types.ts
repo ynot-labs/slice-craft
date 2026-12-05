@@ -255,6 +255,8 @@ export interface SliceLine {
   isLaser: boolean;
 }
 
+export type SkinTrailStyle = 'blade' | 'frost' | 'lightning' | 'venom' | 'sakura' | 'prism';
+
 export interface SlashEffect {
   start: Vec2;
   end: Vec2;
@@ -263,6 +265,9 @@ export interface SlashEffect {
   isLaser: boolean;
   blockedAt?: Vec2;
   trailColor: string;
+  secondaryColor?: string;
+  trailStyle?: SkinTrailStyle;
+  steelHits?: Vec2[];
 }
 
 export interface SliverDissolveEffect {

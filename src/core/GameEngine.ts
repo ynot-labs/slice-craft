@@ -5,6 +5,7 @@ import {
   KNIFE_SKINS,
   WORLD_HEIGHT,
   WORLD_WIDTH,
+  type KnifeSkin,
 } from '../theme';
 import { i18n } from '../i18n';
 import type {
@@ -17,10 +18,12 @@ import type {
 import { PhysicsWorld } from './PhysicsWorld';
 import {
   computeMinThickness,
+  extendLineToViewport,
   localToWorld,
   polygonCentroid,
   raycastSteelPlates,
   segmentIntersectsCircle,
+  segmentPolygonHitPoint,
   sliceConvexPolygon,
 } from './PolygonSlicer';
 import { LevelLoader } from '../gameplay/LevelLoader';
@@ -104,7 +107,7 @@ export class GameEngine {
 
   // Visual slash arcs
   private slashEffects: SlashEffect[] = [];
-  private activeTrailColor: string = COLORS.bladeGlow;
+  private activeSkin: KnifeSkin = KNIFE_SKINS[0];
   private toastText: string | null = null;
   private toastTimer = 0;
 
@@ -169,8 +172,11 @@ export class GameEngine {
   }
 
   public setSkin(skinId: string): void {
-    const skin = KNIFE_SKINS.find((s) => s.id === skinId) ?? KNIFE_SKINS[0];
-    this.activeTrailColor = skin.glowColor;
+    this.activeSkin = KNIFE_SKINS.find((s) => s.id === skinId) ?? KNIFE_SKINS[0];
+  }
+
+  public getActiveSkin(): KnifeSkin {
+    return this.activeSkin;
   }
 
   public setupCanvasDPR(): void {
@@ -289,8 +295,12 @@ export class GameEngine {
   }
 
   public toggleLaserArm(): boolean {
-    if (this.phase !== 'playing') return false;
+    if (this.phase !== 'playing' && this.phase !== 'settling') return false;
     this.tools.armLaser(!this.tools.laserArmed);
+    if (this.tools.laserArmed && this.phase === 'settling') {
+      this.phase = 'playing';
+      this.settleTimer = 0;
+    }
     this.sound.playClick();
     this.broadcastHud(true);
     return this.tools.laserArmed;
@@ -435,25 +445,41 @@ export class GameEngine {
     slicedCount: number;
     blockedBySteel: boolean;
     hitHardShell: boolean;
+    shatteredGlassCount: number;
   } {
-    if (this.phase !== 'playing' || this.cutsRemaining <= 0) {
-      return { slicedCount: 0, blockedBySteel: false, hitHardShell: false };
-    }
-
-    const dx = end.x - start.x;
-    const dy = end.y - start.y;
-    const len = Math.hypot(dx, dy);
-    if (len < 16) {
-      return { slicedCount: 0, blockedBySteel: false, hitHardShell: false };
-    }
-
     const isLaser = this.tools.laserArmed;
-    let effectiveEnd = { x: end.x, y: end.y };
-    let blockedBySteel = false;
+    if (
+      (this.phase !== 'playing' && !(isLaser && this.phase === 'settling')) ||
+      (!isLaser && this.cutsRemaining <= 0)
+    ) {
+      return { slicedCount: 0, blockedBySteel: false, hitHardShell: false, shatteredGlassCount: 0 };
+    }
 
-    // 1. Raycast against Steel Plates (unless Laser Blade is active!)
+    const rawDx = end.x - start.x;
+    const rawDy = end.y - start.y;
+    const rawLen = Math.hypot(rawDx, rawDy);
+    if (rawLen < 16) {
+      return { slicedCount: 0, blockedBySteel: false, hitHardShell: false, shatteredGlassCount: 0 };
+    }
+
+    // Super Laser Blade extends edge-to-edge across the ENTIRE screen!
+    const extended = isLaser
+      ? extendLineToViewport(start, end, WORLD_WIDTH, WORLD_HEIGHT, 16)
+      : { start: { x: start.x, y: start.y }, end: { x: end.x, y: end.y } };
+
+    const cutStart = extended.start;
+    let effectiveEnd = extended.end;
+    const dx = effectiveEnd.x - cutStart.x;
+    const dy = effectiveEnd.y - cutStart.y;
+    const len = Math.max(1, Math.hypot(dx, dy));
+
+    let blockedBySteel = false;
+    const laserSteelHits: Vec2[] = [];
+    let shatteredGlassCount = 0;
+
+    // 1. Steel Plates: Normal blade stops with sparks; Laser MELTS STRAIGHT THROUGH!
     if (!isLaser && this.world.steelPlates.length > 0) {
-      const steelHit = raycastSteelPlates(start, end, this.world.steelPlates);
+      const steelHit = raycastSteelPlates(cutStart, effectiveEnd, this.world.steelPlates);
       if (steelHit) {
         effectiveEnd = steelHit.point;
         blockedBySteel = true;
@@ -462,14 +488,35 @@ export class GameEngine {
         this.sound.playSteelClank();
         this.addScreenShake(4.5);
       }
+    } else if (isLaser && this.world.steelPlates.length > 0) {
+      for (const plate of this.world.steelPlates) {
+        const hit = segmentPolygonHitPoint(cutStart, effectiveEnd, plate.body.vertices);
+        if (hit) {
+          plate.sparkFlash = 0.28;
+          laserSteelHits.push(hit);
+          this.particles.emitSteelSparks(hit, { x: dx / len, y: dy / len });
+        }
+      }
     }
 
-    // 2. Find all intersecting dynamic bodies along (start -> effectiveEnd)
+    // 2. Find all intersecting dynamic bodies along (cutStart -> effectiveEnd)
     const snapshot = this.world.takeSnapshot(
       this.cutsRemaining,
       this.cutsMade,
       this.shredder.clearedArea
     );
+
+    // Super Laser Blade shatters any unbroken Glass Wall it crosses!
+    if (isLaser && this.world.glassWalls.length > 0) {
+      for (const glass of this.world.glassWalls) {
+        if (glass.broken) continue;
+        const hit = segmentPolygonHitPoint(cutStart, effectiveEnd, glass.body.vertices);
+        if (hit) {
+          shatteredGlassCount++;
+          this.world.shatterGlassWall(glass, hit, { x: (dx / len) * 6, y: (dy / len) * 6 });
+        }
+      }
+    }
 
     const targetsToSlice: Array<{
       body: Matter.Body;
@@ -485,7 +532,7 @@ export class GameEngine {
       if (!meta || meta.shredded) continue;
 
       if (meta.shape === 'circle') {
-        const hitPt = segmentIntersectsCircle(start, effectiveEnd, body.position, meta.radius);
+        const hitPt = segmentIntersectsCircle(cutStart, effectiveEnd, body.position, meta.radius);
         if (hitPt && meta.type === 'iron_core') {
           this.sound.playSteelClank();
           this.particles.emitSteelSparks(hitPt, { x: dx / len, y: dy / len });
@@ -494,10 +541,10 @@ export class GameEngine {
       }
 
       const worldVerts = localToWorld(meta.localVertices, body.position, body.angle);
-      const sliceRes = sliceConvexPolygon(worldVerts, start, effectiveEnd);
+      const sliceRes = sliceConvexPolygon(worldVerts, cutStart, effectiveEnd);
       if (!sliceRes) continue;
 
-      // Hard shell deflection (unless Laser Blade!)
+      // Hard shell deflection (unless Super Laser Blade!)
       if (meta.type === 'hard_shell' && !isLaser) {
         hitHardShell = true;
         meta.wobbleTimer = 0.12;
@@ -505,7 +552,7 @@ export class GameEngine {
         continue;
       }
 
-      // Frozen shell: first normal cut cracks it; 2nd cut (or Laser Blade) splits it!
+      // Frozen shell: first normal cut cracks it; 2nd cut (or Super Laser Blade) splits it!
       if (meta.type === 'frozen_shell' && meta.cracks === 0 && !isLaser) {
         meta.cracks = 1;
         meta.flashTimer = 0.04;
@@ -518,35 +565,60 @@ export class GameEngine {
       targetsToSlice.push({ body, meta, result: sliceRes });
     }
 
-    // Emit tapered visual blade slash arc
+    // Emit vivid 0.34s skin-styled slash arc (or blazing 0.42s full-screen Super Laser beam!)
     this.slashEffects.push({
-      start: { x: start.x, y: start.y },
-      end: effectiveEnd,
-      timer: isLaser ? 0.14 : 0.095,
-      duration: isLaser ? 0.14 : 0.095,
+      start: { x: cutStart.x, y: cutStart.y },
+      end: { x: effectiveEnd.x, y: effectiveEnd.y },
+      timer: isLaser ? 0.42 : 0.34,
+      duration: isLaser ? 0.42 : 0.34,
       isLaser,
       blockedAt: blockedBySteel ? effectiveEnd : undefined,
-      trailColor: this.activeTrailColor,
+      trailColor: this.activeSkin.glowColor,
+      secondaryColor: this.activeSkin.secondaryColor,
+      trailStyle: this.activeSkin.trailStyle,
+      steelHits: laserSteelHits.length > 0 ? laserSteelHits : undefined,
     });
 
-    const didHitAnything =
-      targetsToSlice.length > 0 || crackedFrozenCount > 0 || blockedBySteel || hitHardShell;
-
-    if (!didHitAnything) {
-      // Swiping empty air doesn't waste a player's cut!
-      this.sound.playWhoosh(false);
-      return { slicedCount: 0, blockedBySteel: false, hitHardShell: false };
+    // Always emit skin trail signature particles on swipe so equipped blade feels unmistakably alive!
+    if (isLaser) {
+      this.particles.emitLaserBeamBurst(cutStart, effectiveEnd);
+    } else {
+      this.particles.emitSkinSlashParticles(cutStart, effectiveEnd, this.activeSkin);
     }
 
-    // Commit Undo snapshot & consume cut!
+    const didHitAnything =
+      targetsToSlice.length > 0 ||
+      crackedFrozenCount > 0 ||
+      shatteredGlassCount > 0 ||
+      laserSteelHits.length > 0 ||
+      blockedBySteel ||
+      hitHardShell;
+
+    if (!didHitAnything) {
+      // Swiping empty air doesn't waste a cut or a Laser charge!
+      this.sound.playWhoosh(false);
+      return { slicedCount: 0, blockedBySteel: false, hitHardShell: false, shatteredGlassCount: 0 };
+    }
+
+    // Commit Undo snapshot; Super Laser is a FREE bonus super-cut (never drains cutsRemaining!)
     this.tools.pushSnapshot(snapshot);
-    if (isLaser) this.tools.consumeLaser();
-    this.cutsRemaining = Math.max(0, this.cutsRemaining - 1);
+    if (isLaser) {
+      this.tools.consumeLaser();
+    } else {
+      this.cutsRemaining = Math.max(0, this.cutsRemaining - 1);
+    }
     this.cutsMade++;
 
     this.sound.playWhoosh(isLaser);
 
-    if (blockedBySteel && targetsToSlice.length === 0) {
+    if (isLaser) {
+      const midX = (start.x + end.x) * 0.5;
+      const midY = (start.y + end.y) * 0.5;
+      this.particles.emitFloatingText(i18n.t('laserPierce'), midX, Math.max(120, midY - 28), {
+        color: '#FF1E8E',
+        fontSize: 24,
+      });
+    } else if (blockedBySteel && targetsToSlice.length === 0) {
       this.showToast(i18n.t('blockedBySteel'), 1.5);
     } else if (hitHardShell && targetsToSlice.length === 0) {
       this.showToast(i18n.t('hardShellDeflect'), 1.5);
@@ -555,7 +627,7 @@ export class GameEngine {
     }
 
     // 3. Perform Polygon Splitting + Sliver Auto-Dissolve (Iron Law 3)
-    const minSliverRatio = 0.03 * this.dda.sliverAreaScale;
+    const minSliverRatio = 0.03 * this.dda.sliverAreaScale * (isLaser ? 1.8 : 1.0);
     let slicedCount = 0;
 
     for (const item of targetsToSlice) {
@@ -565,16 +637,17 @@ export class GameEngine {
 
       this.world.removeDynamicBody(body);
 
-      const sepMag = 0.65;
+      // Super Laser delivers 2.4x thermal shockwave separation to blast apart jammed arches!
+      const sepMag = isLaser ? 1.55 : 0.65;
       const halves = [
         { poly: result.posPoly, area: result.posArea, sign: 1 },
         { poly: result.negPoly, area: result.negArea, sign: -1 },
       ];
 
       for (const half of halves) {
-        const minArea = Math.max(125, meta.originalArea * minSliverRatio);
+        const minArea = Math.max(isLaser ? 220 : 125, meta.originalArea * minSliverRatio);
         const thickness = computeMinThickness(half.poly);
-        const isSliver = half.area < minArea || thickness < 5.5;
+        const isSliver = half.area < minArea || thickness < (isLaser ? 7.5 : 5.5);
 
         if (isSliver) {
           // Iron Law 3: Auto-dissolve micro-slivers & credit progress immediately!
@@ -588,7 +661,7 @@ export class GameEngine {
             y: c.y,
             angle: 0,
             localVertices: localV,
-            color: meta.colors[0] || COLORS.orange,
+            color: isLaser ? '#FF1E8E' : meta.colors[0] || COLORS.orange,
             timer: 0.25,
             duration: 0.25,
           });
@@ -601,7 +674,7 @@ export class GameEngine {
             result.cutB,
             {
               x: result.normal.x * half.sign * sepMag,
-              y: result.normal.y * half.sign * sepMag - 0.15,
+              y: result.normal.y * half.sign * sepMag - (isLaser ? 0.35 : 0.15),
             }
           );
         }
@@ -609,12 +682,15 @@ export class GameEngine {
 
       // Directional confetti burst & ASMR material-aware Foley + marimba pentatonic combo
       const isMulti = meta.type === 'multi_layer';
-      this.particles.emitSliceConfetti(result.cutA, result.cutB, meta.colors, isMulti);
-      this.sound.playSlicePop(slicedCount - 1, isMulti, meta.theme);
+      this.particles.emitSliceConfetti(result.cutA, result.cutB, meta.colors, isMulti || isLaser);
+      this.sound.playSlicePop(slicedCount - 1, isMulti, meta.theme, this.activeSkin.trailStyle);
     }
 
-    // 4. Hitstop & Combo Juice when slicing >= 3 blocks in one slash!
-    if (slicedCount >= 3) {
+    // 4. Hitstop & Combo Juice
+    if (isLaser) {
+      this.hitstopTimer = Math.max(this.hitstopTimer, 0.036);
+      this.addScreenShake(8.5);
+    } else if (slicedCount >= 3) {
       this.hitstopTimer = 0.025; // crisp 25ms Hitstop
       this.addScreenShake(Math.min(7, 2.5 + slicedCount * 0.7));
       const midX = (start.x + effectiveEnd.x) * 0.5;
@@ -628,7 +704,7 @@ export class GameEngine {
     }
 
     // 5. Localized wakeup + trigger delayed hydraulic walls + DDA pity gust
-    this.world.wakeNearCut(start, effectiveEnd, 110);
+    this.world.wakeNearCut(cutStart, effectiveEnd, isLaser ? 170 : 110);
     this.world.triggerSqueezeWalls(this.cutsMade);
 
     if (this.cutsMade === 1 && this.dda.autoGustAfterFirstCut) {
@@ -642,7 +718,7 @@ export class GameEngine {
     }
 
     this.broadcastHud(true);
-    return { slicedCount, blockedBySteel, hitHardShell };
+    return { slicedCount, blockedBySteel, hitHardShell, shatteredGlassCount };
   }
 
   private render(): void {
@@ -663,7 +739,7 @@ export class GameEngine {
       dragEnd: this.dragEnd,
       laserArmed: this.tools.laserArmed,
       slashEffects: this.slashEffects,
-      activeTrailColor: this.activeTrailColor,
+      activeSkin: this.activeSkin,
       blowerTimer: this.tools.blowerActiveTimer,
       shakeOffset: this.shakeOffset,
       timeSec: this.timeSec,
@@ -715,7 +791,7 @@ export class GameEngine {
   private bindInputEvents(): void {
     this.canvas.addEventListener('pointerdown', (e) => {
       this.sound.unlock();
-      if (this.phase !== 'playing' || this.cutsRemaining <= 0) return;
+      if (this.phase !== 'playing' || (this.cutsRemaining <= 0 && !this.tools.laserArmed)) return;
       if (this.pointerId !== null) return;
       e.preventDefault();
       this.pointerId = e.pointerId;

@@ -86,6 +86,16 @@ const DICT = {
   glassShattered: { en: 'GLASS SHATTERED!', zh: '玻璃闸门击碎！' },
   infiniteHearts: { en: '∞', zh: '∞' },
   sdkMode: { en: 'SDK Mode', zh: '广告SDK模式' },
+  laserBanner: {
+    en: 'LASER READY · Full-Screen Pierce (Steel/Hard/Glass) · FREE Cut!',
+    zh: '激光已就绪 · 全屏穿透铁板/硬壳/玻璃 · 不耗刀数！',
+  },
+  laserPierce: { en: 'LASER PIERCE!', zh: '激光全屏贯穿！' },
+  skinPreviewHint: { en: 'Swipe here to test blade trail!', zh: '在此滑动试挥，实时体验刀光特效！' },
+  rarityCommon: { en: 'CLASSIC', zh: '经典' },
+  rarityRare: { en: 'RARE', zh: '稀有' },
+  rarityEpic: { en: 'EPIC', zh: '史诗' },
+  rarityLegendary: { en: 'LEGENDARY', zh: '传说' },
 } as const;
 
 export type I18nKey = keyof typeof DICT;

@@ -382,14 +382,42 @@ export function renderKnifeSkinArt(skinId: string, glowColor: string): string {
         <path d="M35 14c-4 8-10 14-16 18" fill="none" stroke="${glowColor}" stroke-width="2.8" stroke-linecap="round"/>
         <path d="M15 33 7 41a3 3 0 0 0 4.2 4.2l8.8-5.2z" fill="#5EA30A" stroke="${INK}" stroke-width="2.2" stroke-linejoin="round"/>
       `
+      : skinId === 'sakura_ribbon'
+      ? `
+        <path d="M40 8C34 22 25 31 15 35l5 5C31 33 38 23 41 9z" fill="#FFD6EA" stroke="${INK}" stroke-width="2.2" stroke-linejoin="round"/>
+        <path d="M36 14C30 22 24 28 19 31" fill="none" stroke="#FF7EB6" stroke-width="2.8" stroke-linecap="round"/>
+        <path d="M15 35 7 42a2.8 2.8 0 0 0 4 4l9-6z" fill="#FF1E8E" stroke="${INK}" stroke-width="2.1" stroke-linejoin="round"/>
+        <circle cx="11" cy="13" r="3" fill="#FF7EB6" stroke="${INK}" stroke-width="1.3"/>
+        <circle cx="37" cy="36" r="2.4" fill="#FFD000"/>
+      `
+      : skinId === 'prism_rainbow'
+      ? `
+        <defs>
+          <linearGradient id="prismBladeG" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0%" stop-color="#FF1E8E"/>
+            <stop offset="35%" stop-color="#FFD000"/>
+            <stop offset="70%" stop-color="#8CE619"/>
+            <stop offset="100%" stop-color="#00D4FF"/>
+          </linearGradient>
+        </defs>
+        <path d="M41 7 14 34l6.5 6.5C30 35 38 24 41 7z" fill="url(#prismBladeG)" stroke="${INK}" stroke-width="2.2" stroke-linejoin="round"/>
+        <path d="M36 12 20 28" stroke="#FFFFFF" stroke-width="2.6" stroke-linecap="round"/>
+        <path d="M14 34 7 41a3 3 0 0 0 4.2 4.2l9.3-4.7z" fill="#232933" stroke="${INK}" stroke-width="2.2" stroke-linejoin="round"/>
+        <path d="M12 10 13.4 13.6 17 15 13.4 16.4 12 20 10.6 16.4 7 15 10.6 13.6z" fill="#FFD000" stroke="${INK}" stroke-width="1.2"/>
+      `
       : `
         <path d="M40 8 15 33l6.5 6.5c8.5-4.5 16-14 18.5-31.5z" fill="#FFFFFF" stroke="${INK}" stroke-width="2.2" stroke-linejoin="round"/>
         <path d="M35 14c-2.5 8-6.8 14-13 18.5" fill="none" stroke="${glowColor}" stroke-width="2.8" stroke-linecap="round"/>
         <path d="M15 33 7 41a3 3 0 0 0 4.2 4.2l10.3-4.7z" fill="#FF6B2B" stroke="${INK}" stroke-width="2.2" stroke-linejoin="round"/>
       `;
 
+  const bg =
+    skinId === 'prism_rainbow'
+      ? 'linear-gradient(135deg, rgba(255,30,142,0.22), rgba(255,208,0,0.24), rgba(0,212,255,0.25))'
+      : `radial-gradient(circle at 72% 28%, ${glowColor}55, #FFFFFF 75%)`;
+
   return `
-    <div class="sc-skin-art" style="background: radial-gradient(circle at 72% 28%, ${glowColor}55, #FFFFFF 75%);">
+    <div class="sc-skin-art" style="background: ${bg};">
       <svg viewBox="0 0 48 48" width="40" height="40" aria-hidden="true">
         <path d="M6 12 Q24 4 42 10" fill="none" stroke="${glowColor}" stroke-width="3" stroke-linecap="round" opacity="0.6"/>
         ${bladeStyle}
