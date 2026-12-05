@@ -154,11 +154,11 @@ export class PhysicsWorld {
     if (glass.broken) return;
     glass.broken = true;
     Matter.World.remove(this.world, glass.body);
-    // Wake all blocks near/behind the shattered glass
+    // Wake all blocks near/behind and all the way up the off-screen hopper column above the shattered glass
     this.wakeRegion(
       glass.def.x - 160,
-      glass.def.y - 700,
-      glass.def.x + 220,
+      -5000,
+      glass.def.x + 240,
       glass.def.y + 180
     );
     this.callbacks.onGlassShatter?.(glass, impactPoint, impactVel);
@@ -272,9 +272,34 @@ export class PhysicsWorld {
       label: `squeeze_${def.side}`,
     });
     Matter.World.add(this.world, body);
+
+    // Slick 45° top deflector hood sloping into the chute:
+    // Prevents off-screen hopper blocks from ever catching on the flat top or falling behind a moving piston!
+    let deflectorBody: Matter.Body | undefined;
+    if (Math.abs(def.angleDeg) < 15) {
+      const span = def.centerMounted ? 36 : 84;
+      const outerDir = def.side === 'right' ? 1 : -1;
+      const frontX = def.x - outerDir * (def.w * 0.5);
+      const topY = def.y - def.h * 0.5;
+      const cx = frontX + outerDir * (span * 0.5);
+      const cy = topY - span * 0.5 + 4;
+      const diagLen = Math.hypot(span, span);
+      const angle = outerDir > 0 ? -Math.PI / 4 : Math.PI / 4;
+      deflectorBody = Matter.Bodies.rectangle(cx, cy, diagLen, 10, {
+        isStatic: true,
+        angle,
+        friction: 0.01,
+        frictionStatic: 0.01,
+        restitution: 0.02,
+        label: `squeeze_hood_${def.side}`,
+      });
+      Matter.World.add(this.world, deflectorBody);
+    }
+
     const runtime: SqueezeWallRuntime = {
       def,
       body,
+      deflectorBody,
       active: def.trigger === 'on_start',
       pressurized: false,
       pressure: 0,
@@ -476,10 +501,10 @@ export class PhysicsWorld {
       }
     }
 
-    // Propagate wakeup upward through any stacked column resting above woken bodies
+    // Propagate wakeup upward through ANY stacked column resting above woken bodies (supports 3+ screen hoppers!)
     let changed = true;
     let passes = 0;
-    while (changed && passes < 24) {
+    while (changed && passes < 80) {
       changed = false;
       passes++;
       for (const body of this.dynamicBodies) {
@@ -488,8 +513,8 @@ export class PhysicsWorld {
         for (const other of this.dynamicBodies) {
           if (!woken.has(other.id)) continue;
           const ob = other.bounds;
-          const horizOverlap = bnd.max.x >= ob.min.x - 16 && bnd.min.x <= ob.max.x + 16;
-          const restingAbove = bnd.max.y >= ob.min.y - 14 && bnd.min.y <= ob.max.y + 8;
+          const horizOverlap = bnd.max.x >= ob.min.x - 18 && bnd.min.x <= ob.max.x + 18;
+          const restingAbove = bnd.max.y >= ob.min.y - 18 && bnd.min.y <= ob.max.y + 10;
           if (horizOverlap && restingAbove) {
             Matter.Sleeping.set(body, false);
             woken.add(body.id);
@@ -524,7 +549,72 @@ export class PhysicsWorld {
         (sw.def.trigger === 'after_second_cut' && cutCount >= 2)
       ) {
         sw.active = true;
-        this.wakeRegion(sw.body.bounds.min.x - 180, sw.body.bounds.min.y - 400, sw.body.bounds.max.x + 180, sw.body.bounds.max.y + 80);
+        this.wakeRegion(
+          sw.body.bounds.min.x - 200,
+          -5000,
+          sw.body.bounds.max.x + 200,
+          sw.body.bounds.max.y + 100
+        );
+      }
+    }
+  }
+
+  /**
+   * Anti-Floating Gravity Guard for Matter.js sleeping bodies:
+   * In Matter.js, if a supporting block falls away downward, a sleeping block directly above it
+   * receives no collision and can remain frozen mid-air. Every 6 ticks, wake any sleeping body
+   * that has no physical support underneath its bottom edge!
+   */
+  private wakeUnsupportedSleepingBodies(): void {
+    const hasSupportUnder = (body: Matter.Body): boolean => {
+      const b = body.bounds;
+      const footMinX = b.min.x - 4;
+      const footMaxX = b.max.x + 4;
+      const footTop = b.max.y - 4;
+      const footBot = b.max.y + 16;
+
+      const overlapsFoot = (otherBounds: Matter.Bounds) =>
+        otherBounds.max.x >= footMinX &&
+        otherBounds.min.x <= footMaxX &&
+        otherBounds.min.y <= footBot &&
+        otherBounds.max.y >= footTop;
+
+      // Static structures (ramps, pedestals, funnels, walls)
+      for (const w of this.staticWalls) {
+        if (w.def.role === 'hopper_wall') continue; // vertical side walls cannot hold a block from below!
+        if (overlapsFoot(w.body.bounds)) return true;
+      }
+      for (const p of this.pegs) {
+        if (overlapsFoot(p.body.bounds)) return true;
+      }
+      for (const g of this.glassWalls) {
+        if (!g.broken && overlapsFoot(g.body.bounds)) return true;
+      }
+      for (const s of this.steelPlates) {
+        if (overlapsFoot(s.body.bounds)) return true;
+      }
+      for (const ss of this.seesaws) {
+        if (overlapsFoot(ss.body.bounds)) return true;
+      }
+      for (const wm of this.windmills) {
+        if (overlapsFoot(wm.body.bounds)) return true;
+      }
+      // Squeeze walls can pinch a block horizontally only when actively pressurized
+      for (const sw of this.squeezeWalls) {
+        if (sw.pressurized && overlapsFoot(sw.body.bounds)) return true;
+      }
+      // Other dynamic bodies below this body
+      for (const other of this.dynamicBodies) {
+        if (other.id === body.id) continue;
+        if (other.bounds.min.y >= b.min.y + 4 && overlapsFoot(other.bounds)) return true;
+      }
+      return false;
+    };
+
+    for (const body of this.dynamicBodies) {
+      if (!body.isSleeping) continue;
+      if (!hasSupportUnder(body)) {
+        Matter.Sleeping.set(body, false);
       }
     }
   }
@@ -536,6 +626,11 @@ export class PhysicsWorld {
    */
   public step(dtSec: number): void {
     this.stepCount++;
+
+    // 0. Guarantee zero mid-air frozen blocks whenever support underneath falls away!
+    if (this.stepCount % 6 === 0) {
+      this.wakeUnsupportedSleepingBodies();
+    }
 
     // 1. Update force-limited hydraulic squeeze walls (Iron Law 4) & rotating windmills
     this.updateSqueezeWalls(dtSec);
@@ -765,6 +860,12 @@ export class PhysicsWorld {
           x: sw.currentX,
           y: sw.body.position.y,
         });
+        if (sw.deflectorBody) {
+          Matter.Body.setPosition(sw.deflectorBody, {
+            x: sw.deflectorBody.position.x + dir * move,
+            y: sw.deflectorBody.position.y,
+          });
+        }
 
         for (const body of touchingBodies) {
           if (body.isSleeping) Matter.Sleeping.set(body, false);
@@ -862,11 +963,18 @@ export class PhysicsWorld {
       const sw = this.squeezeWalls[i];
       const st = snapshot.squeezeStates[i];
       if (st) {
+        const deltaX = st.currentX - sw.currentX;
         sw.currentX = st.currentX;
         sw.active = st.active;
         sw.pressure = st.pressure;
         sw.pressurized = false;
         Matter.Body.setPosition(sw.body, { x: sw.currentX, y: sw.body.position.y });
+        if (sw.deflectorBody) {
+          Matter.Body.setPosition(sw.deflectorBody, {
+            x: sw.deflectorBody.position.x + deltaX,
+            y: sw.deflectorBody.position.y,
+          });
+        }
       }
     }
 

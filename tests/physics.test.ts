@@ -226,12 +226,14 @@ describe('Slice Craft Core Physics & 100-Level Campaign Playability', () => {
     expect(cut.slicedCount).toBeGreaterThanOrEqual(1);
     world.triggerSqueezeWalls(1);
 
-    for (let i = 0; i < 240; i++) {
+    for (let i = 0; i < 480; i++) {
       world.step(FIXED_DT_SEC);
       shredder.update(world, FIXED_DT_SEC);
     }
     expect(glassBroken).toBe(true);
-    expect(shredder.getProgressPercent()).toBeGreaterThan(25);
+    expect(shredder.getProgressPercent()).toBeGreaterThanOrEqual(90);
+    const stuckOffscreen = world.dynamicBodies.filter((b) => b.position.y < 0);
+    expect(stuckOffscreen.length).toBe(0);
   });
 
   it('Lv.6 Iron Ball Smash: iron ball clears >= 2x diameter launch gap and shatters glass cleanly', () => {

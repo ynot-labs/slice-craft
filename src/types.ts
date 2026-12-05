@@ -199,6 +199,7 @@ export interface SliceBodyMeta {
 export interface SqueezeWallRuntime {
   def: SqueezeWallDef;
   body: Matter.Body;
+  deflectorBody?: Matter.Body;
   active: boolean;
   pressurized: boolean;
   pressure: number; // 0..maxPressure+

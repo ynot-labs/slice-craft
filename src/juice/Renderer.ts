@@ -645,6 +645,26 @@ export class Renderer {
         }
       }
 
+      // Sloped 45° top deflector hood (prevents falling hopper blocks from sitting on piston!)
+      if (sw.deflectorBody) {
+        const span = def.centerMounted ? 36 : 84;
+        const outerDir = def.side === 'right' ? 1 : -1;
+        const fx = -outerDir * hw;
+        ctx.fillStyle = '#3B4453';
+        ctx.beginPath();
+        ctx.moveTo(fx, -hh + 2);
+        ctx.lineTo(fx + outerDir * span, -hh - span + 4);
+        ctx.lineTo(fx + outerDir * span, -hh + 4);
+        ctx.closePath();
+        ctx.fill();
+        ctx.strokeStyle = 'rgba(255,255,255,0.22)';
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.moveTo(fx + outerDir * 2, -hh + 1);
+        ctx.lineTo(fx + outerDir * (span - 2), -hh - span + 6);
+        ctx.stroke();
+      }
+
       // Main pressing face plate (#323A46)
       ctx.fillStyle = COLORS.steelBody;
       this.roundRect(ctx, -hw, -hh, def.w, def.h, 4);
