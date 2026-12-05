@@ -17,6 +17,8 @@ import type {
   SteelPlateDef,
   SteelPlateRuntime,
   Vec2,
+  WindmillDef,
+  WindmillRuntime,
 } from '../types';
 import {
   createRectVertices,
@@ -45,6 +47,7 @@ export class PhysicsWorld {
   public glassWalls: GlassWallRuntime[] = [];
   public pegs: PegRuntime[] = [];
   public seesaws: SeesawRuntime[] = [];
+  public windmills: WindmillRuntime[] = [];
   public squeezeWalls: SqueezeWallRuntime[] = [];
 
   private callbacks: PhysicsCallbacks;
@@ -93,6 +96,7 @@ export class PhysicsWorld {
     this.glassWalls = [];
     this.pegs = [];
     this.seesaws = [];
+    this.windmills = [];
     this.squeezeWalls = [];
     this.stepCount = 0;
   }
@@ -239,6 +243,22 @@ export class PhysicsWorld {
     Matter.World.add(this.world, [body, constraint]);
     const runtime: SeesawRuntime = { def, body, constraint };
     this.seesaws.push(runtime);
+    return runtime;
+  }
+
+  public addWindmill(def: WindmillDef): WindmillRuntime {
+    const angle = ((def.initialAngleDeg ?? 0) * Math.PI) / 180;
+    const body = Matter.Bodies.rectangle(def.x, def.y, def.bladeLength, def.bladeWidth, {
+      isStatic: true,
+      angle,
+      friction: 0.03,
+      frictionStatic: 0.03,
+      restitution: 0.12,
+      label: `windmill_${def.id}`,
+    });
+    Matter.World.add(this.world, body);
+    const runtime: WindmillRuntime = { def, body, angle };
+    this.windmills.push(runtime);
     return runtime;
   }
 
@@ -512,8 +532,13 @@ export class PhysicsWorld {
   public step(dtSec: number): void {
     this.stepCount++;
 
-    // 1. Update force-limited hydraulic squeeze walls (Iron Law 4)
+    // 1. Update force-limited hydraulic squeeze walls (Iron Law 4) & rotating windmills
     this.updateSqueezeWalls(dtSec);
+    for (const wm of this.windmills) {
+      wm.angle += wm.def.angularSpeed * dtSec;
+      Matter.Body.setAngle(wm.body, wm.angle);
+      Matter.Body.setAngularVelocity(wm.body, wm.def.angularSpeed * dtSec);
+    }
 
     // 2. Step Matter.js with exact fixed timestep
     Matter.Engine.update(this.engine, FIXED_DT_MS);

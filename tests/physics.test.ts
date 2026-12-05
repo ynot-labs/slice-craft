@@ -66,9 +66,36 @@ function simulateHeadlessCut(
   return { slicedCount, blockedBySteel };
 }
 
-describe('Slice Craft Core Physics & Benchmark Playability', () => {
-  it('passes StabilityValidator on all 20 Chapter 1 levels', () => {
+describe('Slice Craft Core Physics & 100-Level Campaign Playability', () => {
+  it('contains exact 100-level campaign matching the design schedule distribution', () => {
+    expect(LEVELS.length).toBe(100);
+    const diffCount = LEVELS.reduce<Record<string, number>>((acc, l) => {
+      acc[l.difficulty] = (acc[l.difficulty] ?? 0) + 1;
+      return acc;
+    }, {});
+    const archCount = LEVELS.reduce<Record<string, number>>((acc, l) => {
+      acc[l.archetype] = (acc[l.archetype] ?? 0) + 1;
+      return acc;
+    }, {});
+
+    expect(diffCount).toEqual({
+      normal: 71,
+      hard: 10,
+      super_hard: 9,
+      bonus: 10,
+    });
+    expect(archCount).toEqual({
+      hopper_overflow: 25,
+      active_squeeze: 20,
+      avalanche: 20,
+      asmr_carve: 15,
+      contraption_hybrid: 20,
+    });
+  });
+
+  it('passes StabilityValidator on all 100 levels across all 5 chapters', () => {
     const results = StabilityValidator.validateAll(LEVELS);
+    expect(results.length).toBe(100);
     for (const r of results) {
       expect(r.ironLawViolations, `Lv.${r.levelId} violations`).toEqual([]);
       expect(r.passed, `Lv.${r.levelId} failed stability`).toBe(true);
@@ -116,16 +143,13 @@ describe('Slice Craft Core Physics & Benchmark Playability', () => {
     const metrics = LevelLoader.loadIntoWorld(lv7, world);
     shredder.reset(metrics.totalTargetArea, 90);
 
-    // Let hydraulic walls clamp for 60 ticks
     for (let i = 0; i < 60; i++) {
       world.step(FIXED_DT_SEC);
       shredder.update(world, FIXED_DT_SEC);
     }
     expect(shredder.getProgressPercent()).toBe(0);
-    // Squeeze walls should have moved inward from startX=64 / 356
     expect(world.squeezeWalls[0].currentX).toBeGreaterThan(64.5);
 
-    // Diagonal wedge cut through keystone k1
     const cut1 = simulateHeadlessCut(world, shredder, { x: 146, y: 405 }, { x: 274, y: 468 });
     expect(cut1.slicedCount).toBeGreaterThanOrEqual(1);
     world.triggerSqueezeWalls(1);
@@ -134,7 +158,6 @@ describe('Slice Craft Core Physics & Benchmark Playability', () => {
       world.step(FIXED_DT_SEC);
       shredder.update(world, FIXED_DT_SEC);
     }
-    // Second cut to clear upper squeezed arch if needed
     simulateHeadlessCut(world, shredder, { x: 160, y: 310 }, { x: 260, y: 430 });
     for (let i = 0; i < 260; i++) {
       world.step(FIXED_DT_SEC);
@@ -150,7 +173,6 @@ describe('Slice Craft Core Physics & Benchmark Playability', () => {
     const metrics = LevelLoader.loadIntoWorld(lv10, world);
     shredder.reset(metrics.totalTargetArea, 90);
 
-    // Cut 1: Vertical center cut on plug1 opens trapdoor & unleashes flood
     const cut = simulateHeadlessCut(world, shredder, { x: 206, y: 372 }, { x: 214, y: 458 });
     expect(cut.slicedCount).toBeGreaterThanOrEqual(1);
 
@@ -160,7 +182,6 @@ describe('Slice Craft Core Physics & Benchmark Playability', () => {
     }
     expect(shredder.getProgressPercent()).toBeGreaterThanOrEqual(50);
 
-    // Cut 2 & 3 (out of 8 generous bonus cuts): full-width slashes across the pouring flood
     simulateHeadlessCut(world, shredder, { x: 56, y: 360 }, { x: 364, y: 420 });
     for (let i = 0; i < 240; i++) {
       world.step(FIXED_DT_SEC);
@@ -191,12 +212,10 @@ describe('Slice Craft Core Physics & Benchmark Playability', () => {
     const metrics = LevelLoader.loadIntoWorld(lv19, world);
     shredder.reset(metrics.totalTargetArea, 90);
 
-    // 1. Trying to slice horizontally from right across steel1 is blocked
     const blocked = simulateHeadlessCut(world, shredder, { x: 260, y: 160 }, { x: 60, y: 160 });
     expect(blocked.blockedBySteel).toBe(true);
     expect(blocked.slicedCount).toBe(0);
 
-    // 2. Angled cut avoiding steel plate slices melon_hold and releases iron1
     const cut = simulateHeadlessCut(world, shredder, { x: 38, y: 132 }, { x: 122, y: 192 });
     expect(cut.blockedBySteel).toBe(false);
     expect(cut.slicedCount).toBeGreaterThanOrEqual(1);
@@ -208,5 +227,29 @@ describe('Slice Craft Core Physics & Benchmark Playability', () => {
     }
     expect(glassBroken).toBe(true);
     expect(shredder.getProgressPercent()).toBeGreaterThan(25);
+  });
+
+  it('Lv.99 Ultimate Master Boss & Lv.100 3-Screen Centennial Bonus load and simulate cleanly', () => {
+    const lv99 = LEVELS.find((l) => l.id === 99)!;
+    const lv100 = LEVELS.find((l) => l.id === 100)!;
+    expect(lv99.difficulty).toBe('super_hard');
+    expect(lv99.windmills?.length).toBeGreaterThanOrEqual(1);
+    expect(lv99.steelPlates.length).toBeGreaterThanOrEqual(2);
+    expect(lv100.difficulty).toBe('bonus');
+    expect(lv100.maxCuts).toBe(10);
+    expect(lv100.objects.length).toBeGreaterThanOrEqual(60);
+
+    // Verify Lv.100 3-screen flood activates smoothly on plug cut
+    const world = new PhysicsWorld();
+    const shredder = new ShredderSystem();
+    const metrics = LevelLoader.loadIntoWorld(lv100, world);
+    shredder.reset(metrics.totalTargetArea, 90);
+    const cut = simulateHeadlessCut(world, shredder, { x: 206, y: 372 }, { x: 214, y: 458 });
+    expect(cut.slicedCount).toBeGreaterThanOrEqual(1);
+    for (let i = 0; i < 360; i++) {
+      world.step(FIXED_DT_SEC);
+      shredder.update(world, FIXED_DT_SEC);
+    }
+    expect(shredder.getProgressPercent()).toBeGreaterThanOrEqual(30);
   });
 });

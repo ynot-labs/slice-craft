@@ -71,6 +71,16 @@ export interface SeesawDef {
   friction?: number;
 }
 
+export interface WindmillDef {
+  id: string;
+  x: number;
+  y: number;
+  bladeLength: number;
+  bladeWidth: number;
+  angularSpeed: number; // rad/sec (positive = clockwise)
+  initialAngleDeg?: number;
+}
+
 export interface SqueezeWallDef {
   side: 'left' | 'right';
   x: number;
@@ -82,6 +92,7 @@ export interface SqueezeWallDef {
   speed: number;
   maxPressure: number;
   trigger: 'on_start' | 'after_first_cut' | 'after_second_cut';
+  centerMounted?: boolean;
 }
 
 export interface LevelObjectDef {
@@ -122,6 +133,7 @@ export interface LevelConfig {
   id: number;
   name: string;
   nameEn?: string;
+  chapter?: number;
   difficulty: Difficulty;
   archetype: LevelArchetype;
   maxCuts: number;
@@ -137,6 +149,7 @@ export interface LevelConfig {
   glassWalls: GlassWallDef[];
   pegs: PegDef[];
   seesaws: SeesawDef[];
+  windmills?: WindmillDef[];
   squeezeWalls: SqueezeWallDef[];
   objects: LevelObjectDef[];
 }
@@ -217,6 +230,12 @@ export interface SeesawRuntime {
   def: SeesawDef;
   body: Matter.Body;
   constraint: Matter.Constraint;
+}
+
+export interface WindmillRuntime {
+  def: WindmillDef;
+  body: Matter.Body;
+  angle: number;
 }
 
 export type ToolType = 'undo' | 'blower' | 'laser';

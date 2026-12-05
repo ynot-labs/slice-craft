@@ -59,6 +59,7 @@ export class StabilityValidator {
     for (const g of level.glassWalls) world.addGlassWall(g);
     for (const p of level.pegs) world.addPeg(p);
     for (const ss of level.seesaws) world.addSeesaw(ss);
+    for (const wm of level.windmills ?? []) world.addWindmill(wm);
     for (const sw of level.squeezeWalls) world.addSqueezeWall(sw);
     level.objects.forEach((obj, idx) => world.addLevelObject(obj, idx));
 

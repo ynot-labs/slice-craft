@@ -875,6 +875,39 @@ body {
   margin-bottom: 10px;
 }
 
+/* 5-Chapter Tab Bar for 100-Level Map */
+.sc-ch-tabs {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 5px;
+  margin-bottom: 10px;
+}
+
+.sc-ch-tab {
+  padding: 6px 2px;
+  border-radius: 10px;
+  border: 2px solid var(--ink);
+  background: #f1efe9;
+  color: var(--ink);
+  font-size: 11px;
+  font-weight: 900;
+  cursor: pointer;
+  transition: background 0.12s ease;
+}
+
+.sc-ch-tab.active {
+  background: var(--ink);
+  color: var(--cyan);
+}
+
+.sc-ch-subtitle {
+  font-size: 12px;
+  font-weight: 800;
+  color: var(--ink-muted);
+  margin: -4px 0 10px;
+  text-align: center;
+}
+
 /* Level Grid */
 .sc-level-grid {
   display: grid;

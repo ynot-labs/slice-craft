@@ -70,10 +70,11 @@ export class Renderer {
     // 3. PASS 1: Unified 45° Flat Shadows (+10px, +10px, rgba(30,36,48,0.08))
     this.drawFlatShadowPass(ctx, state);
 
-    // 4. PASS 2: Static walls, glass walls, pegs, seesaws, hydraulic squeeze walls, steel plates
+    // 4. PASS 2: Static walls, glass walls, pegs, seesaws, windmills, hydraulic squeeze walls, steel plates
     this.drawStaticWalls(ctx, state.world);
     this.drawGlassWalls(ctx, state.world);
     this.drawSeesaws(ctx, state.world);
+    this.drawWindmills(ctx, state.world);
     this.drawDynamicBlocks(ctx, state.world, state.timeSec);
     this.drawPegs(ctx, state.world);
     this.drawSqueezeWalls(ctx, state.world);
@@ -218,6 +219,16 @@ export class Renderer {
         ctx.fillStyle = '#B7B5AC';
         const innerX = w.def.x < WORLD_WIDTH * 0.5 ? hw - 3 : -hw;
         ctx.fillRect(innerX, -hh, 3, w.def.h);
+      } else if (w.def.role === 'bumper') {
+        // Elastic Bounce Pad (Chapter 3+ Lv.42+) — high-contrast electric cyan/lime spring pad
+        ctx.fillStyle = COLORS.steelBody;
+        this.roundRect(ctx, -hw, -hh, w.def.w, w.def.h, 6);
+        ctx.fill();
+        ctx.fillStyle = COLORS.cyan;
+        this.roundRect(ctx, -hw + 2, -hh, Math.max(4, w.def.w - 4), Math.max(5, w.def.h * 0.48), 5);
+        ctx.fill();
+        ctx.fillStyle = '#FFFFFF';
+        ctx.fillRect(-hw + 8, -hh + 2, Math.max(0, w.def.w - 16), 2);
       } else {
         // Pedestal, Ramp, Funnel — bold Voodoo dark slate #323A46
         ctx.fillStyle = COLORS.steelBody;
@@ -302,6 +313,43 @@ export class Renderer {
       ctx.beginPath();
       ctx.arc(0, 0, Math.max(4, hh - 1), 0, Math.PI * 2);
       ctx.fillStyle = COLORS.pegMid;
+      ctx.fill();
+      ctx.restore();
+    }
+  }
+
+  private drawWindmills(ctx: CanvasRenderingContext2D, world: PhysicsWorld): void {
+    for (const wm of world.windmills) {
+      ctx.save();
+      ctx.translate(wm.body.position.x, wm.body.position.y);
+      ctx.rotate(wm.body.angle);
+      const hw = wm.def.bladeLength * 0.5;
+      const hh = wm.def.bladeWidth * 0.5;
+
+      // Rotating steel baffle blade (non-target mechanism only — complies with Iron Law 1!)
+      ctx.fillStyle = COLORS.steelBody;
+      this.roundRect(ctx, -hw, -hh, wm.def.bladeLength, wm.def.bladeWidth, 5);
+      ctx.fill();
+
+      // High-contrast orange tips so players read rotation rhythm in 0.2s
+      ctx.fillStyle = COLORS.orange;
+      this.roundRect(ctx, -hw + 2, -hh + 2, 12, Math.max(4, wm.def.bladeWidth - 4), 3);
+      ctx.fill();
+      this.roundRect(ctx, hw - 14, -hh + 2, 12, Math.max(4, wm.def.bladeWidth - 4), 3);
+      ctx.fill();
+
+      // Central 3-ring pivot hub
+      ctx.beginPath();
+      ctx.arc(0, 0, Math.max(8, hh + 3), 0, Math.PI * 2);
+      ctx.fillStyle = COLORS.pegOuter;
+      ctx.fill();
+      ctx.beginPath();
+      ctx.arc(0, 0, Math.max(5, hh), 0, Math.PI * 2);
+      ctx.fillStyle = COLORS.pegMid;
+      ctx.fill();
+      ctx.beginPath();
+      ctx.arc(-2, -2, 2.2, 0, Math.PI * 2);
+      ctx.fillStyle = '#FFFFFF';
       ctx.fill();
       ctx.restore();
     }
@@ -583,16 +631,27 @@ export class Renderer {
       const hw = def.w * 0.5;
       const hh = def.h * 0.5;
 
-      // Hydraulic piston shaft extending off to the outer screen wall
-      const shaftW = 180;
-      const shaftH = Math.min(82, def.h * 0.42);
-      const shaftX = def.side === 'left' ? -hw - shaftW + 2 : hw - 2;
-      ctx.fillStyle = '#3B4453';
-      ctx.fillRect(shaftX, -shaftH * 0.5, shaftW, shaftH);
+      // Hydraulic piston shaft (omit long outer shaft for centerMounted bidirectional jacks!)
+      if (!def.centerMounted) {
+        const shaftW = 180;
+        const shaftH = Math.min(82, def.h * 0.42);
+        const shaftX = def.side === 'left' ? -hw - shaftW + 2 : hw - 2;
+        ctx.fillStyle = '#3B4453';
+        ctx.fillRect(shaftX, -shaftH * 0.5, shaftW, shaftH);
 
-      // Darker piston collar
-      ctx.fillStyle = COLORS.steelDark;
-      ctx.fillRect(def.side === 'left' ? -hw - 12 : hw, -shaftH * 0.5 - 4, 12, shaftH + 8);
+        // Darker piston collar
+        ctx.fillStyle = COLORS.steelDark;
+        ctx.fillRect(def.side === 'left' ? -hw - 12 : hw, -shaftH * 0.5 - 4, 12, shaftH + 8);
+      } else {
+        // Short telescoping center jack rod back to center spine
+        const travel = Math.abs(sw.currentX - sw.startX);
+        if (travel > 1) {
+          const rodH = Math.min(44, def.h * 0.28);
+          ctx.fillStyle = '#4A5568';
+          const rodX = def.side === 'left' ? -hw - travel : hw;
+          ctx.fillRect(rodX, -rodH * 0.5, travel, rodH);
+        }
+      }
 
       // Main pressing face plate (#323A46)
       ctx.fillStyle = COLORS.steelBody;
@@ -618,7 +677,7 @@ export class Renderer {
       const animShift = sw.active && !sw.pressurized ? (sw.arrowPhase - 0.5) * 6 * dir : 0;
       const spaceOutside =
         def.side === 'left' ? sw.body.position.x - hw : WORLD_WIDTH - (sw.body.position.x + hw);
-      const drawOnFace = spaceOutside < 34;
+      const drawOnFace = Boolean(def.centerMounted) || spaceOutside < 34;
       const baseX = drawOnFace
         ? animShift * 0.5
         : (def.side === 'left' ? -hw - Math.min(38, spaceOutside * 0.5) : hw + Math.min(38, spaceOutside * 0.5)) +

@@ -662,9 +662,45 @@ export class UIController {
     });
   }
 
-  private openLevelsModal(): void {
+  private selectedChapterTab = 1;
+
+  private chapterTitle(ch: number): string {
+    switch (ch) {
+      case 2:
+        return i18n.t('chapter2');
+      case 3:
+        return i18n.t('chapter3');
+      case 4:
+        return i18n.t('chapter4');
+      case 5:
+        return i18n.t('chapter5');
+      default:
+        return i18n.t('chapter1');
+    }
+  }
+
+  private openLevelsModal(chapterOverride?: number): void {
     const st = this.economy.getState();
-    const cells = this.levels
+    if (chapterOverride) {
+      this.selectedChapterTab = chapterOverride;
+    } else if (!this.activeModal || this.activeModal !== 'levels') {
+      this.selectedChapterTab = Math.min(5, Math.max(1, Math.ceil(st.currentLevel / 20)));
+    }
+
+    const ch = this.selectedChapterTab;
+    const minId = (ch - 1) * 20 + 1;
+    const maxId = ch * 20;
+    const chapterLevels = this.levels.filter((lv) => lv.id >= minId && lv.id <= maxId);
+    const clearedInCh = chapterLevels.filter((lv) => st.clearedLevels.includes(lv.id)).length;
+
+    const tabs = [1, 2, 3, 4, 5]
+      .map(
+        (c) =>
+          `<button class="sc-ch-tab ${c === ch ? 'active' : ''}" data-ch="${c}">CH.${c}</button>`
+      )
+      .join('');
+
+    const cells = chapterLevels
       .map((lv) => {
         const unlocked = this.qaUnlockAll || lv.id <= st.highestUnlocked;
         const cleared = st.clearedLevels.includes(lv.id);
@@ -674,7 +710,7 @@ export class UIController {
             class="sc-lvl-cell diff-${lv.difficulty} ${unlocked ? '' : 'locked'} ${cleared ? 'cleared' : ''} ${isCurrent ? 'current' : ''}"
             data-lvl="${lv.id}"
             ${unlocked ? '' : 'disabled'}
-            title="${lv.nameEn ?? lv.name}"
+            title="Lv.${lv.id} ${lv.nameEn ?? lv.name}"
           >
             ${lv.isBenchmark ? '<span class="sc-lvl-star">⭐</span>' : ''}
             <span class="sc-lvl-n">${lv.id}</span>
@@ -688,14 +724,16 @@ export class UIController {
       'levels',
       `
       <div class="sc-modal-header">
-        <h2 class="sc-modal-title">🗺️ ${i18n.t('chapter1')}</h2>
+        <h2 class="sc-modal-title">🗺️ ${i18n.t('levels')} (${st.clearedLevels.length}/${this.levels.length})</h2>
         <button class="sc-close-x" id="btn-close-modal">✕</button>
       </div>
+      <div class="sc-ch-tabs">${tabs}</div>
+      <div class="sc-ch-subtitle">${this.chapterTitle(ch)} · Lv.${minId}–${maxId} (${clearedInCh}/${chapterLevels.length})</div>
       <div class="sc-level-grid">${cells}</div>
       <div class="sc-setting-row">
-        <span>⭐ = ${i18n.t('benchmarkBadge')} (Lv.1/4/7/10/14/19)</span>
+        <span>⭐ ${i18n.t('benchmarkBadge')} · 5 Chapters</span>
         <button class="sc-mini-btn" id="btn-qa-unlock">
-          ${this.qaUnlockAll ? 'QA: ALL OPEN' : 'QA Unlock All'}
+          ${this.qaUnlockAll ? 'QA: ALL 100 OPEN' : 'QA Unlock All 100'}
         </button>
       </div>
     `
@@ -704,7 +742,15 @@ export class UIController {
     document.getElementById('btn-close-modal')?.addEventListener('click', () => this.closeModal());
     document.getElementById('btn-qa-unlock')?.addEventListener('click', () => {
       this.qaUnlockAll = !this.qaUnlockAll;
-      this.openLevelsModal();
+      this.openLevelsModal(this.selectedChapterTab);
+    });
+
+    this.elModal.querySelectorAll('[data-ch]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const nextCh = Number((btn as HTMLElement).dataset.ch);
+        this.engine.sound.playClick();
+        this.openLevelsModal(nextCh);
+      });
     });
 
     this.elModal.querySelectorAll('[data-lvl]').forEach((btn) => {
@@ -930,8 +976,10 @@ export class UIController {
     this.refreshMuteIcon();
     this.refreshToolDock();
 
-    // Update Home Play CTA
+    // Update Home Chapter & Play CTA
     const lvl = this.findLevel(st.currentLevel);
+    const ch = lvl.chapter ?? Math.ceil(lvl.id / 20);
+    document.getElementById('home-chapter-chip')!.textContent = `${this.chapterTitle(ch)} (${st.clearedLevels.length}/${this.levels.length})`;
     const playBtn = document.getElementById('btn-play-main')!;
     playBtn.className = `sc-play-cta diff-${lvl.difficulty}`;
     document.getElementById('home-play-diff')!.textContent = this.diffLabel(lvl.difficulty);
@@ -953,8 +1001,13 @@ export class UIController {
       el.classList.toggle('active', unlocked && t <= activeTier);
     });
 
-    // LiveOps event chips
+    // LiveOps event chips across all 100 levels
     const liveOps: string[] = [];
+    if (st.clearedLevels.includes(100)) {
+      liveOps.push(`<span class="sc-event-pill piggy">${i18n.t('championsLeague')}</span>`);
+    } else if (st.highestUnlocked >= 45) {
+      liveOps.push(`<span class="sc-event-pill race">✨ ${i18n.t('weekendRush')}</span>`);
+    }
     if (st.highestUnlocked >= 12) {
       liveOps.push(`<span class="sc-event-pill race">🏁 ${i18n.t('sliceRace')}</span>`);
     }

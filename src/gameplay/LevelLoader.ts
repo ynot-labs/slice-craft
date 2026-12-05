@@ -31,6 +31,7 @@ export class LevelLoader {
       id: obj.id,
       name: obj.name,
       nameEn: obj.nameEn ?? obj.name,
+      chapter: obj.chapter ?? Math.ceil(obj.id / 20),
       difficulty: obj.difficulty ?? 'normal',
       archetype: obj.archetype ?? 'avalanche',
       maxCuts: Math.max(1, obj.maxCuts ?? 3),
@@ -46,6 +47,7 @@ export class LevelLoader {
       glassWalls: Array.isArray(obj.glassWalls) ? obj.glassWalls : [],
       pegs: Array.isArray(obj.pegs) ? obj.pegs : [],
       seesaws: Array.isArray(obj.seesaws) ? obj.seesaws : [],
+      windmills: Array.isArray(obj.windmills) ? obj.windmills : [],
       squeezeWalls: Array.isArray(obj.squeezeWalls) ? obj.squeezeWalls : [],
       objects: obj.objects,
     };
@@ -71,6 +73,9 @@ export class LevelLoader {
     }
     for (const ss of level.seesaws) {
       world.addSeesaw(ss);
+    }
+    for (const wm of level.windmills ?? []) {
+      world.addWindmill(wm);
     }
     for (const sw of level.squeezeWalls) {
       world.addSqueezeWall(sw);
