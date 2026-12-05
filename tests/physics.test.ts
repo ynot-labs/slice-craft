@@ -26,7 +26,7 @@ function simulateHeadlessCut(
   start: Vec2,
   end: Vec2,
   isLaser = false
-): { slicedCount: number; blockedBySteel: boolean } {
+): { slicedCount: number; snippedCount: number; blockedBySteel: boolean } {
   let effectiveEnd = end;
   let blockedBySteel = false;
   if (!isLaser && world.steelPlates.length > 0) {
@@ -36,14 +36,28 @@ function simulateHeadlessCut(
       blockedBySteel = true;
     }
   }
+  const snippedRopes = world.snipRopes(start, effectiveEnd);
   let slicedCount = 0;
   for (const body of [...world.dynamicBodies]) {
     const meta = world.dynamicMeta.get(body.id);
-    if (!meta || meta.shredded || meta.shape === 'circle') continue;
+    if (
+      !meta ||
+      meta.shredded ||
+      meta.shape === 'circle' ||
+      meta.type === 'hazard' ||
+      meta.type === 'tnt' ||
+      meta.type === 'iron_core'
+    ) {
+      continue;
+    }
     const wv = localToWorld(meta.localVertices, body.position, body.angle);
     const res = sliceConvexPolygon(wv, start, effectiveEnd);
     if (!res) continue;
     if (meta.type === 'hard_shell' && !isLaser) continue;
+    if (meta.type === 'frozen_shell' && meta.cracks === 0 && !isLaser) {
+      meta.cracks = 1;
+      continue;
+    }
     slicedCount++;
     world.removeDynamicBody(body);
     for (const [poly, area, sign] of [
@@ -63,7 +77,7 @@ function simulateHeadlessCut(
   if (slicedCount > 0) {
     world.wakeNearCut(start, effectiveEnd, 110);
   }
-  return { slicedCount, blockedBySteel };
+  return { slicedCount, snippedCount: snippedRopes.length, blockedBySteel };
 }
 
 describe('Slice Craft Core Physics & 100-Level Campaign Playability', () => {
@@ -431,5 +445,123 @@ describe('Slice Craft Core Physics & 100-Level Campaign Playability', () => {
       expect(stuckOffscreen, `Lv.${sc.id} offscreen stuck blocks`).toBe(0);
       expect(shredder.getProgressPercent(), `Lv.${sc.id} zero-tool progress`).toBeGreaterThanOrEqual(90);
     }
+  });
+
+  it('Prototype Validation Pack: all 12 new-mechanic showcase levels (Ropes, TNT, Hazards, Buttons/Gates, Golden Core) are 100% zero-tool solvable', () => {
+    const scenarios: Array<{
+      id: number;
+      cuts: Array<[Vec2, Vec2, number]>;
+      expectGlass?: number;
+      expectTnt?: number;
+      expectBtns?: number;
+    }> = [
+      { id: 11, cuts: [[{ x: 40, y: 272 }, { x: 58, y: 342 }, 540]], expectGlass: 1 },
+      { id: 12, cuts: [[{ x: 208, y: 254 }, { x: 212, y: 496 }, 420]] },
+      { id: 14, cuts: [[{ x: 32, y: 200 }, { x: 96, y: 248 }, 600]], expectTnt: 1 },
+      { id: 16, cuts: [[{ x: 236, y: 416 }, { x: 252, y: 496 }, 420]] },
+      { id: 17, cuts: [[{ x: 42, y: 218 }, { x: 110, y: 266 }, 540]], expectBtns: 1 },
+      {
+        id: 18,
+        cuts: [
+          [{ x: 20, y: 195 }, { x: 88, y: 195 }, 30],
+          [{ x: 332, y: 195 }, { x: 400, y: 195 }, 600],
+        ],
+        expectBtns: 2,
+      },
+      { id: 22, cuts: [[{ x: 208, y: 458 }, { x: 212, y: 510 }, 480]] },
+      { id: 23, cuts: [[{ x: 34, y: 300 }, { x: 48, y: 375 }, 600]], expectTnt: 1 },
+      { id: 24, cuts: [[{ x: 46, y: 238 }, { x: 120, y: 282 }, 540]], expectBtns: 1 },
+      { id: 27, cuts: [[{ x: 129, y: 392 }, { x: 133, y: 448 }, 600]] },
+      { id: 32, cuts: [[{ x: 170, y: 135 }, { x: 250, y: 135 }, 600]], expectTnt: 1 },
+      { id: 34, cuts: [[{ x: 22, y: 168 }, { x: 96, y: 168 }, 600]], expectBtns: 1 },
+    ];
+
+    for (const sc of scenarios) {
+      const lv = LEVELS.find((l) => l.id === sc.id)!;
+      expect(sc.cuts.length).toBeLessThanOrEqual(lv.maxCuts);
+      let glass = 0;
+      let tnt = 0;
+      let btns = 0;
+      const shredder = new ShredderSystem();
+      const world = new PhysicsWorld({
+        onGlassShatter: () => {
+          glass++;
+        },
+        onButtonPress: () => {
+          btns++;
+        },
+        onTntExplode: (_pos, _r, dts) => {
+          tnt++;
+          for (const d of dts) shredder.creditSliverArea(d.area, d.pos);
+        },
+      });
+      const metrics = LevelLoader.loadIntoWorld(lv, world);
+      shredder.reset(metrics.totalTargetArea, lv.winPercent, lv.winRule ?? 'percent');
+
+      sc.cuts.forEach(([p1, p2, waitTicks], idx) => {
+        const res = simulateHeadlessCut(world, shredder, p1, p2, false);
+        expect(res.slicedCount + res.snippedCount, `Lv.${sc.id} cut #${idx + 1} missed`).toBeGreaterThanOrEqual(1);
+        world.triggerSqueezeWalls(idx + 1);
+        for (let t = 0; t < waitTicks; t++) {
+          world.step(FIXED_DT_SEC);
+          shredder.update(world, FIXED_DT_SEC);
+        }
+      });
+
+      if (sc.expectGlass !== undefined) expect(glass, `Lv.${sc.id} glass`).toBe(sc.expectGlass);
+      if (sc.expectTnt !== undefined) expect(tnt, `Lv.${sc.id} tnt`).toBe(sc.expectTnt);
+      if (sc.expectBtns !== undefined) expect(btns, `Lv.${sc.id} buttons`).toBe(sc.expectBtns);
+      const offscreen = world.dynamicBodies.filter(
+        (b) => world.dynamicMeta.get(b.id)?.isTarget && b.position.y < 0
+      ).length;
+      expect(offscreen, `Lv.${sc.id} offscreen stuck`).toBe(0);
+      expect(shredder.hazardShredded, `Lv.${sc.id} hazardShredded`).toBe(false);
+      expect(shredder.isWinReached(), `Lv.${sc.id} win reached`).toBe(true);
+    }
+  });
+
+  it('Avoid-Hazard Fail Rule & Golden Core Instant Win behave strictly as designed', () => {
+    // 1. Cutting the trap bomb rope on Lv.34 drops the Spiky Bomb into shredder -> instant hazard fail!
+    const lv34 = LEVELS.find((l) => l.id === 34)!;
+    let hazardCallbackFired = false;
+    const shredder34 = new ShredderSystem({
+      onHazardShredded: () => {
+        hazardCallbackFired = true;
+      },
+    });
+    const world34 = new PhysicsWorld();
+    const m34 = LevelLoader.loadIntoWorld(lv34, world34);
+    shredder34.reset(m34.totalTargetArea, lv34.winPercent, lv34.winRule ?? 'percent');
+    const badCut = simulateHeadlessCut(world34, shredder34, { x: 120, y: 175 }, { x: 192, y: 175 });
+    expect(badCut.snippedCount).toBe(1);
+    for (let t = 0; t < 240; t++) {
+      world34.step(FIXED_DT_SEC);
+      shredder34.update(world34, FIXED_DT_SEC);
+    }
+    expect(hazardCallbackFired).toBe(true);
+    expect(shredder34.hazardShredded).toBe(true);
+    expect(shredder34.isWinReached()).toBe(false);
+
+    // 2. Lv.12 Golden Core wins at 100% even while flank towers remain untouched
+    const lv12 = LEVELS.find((l) => l.id === 12)!;
+    let goldenFired = false;
+    const shredder12 = new ShredderSystem({
+      onGoldenCoreShredded: () => {
+        goldenFired = true;
+      },
+    });
+    const world12 = new PhysicsWorld();
+    const m12 = LevelLoader.loadIntoWorld(lv12, world12);
+    shredder12.reset(m12.totalTargetArea, lv12.winPercent, lv12.winRule ?? 'percent');
+    simulateHeadlessCut(world12, shredder12, { x: 208, y: 254 }, { x: 212, y: 496 });
+    for (let t = 0; t < 360; t++) {
+      world12.step(FIXED_DT_SEC);
+      shredder12.update(world12, FIXED_DT_SEC);
+    }
+    expect(goldenFired).toBe(true);
+    expect(shredder12.isWinReached()).toBe(true);
+    expect(shredder12.getProgressPercent()).toBe(100);
+    // Flank tower blocks remain untouched!
+    expect(world12.dynamicBodies.length).toBeGreaterThanOrEqual(6);
   });
 });

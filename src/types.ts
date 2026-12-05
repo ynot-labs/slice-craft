@@ -15,7 +15,11 @@ export type ObjectType =
   | 'jelly'
   | 'hard_shell'
   | 'frozen_shell'
-  | 'iron_core';
+  | 'iron_core'
+  | 'hazard'
+  | 'tnt';
+
+export type WinRule = 'percent' | 'avoid_hazard' | 'golden_core';
 
 export type ObjectShape = 'rect' | 'circle' | 'polygon';
 
@@ -106,6 +110,42 @@ export type FruitKind =
   | 'jelly'
   | 'squishy';
 
+export interface RopeDef {
+  id: string;
+  anchorX: number;
+  anchorY: number;
+  /** Matches LevelObjectDef.id of the hanging body */
+  targetId: string;
+  offsetX?: number;
+  offsetY?: number;
+  length?: number;
+  stiffness?: number;
+}
+
+export interface ButtonDef {
+  id: string;
+  x: number;
+  y: number;
+  w: number;
+  h: number;
+  gateIds: string[];
+  color?: string;
+}
+
+export interface GateDef {
+  id: string;
+  x: number;
+  y: number;
+  w: number;
+  h: number;
+  angleDeg: number;
+  /** Offset moved when fully open */
+  openDx: number;
+  openDy: number;
+  speed?: number;
+  color?: string;
+}
+
 export interface LevelObjectDef {
   id: string;
   type: ObjectType;
@@ -120,6 +160,9 @@ export interface LevelObjectDef {
   friction: number;
   restitution: number;
   isTarget: boolean;
+  isGoldenCore?: boolean;
+  detonateSpeed?: number;
+  blastRadius?: number;
   theme: string;
   fruitKind?: FruitKind;
   layers: string[];
@@ -150,6 +193,7 @@ export interface LevelConfig {
   archetype: LevelArchetype;
   maxCuts: number;
   winPercent: number;
+  winRule?: WinRule;
   hopperHeight: number;
   hintText: string;
   hintTextEn?: string;
@@ -165,6 +209,9 @@ export interface LevelConfig {
   seesaws: SeesawDef[];
   windmills?: WindmillDef[];
   squeezeWalls: SqueezeWallDef[];
+  ropes?: RopeDef[];
+  buttons?: ButtonDef[];
+  gates?: GateDef[];
   objects: LevelObjectDef[];
 }
 
@@ -178,6 +225,9 @@ export interface SliceBodyMeta {
   type: ObjectType;
   shape: ObjectShape;
   isTarget: boolean;
+  isGoldenCore?: boolean;
+  detonateSpeed?: number;
+  blastRadius?: number;
   theme: string;
   fruitKind?: FruitKind;
   /** Mapped Voodoo Scheme 4 high-contrast colors: [outerColor, optionalCoreColor] */
@@ -266,6 +316,28 @@ export interface WindmillRuntime {
   angle: number;
 }
 
+export interface RopeRuntime {
+  def: RopeDef;
+  body: Matter.Body;
+  constraint: Matter.Constraint;
+  snipped: boolean;
+  pointBLocal: Vec2;
+}
+
+export interface ButtonRuntime {
+  def: ButtonDef;
+  body: Matter.Body;
+  pressed: boolean;
+  pressAnim: number; // 0..1 visual depression
+}
+
+export interface GateRuntime {
+  def: GateDef;
+  body: Matter.Body;
+  opening: boolean;
+  openProgress: number; // 0 (closed) .. 1 (fully open)
+}
+
 export type ToolType = 'undo' | 'blower' | 'laser';
 
 export type GamePhase =
@@ -313,6 +385,9 @@ export interface PhysicsSnapshot {
   cutsMade: number;
   clearedArea: number;
   glassBrokenIds: string[];
+  snippedRopeIds?: string[];
+  pressedButtonIds?: string[];
+  gateStates?: Array<{ id: string; opening: boolean; openProgress: number }>;
   squeezeStates: Array<{ currentX: number; active: boolean; pressure: number }>;
   bodies: Array<{
     position: Vec2;

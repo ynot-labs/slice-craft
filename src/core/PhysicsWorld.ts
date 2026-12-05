@@ -1,13 +1,19 @@
 import Matter from 'matter-js';
 import { FIXED_DT_MS, mapToVoodooColors } from '../theme';
 import type {
+  ButtonDef,
+  ButtonRuntime,
   DDAParameters,
+  GateDef,
+  GateRuntime,
   GlassWallDef,
   GlassWallRuntime,
   LevelObjectDef,
   PegDef,
   PegRuntime,
   PhysicsSnapshot,
+  RopeDef,
+  RopeRuntime,
   SeesawDef,
   SeesawRuntime,
   SliceBodyMeta,
@@ -25,6 +31,7 @@ import {
   ensureClockwise,
   polygonArea,
   polygonCentroid,
+  segmentIntersect,
   worldToLocal,
 } from './PolygonSlicer';
 
@@ -34,6 +41,8 @@ const MAX_ANGULAR_SPEED = 0.35;
 export interface PhysicsCallbacks {
   onGlassShatter?: (glass: GlassWallRuntime, impactPoint: Vec2, impactVel: Vec2) => void;
   onHeavyImpact?: (pos: Vec2, speed: number) => void;
+  onButtonPress?: (button: ButtonRuntime) => void;
+  onTntExplode?: (pos: Vec2, radius: number, destroyedTargets: Array<{ pos: Vec2; area: number; color: string }>) => void;
 }
 
 export class PhysicsWorld {
@@ -49,7 +58,11 @@ export class PhysicsWorld {
   public seesaws: SeesawRuntime[] = [];
   public windmills: WindmillRuntime[] = [];
   public squeezeWalls: SqueezeWallRuntime[] = [];
+  public ropes: RopeRuntime[] = [];
+  public buttons: ButtonRuntime[] = [];
+  public gates: GateRuntime[] = [];
 
+  private pendingTntIds = new Set<number>();
   private callbacks: PhysicsCallbacks;
   private dda: DDAParameters;
   private uidCounter = 0;
@@ -98,6 +111,10 @@ export class PhysicsWorld {
     this.seesaws = [];
     this.windmills = [];
     this.squeezeWalls = [];
+    this.ropes = [];
+    this.buttons = [];
+    this.gates = [];
+    this.pendingTntIds.clear();
     this.stepCount = 0;
   }
 
@@ -120,13 +137,17 @@ export class PhysicsWorld {
       const meta = this.dynamicMeta.get(hitter.id);
       const speed = Math.hypot(hitter.velocity.x, hitter.velocity.y);
       const threshold = glass.def.breakSpeed * this.dda.glassBreakScale;
-      // Only heavy iron balls (iron_core) may shatter glass walls — soft blocks must NEVER break glass!
+      // Heavy iron balls (iron_core) shatter glass walls cleanly
       if (meta?.type === 'iron_core' && speed >= threshold) {
         this.shatterGlassWall(glass, hitter.position, hitter.velocity);
       }
+      // TNT hitting glass detonates immediately!
+      if (meta?.type === 'tnt' && speed >= 1.5) {
+        this.pendingTntIds.add(hitter.id);
+      }
     }
 
-    // Check Frozen Shell crushed by heavy iron ball
+    // Check Frozen Shell crushed by heavy iron ball & TNT impact detonation
     for (const [a, b] of [
       [bodyA, bodyB],
       [bodyB, bodyA],
@@ -141,6 +162,17 @@ export class PhysicsWorld {
         if (relSpd >= 2.8) {
           mB.cracks = 1;
           mB.flashTimer = 0.06;
+        }
+      }
+      if (mA?.type === 'tnt' && !mA.shredded) {
+        const relSpd = Math.hypot(
+          a.velocity.x - b.velocity.x,
+          a.velocity.y - b.velocity.y
+        );
+        const hitsArmor = mB?.type === 'hard_shell' || mB?.type === 'frozen_shell';
+        const detThreshold = hitsArmor ? 1.6 : (mA.detonateSpeed ?? 2.6);
+        if (relSpd >= detThreshold) {
+          this.pendingTntIds.add(a.id);
         }
       }
     }
@@ -312,6 +344,189 @@ export class PhysicsWorld {
     return runtime;
   }
 
+  public addGate(def: GateDef): GateRuntime {
+    const body = Matter.Bodies.rectangle(def.x, def.y, def.w, def.h, {
+      isStatic: true,
+      angle: (def.angleDeg * Math.PI) / 180,
+      friction: 0.03,
+      frictionStatic: 0.03,
+      restitution: 0.04,
+      label: `gate_${def.id}`,
+    });
+    Matter.World.add(this.world, body);
+    const runtime: GateRuntime = {
+      def,
+      body,
+      opening: false,
+      openProgress: 0,
+    };
+    this.gates.push(runtime);
+    return runtime;
+  }
+
+  public addButton(def: ButtonDef): ButtonRuntime {
+    // Solid flat pad so dropped fruits/cakes naturally land and rest on top of the button
+    const body = Matter.Bodies.rectangle(def.x, def.y + def.h * 0.25, def.w, Math.max(8, def.h * 0.55), {
+      isStatic: true,
+      friction: 0.35,
+      frictionStatic: 0.35,
+      restitution: 0.05,
+      label: `button_${def.id}`,
+    });
+    Matter.World.add(this.world, body);
+    const runtime: ButtonRuntime = {
+      def,
+      body,
+      pressed: false,
+      pressAnim: 0,
+    };
+    this.buttons.push(runtime);
+    return runtime;
+  }
+
+  public addRope(def: RopeDef): RopeRuntime | null {
+    const targetBody = this.dynamicBodies.find(
+      (b) => this.dynamicMeta.get(b.id)?.originId === def.targetId
+    );
+    if (!targetBody) return null;
+
+    const pointBLocal: Vec2 = { x: def.offsetX ?? 0, y: def.offsetY ?? 0 };
+    const cosA = Math.cos(targetBody.angle);
+    const sinA = Math.sin(targetBody.angle);
+    const attachWorldX = targetBody.position.x + pointBLocal.x * cosA - pointBLocal.y * sinA;
+    const attachWorldY = targetBody.position.y + pointBLocal.x * sinA + pointBLocal.y * cosA;
+    const naturalLen = Math.hypot(attachWorldX - def.anchorX, attachWorldY - def.anchorY);
+
+    const constraint = Matter.Constraint.create({
+      pointA: { x: def.anchorX, y: def.anchorY },
+      bodyB: targetBody,
+      pointB: pointBLocal,
+      length: def.length ?? naturalLen,
+      stiffness: def.stiffness ?? 0.96,
+      damping: 0.04,
+      label: `rope_${def.id}`,
+    });
+    Matter.World.add(this.world, constraint);
+    const runtime: RopeRuntime = {
+      def,
+      body: targetBody,
+      constraint,
+      snipped: false,
+      pointBLocal,
+    };
+    this.ropes.push(runtime);
+    return runtime;
+  }
+
+  public getRopeEndpoints(rope: RopeRuntime): { a: Vec2; b: Vec2 } {
+    const cosA = Math.cos(rope.body.angle);
+    const sinA = Math.sin(rope.body.angle);
+    return {
+      a: { x: rope.def.anchorX, y: rope.def.anchorY },
+      b: {
+        x: rope.body.position.x + rope.pointBLocal.x * cosA - rope.pointBLocal.y * sinA,
+        y: rope.body.position.y + rope.pointBLocal.x * sinA + rope.pointBLocal.y * cosA,
+      },
+    };
+  }
+
+  /**
+   * Checks all intact ropes against a player swipe segment and snips every intersected rope!
+   */
+  public snipRopes(start: Vec2, end: Vec2): Array<{ rope: RopeRuntime; cutPoint: Vec2 }> {
+    const snipped: Array<{ rope: RopeRuntime; cutPoint: Vec2 }> = [];
+    for (const rope of this.ropes) {
+      if (rope.snipped) continue;
+      const pts = this.getRopeEndpoints(rope);
+      const hit = segmentIntersect(start, end, pts.a, pts.b);
+      if (hit) {
+        rope.snipped = true;
+        Matter.World.remove(this.world, rope.constraint);
+        Matter.Sleeping.set(rope.body, false);
+        // Subtle gravity-release wakeup across nearby bodies
+        this.wakeRegion(
+          rope.body.position.x - 100,
+          rope.body.position.y - 100,
+          rope.body.position.x + 100,
+          rope.body.position.y + 100
+        );
+        snipped.push({ rope, cutPoint: hit.point });
+      }
+    }
+    return snipped;
+  }
+
+  /**
+   * Detonates a TNT barrel: shatters nearby hard_shell / frozen_shell / glassWalls and blasts fruits!
+   */
+  public detonateTnt(tntBody: Matter.Body): void {
+    const tntMeta = this.dynamicMeta.get(tntBody.id);
+    if (!tntMeta || tntMeta.shredded) return;
+    tntMeta.shredded = true;
+
+    const pos = { x: tntBody.position.x, y: tntBody.position.y };
+    const radius = tntMeta.blastRadius ?? 128;
+
+    // 1. Shatter any glass wall within blast radius
+    for (const glass of this.glassWalls) {
+      if (glass.broken) continue;
+      const dist = Math.hypot(glass.def.x - pos.x, glass.def.y - pos.y);
+      if (dist <= radius + glass.def.h * 0.45) {
+        this.shatterGlassWall(glass, pos, { x: (glass.def.x - pos.x) * 0.15, y: 2 });
+      }
+    }
+
+    // 2. Destroy hard_shell & frozen_shell armor blocks inside blast radius, blast others outward
+    const destroyedTargets: Array<{ pos: Vec2; area: number; color: string }> = [];
+    const toRemove: Matter.Body[] = [tntBody];
+
+    for (const body of this.dynamicBodies) {
+      if (body.id === tntBody.id) continue;
+      const meta = this.dynamicMeta.get(body.id);
+      if (!meta || meta.shredded) continue;
+      const dx = body.position.x - pos.x;
+      const dy = body.position.y - pos.y;
+      const dist = Math.hypot(dx, dy);
+
+      if ((meta.type === 'hard_shell' || meta.type === 'frozen_shell') && dist <= radius) {
+        meta.shredded = true;
+        toRemove.push(body);
+        if (meta.isTarget) {
+          destroyedTargets.push({
+            pos: { x: body.position.x, y: body.position.y },
+            area: meta.area,
+            color: meta.colors[0] || '#94A3B8',
+          });
+        }
+      } else if (meta.type === 'tnt' && dist <= radius * 1.1) {
+        this.pendingTntIds.add(body.id);
+      } else if (dist <= radius * 1.45) {
+        Matter.Sleeping.set(body, false);
+        const factor = Math.max(0.15, 1 - dist / (radius * 1.45));
+        const nx = dist > 1 ? dx / dist : 0;
+        const ny = dist > 1 ? dy / dist : -1;
+        Matter.Body.setVelocity(body, {
+          x: clamp(body.velocity.x + nx * 6.5 * factor, -MAX_LINEAR_SPEED, MAX_LINEAR_SPEED),
+          y: clamp(body.velocity.y + (ny * 5.2 + 1.2) * factor, -MAX_LINEAR_SPEED, MAX_LINEAR_SPEED),
+        });
+      }
+    }
+
+    for (const b of toRemove) {
+      // Also snip any ropes attached to removed bodies
+      for (const rope of this.ropes) {
+        if (!rope.snipped && rope.body.id === b.id) {
+          rope.snipped = true;
+          Matter.World.remove(this.world, rope.constraint);
+        }
+      }
+      this.removeDynamicBody(b);
+    }
+
+    this.wakeRegion(pos.x - 220, -5000, pos.x + 220, pos.y + 220);
+    this.callbacks.onTntExplode?.(pos, radius, destroyedTargets);
+  }
+
   public addLevelObject(def: LevelObjectDef, indexHint = 0): Matter.Body {
     const angleRad = (def.angleDeg * Math.PI) / 180;
     const colors = mapToVoodooColors(def.layers, def.type, indexHint);
@@ -319,13 +534,15 @@ export class PhysicsWorld {
     let localVertices: Vec2[] = [];
     let area = 0;
 
+    const isLowFrictionOrb =
+      def.type === 'iron_core' || def.type === 'tnt' || def.type === 'hazard';
     const commonOpts: Matter.IBodyDefinition = {
       angle: angleRad,
       density: def.density,
       friction: def.friction,
       // Keep static friction low enough that blocks never glue to >=28° ramps/funnels in Matter.js
-      frictionStatic: def.type === 'iron_core' ? 0.02 : Math.min(0.14, def.friction * 0.35),
-      frictionAir: def.type === 'iron_core' ? 0.002 : 0.006,
+      frictionStatic: isLowFrictionOrb ? 0.02 : Math.min(0.14, def.friction * 0.35),
+      frictionAir: isLowFrictionOrb ? 0.002 : 0.006,
       restitution: def.restitution,
       sleepThreshold: 75,
       label: `obj_${def.id}`,
@@ -380,6 +597,9 @@ export class PhysicsWorld {
       type: def.type,
       shape: def.shape,
       isTarget: def.isTarget,
+      isGoldenCore: Boolean(def.isGoldenCore),
+      detonateSpeed: def.detonateSpeed,
+      blastRadius: def.blastRadius,
       theme: def.theme,
       fruitKind: def.fruitKind,
       colors,
@@ -650,6 +870,16 @@ export class PhysicsWorld {
       for (const wm of this.windmills) {
         if (overlapsFoot(wm.body.bounds)) return true;
       }
+      for (const gate of this.gates) {
+        if (gate.openProgress < 0.95 && overlapsFoot(gate.body.bounds)) return true;
+      }
+      for (const btn of this.buttons) {
+        if (overlapsFoot(btn.body.bounds)) return true;
+      }
+      // Hanging from an intact rope counts as supported!
+      for (const rope of this.ropes) {
+        if (!rope.snipped && rope.body.id === body.id) return true;
+      }
       // Squeeze walls can pinch a block horizontally only when actively pressurized
       for (const sw of this.squeezeWalls) {
         if (sw.pressurized && overlapsFoot(sw.body.bounds)) return true;
@@ -672,8 +902,8 @@ export class PhysicsWorld {
 
   /**
    * Fixed-timestep physics step (1/60s).
-   * Updates force-limited hydraulic squeeze walls, runs Matter.Engine, clamps speeds,
-   * and updates cosmetic timers (hit-flash, fresh-cut glow, wobble, peg load).
+   * Updates force-limited hydraulic squeeze walls, mechanical gates, pressure buttons,
+   * runs Matter.Engine, processes TNT blasts, clamps speeds, and updates visual timers.
    */
   public step(dtSec: number): void {
     this.stepCount++;
@@ -683,8 +913,9 @@ export class PhysicsWorld {
       this.wakeUnsupportedSleepingBodies();
     }
 
-    // 1. Update force-limited hydraulic squeeze walls (Iron Law 4) & rotating windmills
+    // 1. Update force-limited hydraulic squeeze walls (Iron Law 4), mechanical gates, & rotating windmills
     this.updateSqueezeWalls(dtSec);
+    this.updateButtonsAndGates(dtSec);
     for (const wm of this.windmills) {
       wm.angle += wm.def.angularSpeed * dtSec;
       Matter.Body.setAngle(wm.body, wm.angle);
@@ -693,6 +924,16 @@ export class PhysicsWorld {
 
     // 2. Step Matter.js with exact fixed timestep
     Matter.Engine.update(this.engine, FIXED_DT_MS);
+
+    // 2.5 Process any queued TNT impact detonations cleanly outside Matter's collision callback
+    if (this.pendingTntIds.size > 0) {
+      const ids = [...this.pendingTntIds];
+      this.pendingTntIds.clear();
+      for (const id of ids) {
+        const body = this.dynamicBodies.find((b) => b.id === id);
+        if (body) this.detonateTnt(body);
+      }
+    }
 
     // 3. Clamp velocities to guarantee zero tunneling / explosion
     for (const body of this.dynamicBodies) {
@@ -933,10 +1174,69 @@ export class PhysicsWorld {
     }
   }
 
+  private updateButtonsAndGates(dtSec: number): void {
+    // Check pressure button activation
+    for (const btn of this.buttons) {
+      if (!btn.pressed) {
+        const minX = btn.def.x - btn.def.w * 0.5 - 2;
+        const maxX = btn.def.x + btn.def.w * 0.5 + 2;
+        const topY = btn.def.y - btn.def.h * 0.5 - 6;
+        const botY = btn.def.y + btn.def.h * 0.5 + 4;
+        for (const body of this.dynamicBodies) {
+          const b = body.bounds;
+          if (b.max.x >= minX && b.min.x <= maxX && b.max.y >= topY && b.min.y <= botY) {
+            btn.pressed = true;
+            for (const gateId of btn.def.gateIds) {
+              const gate = this.gates.find((g) => g.def.id === gateId);
+              if (gate && !gate.opening) {
+                gate.opening = true;
+                this.wakeRegion(
+                  gate.def.x - gate.def.w - 100,
+                  -5000,
+                  gate.def.x + gate.def.w + 100,
+                  gate.def.y + 120
+                );
+              }
+            }
+            this.callbacks.onButtonPress?.(btn);
+            break;
+          }
+        }
+      }
+      if (btn.pressed && btn.pressAnim < 1) {
+        btn.pressAnim = Math.min(1, btn.pressAnim + dtSec * 8);
+      }
+    }
+
+    // Smoothly retract any opening mechanical gates
+    for (const gate of this.gates) {
+      if (!gate.opening || gate.openProgress >= 1) continue;
+      const spd = gate.def.speed ?? 2.4;
+      gate.openProgress = Math.min(1, gate.openProgress + spd * dtSec);
+      const t = gate.openProgress;
+      const nx = gate.def.x + gate.def.openDx * t;
+      const ny = gate.def.y + gate.def.openDy * t;
+      Matter.Body.setPosition(gate.body, { x: nx, y: ny });
+      if (this.stepCount % 4 === 0 || gate.openProgress >= 1) {
+        this.wakeRegion(
+          gate.def.x - Math.max(80, gate.def.w),
+          -5000,
+          gate.def.x + Math.max(80, gate.def.w),
+          gate.def.y + 100
+        );
+      }
+    }
+  }
+
   /**
    * Returns whether all dynamic bodies have essentially settled (for end-of-cut win/fail check).
    */
   public isSettled(speedThreshold = 0.28): boolean {
+    for (const gate of this.gates) {
+      if (gate.opening && gate.openProgress < 0.99) {
+        return false;
+      }
+    }
     for (const sw of this.squeezeWalls) {
       if (sw.active && !sw.pressurized) {
         const dir = sw.def.side === 'left' ? 1 : -1;
@@ -961,6 +1261,13 @@ export class PhysicsWorld {
       cutsMade,
       clearedArea,
       glassBrokenIds: this.glassWalls.filter((g) => g.broken).map((g) => g.def.id),
+      snippedRopeIds: this.ropes.filter((r) => r.snipped).map((r) => r.def.id),
+      pressedButtonIds: this.buttons.filter((b) => b.pressed).map((b) => b.def.id),
+      gateStates: this.gates.map((g) => ({
+        id: g.def.id,
+        opening: g.opening,
+        openProgress: g.openProgress,
+      })),
       squeezeStates: this.squeezeWalls.map((sw) => ({
         currentX: sw.currentX,
         active: sw.active,
@@ -993,6 +1300,16 @@ export class PhysicsWorld {
   }
 
   public restoreSnapshot(snapshot: PhysicsSnapshot): void {
+    // Remove all current rope constraints
+    for (const rope of this.ropes) {
+      if (!rope.snipped) {
+        Matter.World.remove(this.world, rope.constraint);
+      }
+    }
+    const savedRopeDefs = this.ropes.map((r) => r.def);
+    this.ropes = [];
+    this.pendingTntIds.clear();
+
     // Remove all current dynamic bodies
     for (const body of [...this.dynamicBodies]) {
       Matter.World.remove(this.world, body);
@@ -1009,6 +1326,26 @@ export class PhysicsWorld {
       } else if (!g.broken && shouldBeBroken) {
         g.broken = true;
         Matter.World.remove(this.world, g.body);
+      }
+    }
+
+    // Restore buttons & gates
+    const pressedSet = new Set(snapshot.pressedButtonIds ?? []);
+    for (const btn of this.buttons) {
+      btn.pressed = pressedSet.has(btn.def.id);
+      btn.pressAnim = btn.pressed ? 1 : 0;
+    }
+    if (snapshot.gateStates) {
+      for (const gs of snapshot.gateStates) {
+        const gate = this.gates.find((g) => g.def.id === gs.id);
+        if (gate) {
+          gate.opening = gs.opening;
+          gate.openProgress = gs.openProgress;
+          Matter.Body.setPosition(gate.body, {
+            x: gate.def.x + gate.def.openDx * gs.openProgress,
+            y: gate.def.y + gate.def.openDy * gs.openProgress,
+          });
+        }
       }
     }
 
@@ -1041,7 +1378,8 @@ export class PhysicsWorld {
         density: bSnap.density,
         friction: bSnap.friction,
         frictionStatic: Math.min(0.45, bSnap.friction + 0.06),
-        frictionAir: m.type === 'iron_core' ? 0.002 : 0.008,
+        frictionAir:
+          m.type === 'iron_core' || m.type === 'tnt' || m.type === 'hazard' ? 0.002 : 0.008,
         restitution: bSnap.restitution,
         sleepThreshold: 35,
       };
@@ -1067,6 +1405,16 @@ export class PhysicsWorld {
         texOriginOffset: { ...m.texOriginOffset },
         texExtents: { ...m.texExtents },
       });
+    }
+
+    // Re-attach intact ropes
+    const snippedSet = new Set(snapshot.snippedRopeIds ?? []);
+    for (const rDef of savedRopeDefs) {
+      const r = this.addRope(rDef);
+      if (r && snippedSet.has(rDef.id)) {
+        r.snipped = true;
+        Matter.World.remove(this.world, r.constraint);
+      }
     }
   }
 }

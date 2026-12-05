@@ -36,6 +36,7 @@ export class LevelLoader {
       archetype: obj.archetype ?? 'avalanche',
       maxCuts: Math.max(1, obj.maxCuts ?? 3),
       winPercent: obj.winPercent ?? 90,
+      winRule: obj.winRule ?? 'percent',
       hopperHeight: obj.hopperHeight ?? 0,
       hintText: obj.hintText ?? '',
       hintTextEn: obj.hintTextEn ?? obj.hintText ?? '',
@@ -50,6 +51,9 @@ export class LevelLoader {
       seesaws: Array.isArray(obj.seesaws) ? obj.seesaws : [],
       windmills: Array.isArray(obj.windmills) ? obj.windmills : [],
       squeezeWalls: Array.isArray(obj.squeezeWalls) ? obj.squeezeWalls : [],
+      ropes: Array.isArray(obj.ropes) ? obj.ropes : [],
+      buttons: Array.isArray(obj.buttons) ? obj.buttons : [],
+      gates: Array.isArray(obj.gates) ? obj.gates : [],
       objects: obj.objects,
     };
   }
@@ -81,6 +85,12 @@ export class LevelLoader {
     for (const sw of level.squeezeWalls) {
       world.addSqueezeWall(sw);
     }
+    for (const gt of level.gates ?? []) {
+      world.addGate(gt);
+    }
+    for (const btn of level.buttons ?? []) {
+      world.addButton(btn);
+    }
 
     let totalTargetArea = 0;
     let targetObjectCount = 0;
@@ -97,6 +107,11 @@ export class LevelLoader {
         }
       }
     });
+
+    // Attach ropes AFTER dynamic objects exist so constraints bind by targetId
+    for (const r of level.ropes ?? []) {
+      world.addRope(r);
+    }
 
     return {
       totalTargetArea: Math.max(1, totalTargetArea),

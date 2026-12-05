@@ -85,6 +85,13 @@ const DICT = {
   iceCracked: { en: 'ICE CRACKED! 1 more cut!', zh: '冰壳裂开！再切一刀碎裂' },
   glassShattered: { en: 'GLASS SHATTERED!', zh: '玻璃闸门击碎！' },
   doubleGlassShattered: { en: 'DOUBLE SHATTER!!', zh: '双玻璃粉碎！！' },
+  ropeSnipped: { en: 'ROPE SNIPPED!', zh: '绳索剪断！' },
+  tntBoom: { en: 'TNT BOOM!!', zh: '炸药爆破！！' },
+  gateOpened: { en: 'GATE OPENED!', zh: '机械门开启！' },
+  hazardShredded: { en: 'SPIKY BOMB SHREDDED!', zh: '毒刺球进粉碎机了！' },
+  goldenDelivered: { en: 'ROYAL KING DELIVERED!!', zh: '黄金王冠果入袋！！' },
+  avoidHazardBadge: { en: 'NO BOMB', zh: '禁落排雷' },
+  goldenCoreBadge: { en: 'KING', zh: '皇冠速降' },
   infiniteHearts: { en: '∞', zh: '∞' },
   sdkMode: { en: 'SDK Mode', zh: '广告SDK模式' },
   laserBanner: {

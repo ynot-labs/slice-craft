@@ -261,12 +261,24 @@ export class UIController {
     this.lastHud = hud;
 
     this.elLevelNum.textContent = `LV.${hud.levelId}`;
-    if (hud.juicyRelease) {
+    if (hud.winRule === 'avoid_hazard') {
+      this.elDiffTag.classList.add('hidden');
+      this.elJuicyTag.textContent = i18n.t('avoidHazardBadge');
+      this.elJuicyTag.classList.remove('hidden');
+      this.elJuicyTag.style.background = 'linear-gradient(135deg, #FF2E54, #9B1C31)';
+    } else if (hud.winRule === 'golden_core') {
+      this.elDiffTag.classList.add('hidden');
+      this.elJuicyTag.textContent = i18n.t('goldenCoreBadge');
+      this.elJuicyTag.classList.remove('hidden');
+      this.elJuicyTag.style.background = 'linear-gradient(135deg, #FFB800, #FF6B00)';
+    } else if (hud.juicyRelease) {
       this.elDiffTag.classList.add('hidden');
       this.elJuicyTag.textContent = i18n.t('juicyBadge');
       this.elJuicyTag.classList.remove('hidden');
+      this.elJuicyTag.style.background = '';
     } else {
       this.elJuicyTag.classList.add('hidden');
+      this.elJuicyTag.style.background = '';
       this.elDiffTag.classList.remove('hidden');
       this.elDiffTag.textContent =
         hud.difficulty === 'super_hard'
@@ -280,8 +292,8 @@ export class UIController {
     const pct = Math.min(100, Math.floor(hud.progressPercent));
     this.elProgressFill.style.width = `${hud.progressPercent.toFixed(1)}%`;
     this.elProgressFill.classList.toggle('near-win', hud.progressPercent >= hud.winPercent - 5);
-    this.elProgressGoal.style.left = `${hud.winPercent}%`;
-    this.elPct.textContent = `${pct}%`;
+    this.elProgressGoal.style.left = `${hud.winRule === 'golden_core' ? 100 : hud.winPercent}%`;
+    this.elPct.textContent = hud.winRule === 'golden_core' ? (pct >= 100 ? '100%' : 'KING') : `${pct}%`;
 
     const lvl = this.findLevel(hud.levelId);
     this.elHint.textContent =

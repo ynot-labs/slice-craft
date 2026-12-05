@@ -500,6 +500,56 @@ export class ParticleSystem {
     }
   }
 
+  /** Crisp rope fiber snap pop at the exact scissor-cut point */
+  public emitRopeSnip(pos: Vec2): void {
+    const palette = ['#F5D08A', '#D99B4E', '#FFF6DC'];
+    for (let i = 0; i < 12; i++) {
+      const p = this.alloc();
+      const ang = (Math.PI * 2 * i) / 12 + (Math.random() - 0.5) * 0.3;
+      const spd = 65 + Math.random() * 140;
+      p.active = true;
+      p.x = pos.x;
+      p.y = pos.y;
+      p.vx = Math.cos(ang) * spd;
+      p.vy = Math.sin(ang) * spd - 35;
+      p.size = 4 + Math.random() * 4;
+      p.angle = ang;
+      p.vAngle = (Math.random() - 0.5) * 16;
+      p.color = palette[i % palette.length];
+      p.alpha = 1;
+      p.maxLife = 0.34 + Math.random() * 0.22;
+      p.life = p.maxLife;
+      p.gravity = 420;
+      p.drag = 0.96;
+      p.shape = 'spark';
+    }
+  }
+
+  /** High-contrast fiery Voodoo TNT shockwave + ember burst */
+  public emitTntBlast(pos: Vec2): void {
+    const fire = ['#FF2E4C', '#FF6B2B', '#FFE047', '#FFFFFF', '#334155'];
+    for (let i = 0; i < 36; i++) {
+      const p = this.alloc();
+      const ang = Math.random() * Math.PI * 2;
+      const spd = 110 + Math.random() * 340;
+      p.active = true;
+      p.x = pos.x + (Math.random() - 0.5) * 14;
+      p.y = pos.y + (Math.random() - 0.5) * 14;
+      p.vx = Math.cos(ang) * spd;
+      p.vy = Math.sin(ang) * spd - 40;
+      p.size = i % 4 === 0 ? 11 + Math.random() * 7 : 6 + Math.random() * 6;
+      p.angle = ang;
+      p.vAngle = (Math.random() - 0.5) * 18;
+      p.color = fire[i % fire.length];
+      p.alpha = 1;
+      p.maxLife = 0.38 + Math.random() * 0.32;
+      p.life = p.maxLife;
+      p.gravity = 380;
+      p.drag = 0.94;
+      p.shape = i % 3 === 0 ? 'droplet' : i % 3 === 1 ? 'triangle' : 'spark';
+    }
+  }
+
   public addSliverDissolve(effect: SliverDissolveEffect): void {
     this.sliverDissolves.push(effect);
     for (let i = 0; i < 4; i++) {

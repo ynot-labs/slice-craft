@@ -56,6 +56,7 @@ export interface HudSnapshot {
   levelName: string;
   difficulty: LevelConfig['difficulty'];
   juicyRelease: boolean;
+  winRule: NonNullable<LevelConfig['winRule']>;
   progressPercent: number;
   winPercent: number;
   cutsRemaining: number;
@@ -164,6 +165,35 @@ export class GameEngine {
           subtext: count >= 5 ? `AVALANCHE ×${count}!` : undefined,
         });
       },
+      onHazardShredded: (pos) => {
+        this.particles.emitTntBlast(pos);
+        this.sound.playHazardAlarm();
+        this.addScreenShake(11);
+        this.hitstopTimer = Math.max(this.hitstopTimer, 0.04);
+        this.particles.emitFloatingText(i18n.t('hazardShredded'), 210, 420, {
+          color: '#FF2E54',
+          fontSize: 22,
+        });
+        if (this.currentLevel && (this.phase === 'playing' || this.phase === 'settling')) {
+          this.phase = 'near_miss';
+          this.broadcastHud(true);
+          this.callbacks.onNearMiss(
+            this.currentLevel,
+            this.shredder.getProgressPercent(),
+            this.reviveUsedCount,
+            this.freeRvReviveUsed
+          );
+        }
+      },
+      onGoldenCoreShredded: (pos) => {
+        this.particles.emitVictoryConfetti();
+        this.sound.playGoldenCore();
+        this.addScreenShake(6);
+        this.particles.emitFloatingText(i18n.t('goldenDelivered'), 210, Math.min(480, pos.y - 60), {
+          color: '#FFD000',
+          fontSize: 22,
+        });
+      },
     });
 
     let lastGlassToastAt = 0;
@@ -185,6 +215,32 @@ export class GameEngine {
           isSimultaneous ? 210 : Math.max(120, Math.min(300, impactPoint.x)),
           Math.max(115, impactPoint.y - (isSimultaneous ? 72 : 36)),
           { color: isSimultaneous ? '#FFE600' : '#8EE3FF', fontSize: isSimultaneous ? 21 : 18 }
+        );
+      },
+      onButtonPress: (btn) => {
+        this.sound.playButtonGate();
+        this.addScreenShake(4.5);
+        this.particles.emitFloatingText(
+          i18n.t('gateOpened'),
+          Math.max(115, Math.min(305, btn.def.x)),
+          Math.max(120, btn.def.y - 38),
+          { color: '#00E676', fontSize: 19 }
+        );
+      },
+      onTntExplode: (pos, _radius, destroyedTargets) => {
+        this.particles.emitTntBlast(pos);
+        this.sound.playTntBlast();
+        this.addScreenShake(12);
+        this.hitstopTimer = Math.max(this.hitstopTimer, 0.036);
+        for (const dt of destroyedTargets) {
+          this.shredder.creditSliverArea(dt.area, dt.pos);
+          this.particles.emitShredderSpray(dt.pos, dt.color);
+        }
+        this.particles.emitFloatingText(
+          i18n.t('tntBoom'),
+          Math.max(115, Math.min(305, pos.x)),
+          Math.max(120, pos.y - 42),
+          { color: '#FFE047', fontSize: 24 }
         );
       },
     });
@@ -220,7 +276,7 @@ export class GameEngine {
     this.world.setDDA(dda);
 
     const metrics = LevelLoader.loadIntoWorld(level, this.world);
-    this.shredder.reset(metrics.totalTargetArea, dda.winPercent);
+    this.shredder.reset(metrics.totalTargetArea, dda.winPercent, level.winRule ?? 'percent');
     this.hopper.reset(level.hopperHeight > 0, metrics.initialOffscreenCount);
     this.tools.reset();
     this.particles.clear();
@@ -582,6 +638,16 @@ export class GameEngine {
       }
     }
 
+    // 1.5 Check Rope Snipping (supports cutting ropes cleanly with any normal swipe or laser!)
+    const snippedRopes = this.world.snipRopes(cutStart, effectiveEnd);
+    if (snippedRopes.length > 0) {
+      this.sound.playRopeSnip();
+      for (const s of snippedRopes) {
+        this.particles.emitRopeSnip(s.cutPoint);
+      }
+      this.addScreenShake(2.2);
+    }
+
     const targetsToSlice: Array<{
       body: Matter.Body;
       meta: ReturnType<PhysicsWorld['dynamicMeta']['get']>;
@@ -595,9 +661,14 @@ export class GameEngine {
       const meta = this.world.dynamicMeta.get(body.id);
       if (!meta || meta.shredded) continue;
 
-      if (meta.shape === 'circle') {
-        const hitPt = segmentIntersectsCircle(cutStart, effectiveEnd, body.position, meta.radius);
-        if (hitPt && meta.type === 'iron_core') {
+      if (meta.shape === 'circle' || meta.type === 'hazard' || meta.type === 'tnt') {
+        const hitPt = segmentIntersectsCircle(
+          cutStart,
+          effectiveEnd,
+          body.position,
+          meta.radius || Math.max(meta.texExtents.x, meta.texExtents.y)
+        );
+        if (hitPt && (meta.type === 'iron_core' || meta.type === 'hazard')) {
           this.sound.playSteelClank();
           this.particles.emitSteelSparks(hitPt, { x: dx / len, y: dy / len });
         }
@@ -651,6 +722,7 @@ export class GameEngine {
     }
 
     const didHitAnything =
+      snippedRopes.length > 0 ||
       targetsToSlice.length > 0 ||
       crackedFrozenCount > 0 ||
       shatteredGlassCount > 0 ||
@@ -682,11 +754,11 @@ export class GameEngine {
         color: '#FF1E8E',
         fontSize: 24,
       });
-    } else if (blockedBySteel && targetsToSlice.length === 0) {
+    } else if (blockedBySteel && targetsToSlice.length === 0 && snippedRopes.length === 0) {
       this.showToast(i18n.t('blockedBySteel'), 1.5);
-    } else if (hitHardShell && targetsToSlice.length === 0) {
+    } else if (hitHardShell && targetsToSlice.length === 0 && snippedRopes.length === 0) {
       this.showToast(i18n.t('hardShellDeflect'), 1.5);
-    } else if (crackedFrozenCount > 0 && targetsToSlice.length === 0) {
+    } else if (crackedFrozenCount > 0 && targetsToSlice.length === 0 && snippedRopes.length === 0) {
       this.showToast(i18n.t('iceCracked'), 1.3);
     }
 
@@ -886,7 +958,9 @@ export class GameEngine {
       this.phase === 'playing' &&
       this.cutsMade === 0 &&
       Boolean(this.currentLevel.tutorialGuide) &&
-      (this.currentLevel.id <= 7 || this.currentLevel.id === 16 || this.dda.showGuideHint);
+      (this.currentLevel.id <= 7 ||
+        [11, 12, 14, 16, 17].includes(this.currentLevel.id) ||
+        this.dda.showGuideHint);
 
     this.renderer.render({
       world: this.world,
@@ -923,6 +997,7 @@ export class GameEngine {
           : this.currentLevel.nameEn ?? this.currentLevel.name,
       difficulty: this.currentLevel.difficulty,
       juicyRelease: Boolean(this.currentLevel.juicyRelease),
+      winRule: this.currentLevel.winRule ?? 'percent',
       progressPercent: this.shredder.getProgressPercent(),
       winPercent: this.shredder.winThresholdPercent,
       cutsRemaining: this.cutsRemaining,

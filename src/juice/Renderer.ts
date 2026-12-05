@@ -81,9 +81,11 @@ export class Renderer {
     // 3. PASS 1: Unified 45° Flat Shadows (+10px, +10px, rgba(30,36,48,0.08))
     this.drawFlatShadowPass(ctx, state);
 
-    // 4. PASS 2: Static walls, glass walls, pegs, seesaws, windmills, hydraulic squeeze walls, steel plates
+    // 4. PASS 2: Static walls, glass walls, buttons/gates, ropes, seesaws, windmills, dynamic blocks, pegs, squeeze walls, steel plates
     this.drawStaticWalls(ctx, state.world);
+    this.drawButtonsAndGates(ctx, state.world, state.timeSec);
     this.drawGlassWalls(ctx, state.world);
+    this.drawRopes(ctx, state.world, state.timeSec);
     this.drawSeesaws(ctx, state.world);
     this.drawWindmills(ctx, state.world);
     this.drawDynamicBlocks(ctx, state.world, state.timeSec);
@@ -410,12 +412,359 @@ export class Renderer {
 
       if (meta.shape === 'circle' && meta.type === 'iron_core') {
         this.drawIronBall(ctx, meta);
+      } else if (meta.type === 'hazard') {
+        this.drawHazardOrb(ctx, meta, timeSec);
+      } else if (meta.type === 'tnt') {
+        this.drawTntBarrel(ctx, meta, timeSec);
       } else {
         this.drawPolygonBlock(ctx, meta, timeSec, speed);
       }
 
       ctx.restore();
+
+      // Draw upright bobbing golden crown & radiant halo over the VIP Golden Star Core!
+      if (meta.isGoldenCore) {
+        this.drawGoldenCoreCrown(ctx, body.position, meta, timeSec);
+      }
     }
+  }
+
+  private drawRopes(ctx: CanvasRenderingContext2D, world: PhysicsWorld, timeSec: number): void {
+    if (world.ropes.length === 0) return;
+    ctx.save();
+    for (const rope of world.ropes) {
+      // Always draw ceiling/wall anchor ring bolt so player sees where rope was attached
+      const ax = rope.def.anchorX;
+      const ay = rope.def.anchorY;
+      if (!rope.snipped) {
+        const { a, b } = world.getRopeEndpoints(rope);
+        const dx = b.x - a.x;
+        const dy = b.y - a.y;
+        const dist = Math.max(1, Math.hypot(dx, dy));
+
+        // Dark outline for crisp contrast on warm off-white canvas
+        ctx.lineCap = 'round';
+        ctx.strokeStyle = '#6B421E';
+        ctx.lineWidth = 7;
+        ctx.beginPath();
+        ctx.moveTo(a.x, a.y);
+        ctx.lineTo(b.x, b.y);
+        ctx.stroke();
+
+        // Warm braided hemp rope core
+        ctx.strokeStyle = '#F2C572';
+        ctx.lineWidth = 4;
+        ctx.beginPath();
+        ctx.moveTo(a.x, a.y);
+        ctx.lineTo(b.x, b.y);
+        ctx.stroke();
+
+        // Braided twist ticks along the rope
+        ctx.strokeStyle = '#B87333';
+        ctx.lineWidth = 1.6;
+        const nx = -dy / dist;
+        const ny = dx / dist;
+        const steps = Math.max(3, Math.floor(dist / 12));
+        ctx.beginPath();
+        for (let i = 1; i < steps; i++) {
+          const t = i / steps;
+          const px = a.x + dx * t;
+          const py = a.y + dy * t;
+          ctx.moveTo(px - nx * 2.4 - (dx / dist) * 2.2, py - ny * 2.4 - (dy / dist) * 2.2);
+          ctx.lineTo(px + nx * 2.4 + (dx / dist) * 2.2, py + ny * 2.4 + (dy / dist) * 2.2);
+        }
+        ctx.stroke();
+
+        // Subtle pulsing scissor-cut highlight dot at rope midpoint
+        const pulse = 0.55 + 0.45 * Math.sin(timeSec * 5.2);
+        const mx = (a.x + b.x) * 0.5;
+        const my = (a.y + b.y) * 0.5;
+        ctx.beginPath();
+        ctx.arc(mx, my, 4.2 + pulse * 1.4, 0, Math.PI * 2);
+        ctx.fillStyle = `rgba(255, 255, 255, ${0.45 + pulse * 0.35})`;
+        ctx.fill();
+
+        // Knot at attachment point
+        ctx.beginPath();
+        ctx.arc(b.x, b.y, 4.5, 0, Math.PI * 2);
+        ctx.fillStyle = '#D99B4E';
+        ctx.fill();
+        ctx.strokeStyle = '#6B421E';
+        ctx.lineWidth = 1.5;
+        ctx.stroke();
+      }
+
+      // Metallic anchor mount bolt
+      ctx.beginPath();
+      ctx.arc(ax, ay, 7.5, 0, Math.PI * 2);
+      ctx.fillStyle = '#475569';
+      ctx.fill();
+      ctx.strokeStyle = '#FFFFFF';
+      ctx.lineWidth = 2;
+      ctx.stroke();
+      ctx.beginPath();
+      ctx.arc(ax, ay, 2.8, 0, Math.PI * 2);
+      ctx.fillStyle = '#CBD5E1';
+      ctx.fill();
+    }
+    ctx.restore();
+  }
+
+  private drawButtonsAndGates(
+    ctx: CanvasRenderingContext2D,
+    world: PhysicsWorld,
+    timeSec: number
+  ): void {
+    if (world.buttons.length === 0 && world.gates.length === 0) return;
+    ctx.save();
+
+    // 1. Dashed circuit wires connecting each button to its linked gate(s)
+    for (const btn of world.buttons) {
+      const wireColor = btn.pressed ? '#00C853' : '#FF2E54';
+      ctx.strokeStyle = wireColor;
+      ctx.lineWidth = 2.6;
+      ctx.setLineDash([7, 6]);
+      ctx.lineDashOffset = -timeSec * (btn.pressed ? 42 : 16);
+      for (const gateId of btn.def.gateIds) {
+        const gate = world.gates.find((g) => g.def.id === gateId);
+        if (!gate) continue;
+        ctx.beginPath();
+        ctx.moveTo(btn.def.x, btn.def.y + 4);
+        ctx.lineTo(btn.def.x, Math.max(btn.def.y + 28, gate.def.y + 24));
+        ctx.lineTo(gate.def.x, Math.max(btn.def.y + 28, gate.def.y + 24));
+        ctx.lineTo(gate.def.x, gate.def.y);
+        ctx.stroke();
+      }
+    }
+    ctx.setLineDash([]);
+
+    // 2. Sliding mechanical gates
+    for (const gate of world.gates) {
+      ctx.save();
+      ctx.translate(gate.body.position.x, gate.body.position.y);
+      ctx.rotate(gate.body.angle);
+      const hw = gate.def.w * 0.5;
+      const hh = gate.def.h * 0.5;
+      const accent = gate.opening ? '#00E676' : (gate.def.color ?? '#FF2E54');
+
+      // Dark armor chassis
+      ctx.fillStyle = '#1E293B';
+      this.roundRect(ctx, -hw, -hh, gate.def.w, gate.def.h, 5);
+      ctx.fill();
+
+      // Glowing status stripe along center
+      ctx.fillStyle = accent;
+      this.roundRect(ctx, -hw + 4, -hh + 3.5, Math.max(6, gate.def.w - 8), Math.max(4, gate.def.h - 7), 3);
+      ctx.fill();
+
+      // Crisp white lock/unlock indicator chevron in middle
+      ctx.fillStyle = '#FFFFFF';
+      ctx.beginPath();
+      ctx.arc(0, 0, Math.min(4.2, hh * 0.6), 0, Math.PI * 2);
+      ctx.fill();
+
+      // Pure white outer border for Scheme 4 pop
+      ctx.strokeStyle = '#FFFFFF';
+      ctx.lineWidth = 2;
+      this.roundRect(ctx, -hw, -hh, gate.def.w, gate.def.h, 5);
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    // 3. Floor pressure buttons
+    for (const btn of world.buttons) {
+      const x = btn.def.x;
+      const y = btn.def.y;
+      const hw = btn.def.w * 0.5;
+      const capLift = (1 - btn.pressAnim) * 7;
+      const capColor = btn.pressed ? '#00E676' : (btn.def.color ?? '#FF2E54');
+
+      // Glowing dome cap
+      ctx.fillStyle = capColor;
+      this.roundRect(ctx, x - hw + 4, y - 5 - capLift, btn.def.w - 8, 10 + capLift, 5);
+      ctx.fill();
+      ctx.strokeStyle = '#FFFFFF';
+      ctx.lineWidth = 2;
+      ctx.stroke();
+
+      // Metallic heavy base plate
+      ctx.fillStyle = '#1E293B';
+      this.roundRect(ctx, x - hw - 2, y + 1, btn.def.w + 4, 10, 4);
+      ctx.fill();
+
+      // Pulsing down-arrow cue above unpressed button
+      if (!btn.pressed) {
+        const bob = Math.sin(timeSec * 6) * 3;
+        ctx.fillStyle = '#FF2E54';
+        ctx.beginPath();
+        ctx.moveTo(x - 6, y - 22 + bob);
+        ctx.lineTo(x + 6, y - 22 + bob);
+        ctx.lineTo(x, y - 14 + bob);
+        ctx.closePath();
+        ctx.fill();
+      }
+    }
+
+    ctx.restore();
+  }
+
+  private drawHazardOrb(ctx: CanvasRenderingContext2D, meta: SliceBodyMeta, timeSec: number): void {
+    const r = meta.radius > 0 ? meta.radius : Math.min(meta.texExtents.x, meta.texExtents.y);
+    const pulse = 0.5 + 0.5 * Math.sin(timeSec * 7.5);
+
+    // Pulsing crimson danger ring
+    ctx.beginPath();
+    ctx.arc(0, 0, r + 5 + pulse * 3, 0, Math.PI * 2);
+    ctx.strokeStyle = `rgba(255, 30, 76, ${0.38 + pulse * 0.32})`;
+    ctx.lineWidth = 3;
+    ctx.stroke();
+
+    // 10 sharp outer bomb spikes
+    const spikes = 10;
+    ctx.beginPath();
+    for (let i = 0; i < spikes * 2; i++) {
+      const ang = (Math.PI * 2 * i) / (spikes * 2);
+      const rad = i % 2 === 0 ? r + 6.5 : r - 1.5;
+      const sx = Math.cos(ang) * rad;
+      const sy = Math.sin(ang) * rad;
+      if (i === 0) ctx.moveTo(sx, sy);
+      else ctx.lineTo(sx, sy);
+    }
+    ctx.closePath();
+    ctx.fillStyle = '#2B1638';
+    ctx.fill();
+    ctx.strokeStyle = '#FF2E54';
+    ctx.lineWidth = 2.2;
+    ctx.stroke();
+
+    // Dark core body
+    ctx.beginPath();
+    ctx.arc(0, 0, r * 0.84, 0, Math.PI * 2);
+    ctx.fillStyle = '#1E1128';
+    ctx.fill();
+
+    // Angry glowing yellow-crimson eyes & jagged mouth
+    const eyeY = -r * 0.1;
+    const eyeX = r * 0.32;
+    ctx.fillStyle = '#FFE047';
+    ctx.beginPath();
+    ctx.arc(-eyeX, eyeY, r * 0.16, 0, Math.PI * 2);
+    ctx.arc(eyeX, eyeY, r * 0.16, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Angry slanted brows
+    ctx.strokeStyle = '#FF2E54';
+    ctx.lineWidth = 2.6;
+    ctx.lineCap = 'round';
+    ctx.beginPath();
+    ctx.moveTo(-eyeX - 5, eyeY - 6);
+    ctx.lineTo(-eyeX + 4, eyeY - 2);
+    ctx.moveTo(eyeX + 5, eyeY - 6);
+    ctx.lineTo(eyeX - 4, eyeY - 2);
+    ctx.stroke();
+
+    // Grumpy zig-zag frown
+    ctx.strokeStyle = '#FF5277';
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.moveTo(-r * 0.3, r * 0.32);
+    ctx.lineTo(-r * 0.1, r * 0.22);
+    ctx.lineTo(r * 0.1, r * 0.32);
+    ctx.lineTo(r * 0.3, r * 0.22);
+    ctx.stroke();
+  }
+
+  private drawTntBarrel(ctx: CanvasRenderingContext2D, meta: SliceBodyMeta, timeSec: number): void {
+    const r = meta.radius > 0 ? meta.radius : Math.min(meta.texExtents.x, meta.texExtents.y);
+
+    // Pure white crisp outer rim
+    ctx.beginPath();
+    ctx.arc(0, 0, r + 2.2, 0, Math.PI * 2);
+    ctx.fillStyle = '#FFFFFF';
+    ctx.fill();
+
+    // Vivid crimson explosive sphere
+    ctx.beginPath();
+    ctx.arc(0, 0, r, 0, Math.PI * 2);
+    ctx.fillStyle = '#EF233C';
+    ctx.fill();
+
+    // White horizontal TNT label band
+    ctx.save();
+    ctx.beginPath();
+    ctx.arc(0, 0, r, 0, Math.PI * 2);
+    ctx.clip();
+    ctx.fillStyle = '#FFF7ED';
+    ctx.fillRect(-r, -r * 0.36, r * 2, r * 0.72);
+    ctx.fillStyle = '#1E293B';
+    ctx.fillRect(-r, -r * 0.42, r * 2, 2.5);
+    ctx.fillRect(-r, r * 0.36, r * 2, 2.5);
+    ctx.restore();
+
+    // Bold TNT text
+    ctx.fillStyle = '#D90429';
+    ctx.font = `900 ${Math.max(10, Math.round(r * 0.62))}px system-ui, -apple-system, sans-serif`;
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText('TNT', 0, 1);
+
+    // Sparkling yellow fuse tip at top
+    const spark = 0.6 + 0.4 * Math.sin(timeSec * 22);
+    ctx.strokeStyle = '#334155';
+    ctx.lineWidth = 3;
+    ctx.beginPath();
+    ctx.moveTo(0, -r + 1);
+    ctx.lineTo(4, -r - 7);
+    ctx.stroke();
+
+    ctx.beginPath();
+    ctx.arc(5, -r - 8, 3.5 + spark * 2.5, 0, Math.PI * 2);
+    ctx.fillStyle = spark > 0.78 ? '#FFFFFF' : '#FFE047';
+    ctx.fill();
+  }
+
+  private drawGoldenCoreCrown(
+    ctx: CanvasRenderingContext2D,
+    pos: Vec2,
+    meta: SliceBodyMeta,
+    timeSec: number
+  ): void {
+    const r = Math.max(meta.texExtents.x, meta.texExtents.y, meta.radius);
+    const pulse = 0.5 + 0.5 * Math.sin(timeSec * 6);
+    const bob = Math.sin(timeSec * 4.5) * 3;
+
+    ctx.save();
+    // Pulsing golden VIP ring
+    ctx.beginPath();
+    ctx.arc(pos.x, pos.y, r + 5 + pulse * 3, 0, Math.PI * 2);
+    ctx.strokeStyle = `rgba(255, 208, 0, ${0.55 + pulse * 0.4})`;
+    ctx.lineWidth = 3.5;
+    ctx.stroke();
+
+    // Bobbing cartoon gold crown right above the fruit
+    const cx = pos.x;
+    const cy = pos.y - r - 11 + bob;
+    ctx.beginPath();
+    ctx.moveTo(cx - 12, cy + 7);
+    ctx.lineTo(cx - 14, cy - 5);
+    ctx.lineTo(cx - 5, cy + 1);
+    ctx.lineTo(cx, cy - 9);
+    ctx.lineTo(cx + 5, cy + 1);
+    ctx.lineTo(cx + 14, cy - 5);
+    ctx.lineTo(cx + 12, cy + 7);
+    ctx.closePath();
+    ctx.fillStyle = '#FFD000';
+    ctx.fill();
+    ctx.strokeStyle = '#92400E';
+    ctx.lineWidth = 2;
+    ctx.stroke();
+
+    // Ruby center jewel
+    ctx.beginPath();
+    ctx.arc(cx, cy + 2, 2.5, 0, Math.PI * 2);
+    ctx.fillStyle = '#FF1E8E';
+    ctx.fill();
+    ctx.restore();
   }
 
   private drawIronBall(ctx: CanvasRenderingContext2D, meta: SliceBodyMeta): void {

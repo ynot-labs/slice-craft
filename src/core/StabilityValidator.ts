@@ -93,7 +93,12 @@ export class StabilityValidator {
     }
 
     // --- 2. Build Fresh Headless PhysicsWorld ---
-    const world = new PhysicsWorld();
+    let earlyTntBlast = false;
+    const world = new PhysicsWorld({
+      onTntExplode: () => {
+        earlyTntBlast = true;
+      },
+    });
     for (const w of level.staticWalls) world.addStaticWall(w);
     for (const s of level.steelPlates) world.addSteelPlate(s);
     for (const g of level.glassWalls) world.addGlassWall(g);
@@ -101,7 +106,10 @@ export class StabilityValidator {
     for (const ss of level.seesaws) world.addSeesaw(ss);
     for (const wm of level.windmills ?? []) world.addWindmill(wm);
     for (const sw of level.squeezeWalls) world.addSqueezeWall(sw);
+    for (const gt of level.gates ?? []) world.addGate(gt);
+    for (const btn of level.buttons ?? []) world.addButton(btn);
     level.objects.forEach((obj, idx) => world.addLevelObject(obj, idx));
+    for (const r of level.ropes ?? []) world.addRope(r);
 
     // Check initial pairwise overlap among dynamic bodies (Iron Law 4)
     let overlapPairs = 0;
@@ -152,6 +160,9 @@ export class StabilityValidator {
       violations.push(
         `Iron Law 4: ${earlyShredCount} target block(s) fell into shredder before first cut`
       );
+    }
+    if (earlyTntBlast) {
+      violations.push('Iron Law 4: TNT detonated before first cut');
     }
 
     const speedLimit = hasActiveStartSqueeze ? 4.5 : 0.8;
