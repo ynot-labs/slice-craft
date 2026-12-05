@@ -102,6 +102,11 @@ describe('Slice Craft Core Physics & 100-Level Campaign Playability', () => {
     }
   });
 
+  it('passes First-Frame Silhouette Anti-Repetition Gate across all 100 levels (0 conflicts)', () => {
+    const conflicts = StabilityValidator.validateCampaignDiversity(LEVELS, 3, 0.72);
+    expect(conflicts).toEqual([]);
+  });
+
   it('Lv.1 Benchmark: single diagonal base cut topples cake tower to >= 90%', () => {
     const lv1 = LEVELS.find((l) => l.id === 1)!;
     const world = new PhysicsWorld();

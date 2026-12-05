@@ -183,4 +183,145 @@ export class StabilityValidator {
   public static validateAll(levels: LevelConfig[]): ValidationResult[] {
     return levels.map((lvl) => this.validateLevel(lvl));
   }
+
+  /**
+   * Automated Anti-Repetition / First-Frame Silhouette Diversity Gate:
+   * Computes a visible-frame spatial occupancy grid + polygon shape signature + directional mechanism vector
+   * and flags any pair within a rolling window (default 3 levels apart) whose similarity exceeds maxSimilarity.
+   */
+  public static validateCampaignDiversity(
+    levels: LevelConfig[],
+    windowSize = 3,
+    maxSimilarity = 0.72
+  ): Array<{ levelA: number; levelB: number; similarity: number }> {
+    const fingerprints = levels.map((lv) => this.computeSilhouetteFingerprint(lv));
+    const conflicts: Array<{ levelA: number; levelB: number; similarity: number }> = [];
+
+    for (let i = 0; i < fingerprints.length; i++) {
+      for (let j = i + 1; j <= Math.min(fingerprints.length - 1, i + windowSize); j++) {
+        const sim = this.compareFingerprints(fingerprints[i], fingerprints[j]);
+        if (sim >= maxSimilarity) {
+          conflicts.push({
+            levelA: levels[i].id,
+            levelB: levels[j].id,
+            similarity: Number(sim.toFixed(3)),
+          });
+        }
+      }
+    }
+    return conflicts;
+  }
+
+  private static computeSilhouetteFingerprint(lv: LevelConfig): {
+    grid: Uint8Array;
+    shapes: Set<string>;
+    mechs: Set<string>;
+  } {
+    const cols = 7;
+    const rows = 10;
+    const grid = new Uint8Array(cols * rows);
+    const shapes = new Set<string>();
+    const mechs = new Set<string>();
+
+    let sumX = 0;
+    let visCount = 0;
+
+    for (const obj of lv.objects) {
+      if (obj.y + obj.h * 0.5 < 0 || obj.y - obj.h * 0.5 > 660) continue;
+      visCount++;
+      sumX += obj.x;
+
+      if (obj.shape === 'polygon' && obj.vertices) {
+        const vc = obj.vertices.length;
+        if (vc === 3) shapes.add('tri');
+        else if (vc === 4) {
+          // Distinguish diamond/trapezoid from axis-aligned rect
+          const ys = new Set(obj.vertices.map((v) => Math.round(v.y)));
+          shapes.add(ys.size >= 3 ? 'diamond' : 'trapezoid');
+        } else if (vc === 5) shapes.add('pent');
+        else if (vc === 6) shapes.add('hex');
+        else shapes.add('oct');
+      } else if (obj.shape === 'rect') {
+        const aspect = obj.w / Math.max(1, obj.h);
+        if (obj.w >= 140 && aspect >= 2.2) shapes.add('slab');
+        else if (obj.h >= 120 && aspect <= 0.5) shapes.add('pillar');
+        else shapes.add('rect');
+      } else {
+        shapes.add(obj.shape);
+      }
+      if (obj.type === 'hard_shell') shapes.add('mat_hard');
+      if (obj.type === 'frozen_shell') shapes.add('mat_ice');
+
+      const minC = Math.max(0, Math.floor((obj.x - obj.w * 0.5) / (420 / cols)));
+      const maxC = Math.min(cols - 1, Math.floor((obj.x + obj.w * 0.5) / (420 / cols)));
+      const minR = Math.max(0, Math.floor(Math.max(0, obj.y - obj.h * 0.5) / (660 / rows)));
+      const maxR = Math.min(rows - 1, Math.floor(Math.min(659, obj.y + obj.h * 0.5) / (660 / rows)));
+      for (let r = minR; r <= maxR; r++) {
+        for (let c = minC; c <= maxC; c++) {
+          grid[r * cols + c] = 1;
+        }
+      }
+    }
+
+    if (visCount > 0) {
+      const meanX = sumX / visCount;
+      if (meanX < 188) mechs.add('BIAS_LEFT');
+      else if (meanX > 232) mechs.add('BIAS_RIGHT');
+      else mechs.add('BIAS_CENTER');
+
+      // Distinguish 1-column full-width ASMR slab stacks from multi-column brick towers
+      const distinctXs = new Set(
+        lv.objects
+          .filter((o) => o.isTarget && o.y + o.h * 0.5 >= 0 && o.y - o.h * 0.5 <= 660)
+          .map((o) => Math.round(o.x / 25))
+      );
+      mechs.add(distinctXs.size <= 1 ? 'STACK_SLAB' : 'STACK_MULTI_COL');
+    }
+
+    // Directional & architectural mechanism signature
+    const pedestals = lv.staticWalls.filter((w) => w.role === 'pedestal').length;
+    if (pedestals > 0) mechs.add(`PED_${Math.min(3, pedestals)}`);
+    const ramps = lv.staticWalls.filter((w) => w.role === 'ramp');
+    if (ramps.some((r) => r.x < 190 && r.angleDeg > 0)) mechs.add('RAMP_LR');
+    if (ramps.some((r) => r.x > 230 && r.angleDeg < 0)) mechs.add('RAMP_RL');
+    if (lv.staticWalls.some((w) => w.role === 'bumper')) mechs.add('BUMPER');
+    if (lv.staticWalls.filter((w) => w.role === 'hopper_wall').length >= 3) mechs.add('DUAL_CHUTE');
+    else if (lv.hopperHeight > 0) mechs.add('SINGLE_HOPPER');
+
+    if (lv.steelPlates.length > 0) mechs.add(`STEEL_${Math.min(3, lv.steelPlates.length)}`);
+    if (lv.glassWalls.some((g) => g.x < 200)) mechs.add('GLASS_L');
+    if (lv.glassWalls.some((g) => g.x > 220)) mechs.add('GLASS_R');
+    if (lv.pegs.length > 0) mechs.add(`PEGS_${Math.min(4, lv.pegs.length)}`);
+    if (lv.seesaws.length > 0) mechs.add('SEESAW');
+    if ((lv.windmills?.length ?? 0) > 0) mechs.add('WINDMILL');
+    if (lv.squeezeWalls.some((s) => s.centerMounted)) mechs.add('SQ_CENTER');
+    else if (lv.squeezeWalls.length >= 2) mechs.add('SQ_DUAL');
+    else if (lv.squeezeWalls.length === 1) mechs.add(lv.squeezeWalls[0].side === 'left' ? 'SQ_LEFT' : 'SQ_RIGHT');
+
+    return { grid, shapes, mechs };
+  }
+
+  private static compareFingerprints(
+    a: { grid: Uint8Array; shapes: Set<string>; mechs: Set<string> },
+    b: { grid: Uint8Array; shapes: Set<string>; mechs: Set<string> }
+  ): number {
+    let inter = 0;
+    let union = 0;
+    for (let i = 0; i < a.grid.length; i++) {
+      if (a.grid[i] && b.grid[i]) inter++;
+      if (a.grid[i] || b.grid[i]) union++;
+    }
+    const gridSim = union === 0 ? 0 : inter / union;
+
+    const jaccard = (s1: Set<string>, s2: Set<string>) => {
+      if (s1.size === 0 && s2.size === 0) return 1;
+      let hit = 0;
+      for (const v of s1) if (s2.has(v)) hit++;
+      return hit / (s1.size + s2.size - hit);
+    };
+
+    const mechSim = jaccard(a.mechs, b.mechs);
+    const shapeSim = jaccard(a.shapes, b.shapes);
+    return gridSim * 0.45 + mechSim * 0.35 + shapeSim * 0.2;
+  }
 }

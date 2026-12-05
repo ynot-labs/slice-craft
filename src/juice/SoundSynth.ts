@@ -12,10 +12,13 @@ const PENTATONIC_HZ = [392.0, 440.0, 523.25, 587.33, 659.25, 783.99, 880.0, 1046
 
 export type SfxSlot =
   | 'slice_crunch'
+  | 'slice_fiber'
   | 'slice_jelly'
   | 'glass_shatter'
   | 'steel_clank'
-  | 'shred_crunch';
+  | 'hard_thud'
+  | 'shred_crunch'
+  | 'ui_click';
 
 export class SoundSynth {
   private ctx: AudioContext | null = null;
@@ -23,8 +26,9 @@ export class SoundSynth {
   private platformMuted = false;
   private adMuted = false;
   private lastShredTime = 0;
+  private defaultPackRequested = false;
 
-  // Optional CC0 sample buffers (loaded lazily if provided in public/sfx/)
+  // Real CC0 ASMR Foley buffers (Kenney Impact Sounds, mastered to universal MP3)
   private customBuffers = new Map<SfxSlot, AudioBuffer[]>();
 
   constructor() {
@@ -74,35 +78,56 @@ export class SoundSynth {
     if (this.ctx && this.ctx.state === 'suspended') {
       this.ctx.resume().catch(() => {});
     }
-  }
-
-  /**
-   * Drop-in loader for CC0 / Royalty-Free ASMR recordings (e.g. Kenney / Freesound CC0).
-   * Example: sound.loadCustomSamples({ slice_crunch: ['./sfx/soap_cut_1.ogg', './sfx/soap_cut_2.ogg'] })
-   */
-  public async loadCustomSamples(manifest: Partial<Record<SfxSlot, string[]>>): Promise<void> {
-    this.unlock();
-    if (!this.ctx) return;
-    for (const [slot, urls] of Object.entries(manifest) as Array<[SfxSlot, string[]]>) {
-      const decoded: AudioBuffer[] = [];
-      for (const url of urls) {
-        try {
-          const resp = await fetch(url);
-          if (!resp.ok) continue;
-          const arr = await resp.arrayBuffer();
-          const buf = await this.ctx.decodeAudioData(arr);
-          decoded.push(buf);
-        } catch {
-          // Graceful fallback to procedural ASMR Foley synth
-        }
-      }
-      if (decoded.length > 0) {
-        this.customBuffers.set(slot, decoded);
-      }
+    if (!this.defaultPackRequested && this.ctx) {
+      this.defaultPackRequested = true;
+      void this.preloadDefaultAsmrPack();
     }
   }
 
-  private playCustomSample(slot: SfxSlot, rate = 1.0, volume = 0.55): boolean {
+  public preloadDefaultAsmrPack(): Promise<void> {
+    return this.loadCustomSamples({
+      slice_crunch: ['./sfx/slice_crunch_1.mp3', './sfx/slice_crunch_2.mp3', './sfx/slice_crunch_3.mp3'],
+      slice_fiber: ['./sfx/slice_fiber_1.mp3', './sfx/slice_fiber_2.mp3'],
+      slice_jelly: ['./sfx/slice_jelly_1.mp3', './sfx/slice_jelly_2.mp3'],
+      glass_shatter: ['./sfx/glass_shatter_1.mp3', './sfx/glass_shatter_2.mp3'],
+      steel_clank: ['./sfx/steel_clank_1.mp3', './sfx/steel_clank_2.mp3'],
+      hard_thud: ['./sfx/hard_thud_1.mp3'],
+      shred_crunch: ['./sfx/shred_pop_1.mp3', './sfx/shred_pop_2.mp3'],
+      ui_click: ['./sfx/ui_click_1.mp3'],
+    });
+  }
+
+  /**
+   * Drop-in loader for CC0 / Royalty-Free ASMR recordings (MP3/OGG/WAV).
+   */
+  public async loadCustomSamples(manifest: Partial<Record<SfxSlot, string[]>>): Promise<void> {
+    if (typeof window === 'undefined' || !this.ctx) return;
+    const tasks: Promise<void>[] = [];
+    for (const [slot, urls] of Object.entries(manifest) as Array<[SfxSlot, string[]]>) {
+      tasks.push(
+        (async () => {
+          const decoded: AudioBuffer[] = [];
+          for (const url of urls) {
+            try {
+              const resp = await fetch(url);
+              if (!resp.ok) continue;
+              const arr = await resp.arrayBuffer();
+              const buf = await this.ctx!.decodeAudioData(arr);
+              decoded.push(buf);
+            } catch {
+              // Graceful fallback to procedural ASMR Foley synth
+            }
+          }
+          if (decoded.length > 0) {
+            this.customBuffers.set(slot, decoded);
+          }
+        })()
+      );
+    }
+    await Promise.all(tasks);
+  }
+
+  private playCustomSample(slot: SfxSlot, rate = 1.0, volume = 0.55, delaySec = 0): boolean {
     const ctx = this.ready();
     if (!ctx) return false;
     const list = this.customBuffers.get(slot);
@@ -110,11 +135,11 @@ export class SoundSynth {
     const buf = list[Math.floor(Math.random() * list.length)];
     const src = ctx.createBufferSource();
     src.buffer = buf;
-    src.playbackRate.value = rate * (0.95 + Math.random() * 0.1);
+    src.playbackRate.value = rate * (0.94 + Math.random() * 0.12);
     const gain = ctx.createGain();
     gain.gain.value = volume;
     src.connect(gain).connect(ctx.destination);
-    src.start();
+    src.start(ctx.currentTime + delaySec);
     return true;
   }
 
@@ -179,22 +204,33 @@ export class SoundSynth {
     const ctx = this.ready();
     if (!ctx) return;
 
-    const comboRate = Math.pow(1.06, Math.min(comboIndex, 8));
-    const preferredSlot: SfxSlot = theme === 'jelly' ? 'slice_jelly' : 'slice_crunch';
-    if (this.playCustomSample(preferredSlot, comboRate, 0.55)) {
+    const delaySec = Math.min(comboIndex * 0.026, 0.16);
+    const comboRate = Math.pow(1.055, Math.min(comboIndex, 8));
+    const preferredSlot: SfxSlot =
+      theme === 'jelly'
+        ? 'slice_jelly'
+        : theme === 'watermelon' || isMultiLayer
+        ? 'slice_fiber'
+        : 'slice_crunch';
+
+    const playedMain = this.playCustomSample(preferredSlot, comboRate, isMultiLayer ? 0.62 : 0.52, delaySec);
+    if (playedMain) {
+      // Layer subtle secondary crisp kinetic-sand crackle on multi_layer blocks!
+      if (isMultiLayer) {
+        this.playCustomSample('slice_crunch', comboRate * 1.15, 0.34, delaySec + 0.015);
+      }
       this.playWarmMarimbaNote(ctx, comboIndex, isMultiLayer);
       return;
     }
 
-    const now = ctx.currentTime + Math.min(comboIndex * 0.026, 0.16);
+    const now = ctx.currentTime + delaySec;
 
-    // --- LAYER 1: ASMR Granular Crisp Micro-Crackle (Kinetic Sand / Soap / Melon Flesh) ---
+    // --- LAYER 1 (Procedural Fallback): ASMR Granular Crisp Micro-Crackle ---
     const crunchDur = isMultiLayer ? 0.115 : 0.085;
     const len = Math.floor(ctx.sampleRate * crunchDur);
     const crunchBuf = ctx.createBuffer(1, len, ctx.sampleRate);
     const cData = crunchBuf.getChannelData(0);
 
-    // Sparse impulse grains (true acoustic signature of ASMR cutting/crunching!)
     const grainDensity = theme === 'jelly' ? 0.06 : 0.14;
     for (let i = 0; i < len; i++) {
       const env = Math.pow(1 - i / len, 0.8) * Math.min(1, i / (len * 0.12));
@@ -249,32 +285,30 @@ export class SoundSynth {
     const now = ctx.currentTime + Math.min(comboIndex * 0.026, 0.16);
     const freq = PENTATONIC_HZ[comboIndex % PENTATONIC_HZ.length];
 
-    // Warm marimba fundamental (pure sine, fast percussive woody envelope)
     const osc = ctx.createOscillator();
     const gain = ctx.createGain();
     osc.type = 'sine';
     osc.frequency.setValueAtTime(freq, now);
     gain.gain.setValueAtTime(0.001, now);
-    gain.gain.linearRampToValueAtTime(0.13, now + 0.006);
-    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.16);
+    gain.gain.linearRampToValueAtTime(0.11, now + 0.006);
+    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.15);
     osc.connect(gain).connect(ctx.destination);
     osc.start(now);
-    osc.stop(now + 0.17);
+    osc.stop(now + 0.16);
 
-    // Subtle 4th harmonic wooden mallet knock (decays in 28ms -> authentic marimba warmth!)
     const overtone = ctx.createOscillator();
     const oGain = ctx.createGain();
     overtone.type = 'sine';
     overtone.frequency.setValueAtTime(freq * (isMultiLayer ? 3.0 : 3.98), now);
-    oGain.gain.setValueAtTime(0.045, now);
-    oGain.gain.exponentialRampToValueAtTime(0.001, now + 0.032);
+    oGain.gain.setValueAtTime(0.04, now);
+    oGain.gain.exponentialRampToValueAtTime(0.001, now + 0.03);
     overtone.connect(oGain).connect(ctx.destination);
     overtone.start(now);
-    overtone.stop(now + 0.036);
+    overtone.stop(now + 0.035);
   }
 
   public playSteelClank(): void {
-    if (this.playCustomSample('steel_clank', 1.0, 0.5)) return;
+    if (this.playCustomSample('steel_clank', 1.0, 0.55)) return;
     const ctx = this.ready();
     if (!ctx) return;
     const now = ctx.currentTime;
@@ -294,6 +328,7 @@ export class SoundSynth {
   }
 
   public playHardShellThud(): void {
+    if (this.playCustomSample('hard_thud', 0.95, 0.6)) return;
     const ctx = this.ready();
     if (!ctx) return;
     const now = ctx.currentTime;
@@ -459,6 +494,7 @@ export class SoundSynth {
   }
 
   public playClick(): void {
+    if (this.playCustomSample('ui_click', 1.18, 0.35)) return;
     const ctx = this.ready();
     if (!ctx) return;
     const now = ctx.currentTime;

@@ -1,0 +1,6 @@
+Audio Credits & License Compliance
+==================================
+All MP3 sound clips in this directory are derived from:
+- Kenney "Impact Sounds" (https://kenney.nl/assets/impact-sounds)
+- License: CC0 1.0 Universal (Public Domain Dedication)
+- Commercial use, modification, and redistribution permitted without attribution.

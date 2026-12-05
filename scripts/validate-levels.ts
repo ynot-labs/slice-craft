@@ -27,7 +27,16 @@ for (const res of results) {
   }
 }
 
-console.log(`\nSummary: ${results.length - failed}/${results.length} passed.`);
-if (failed > 0) {
+const conflicts = StabilityValidator.validateCampaignDiversity(levels, 3, 0.72);
+console.log(
+  `\n🎨 Silhouette Anti-Repetition Gate (rolling 3-level window, max 72%): ` +
+    `${conflicts.length === 0 ? '✅ 0 conflicts' : `❌ ${conflicts.length} similar pairs`}`
+);
+for (const c of conflicts.slice(0, 15)) {
+  console.log(`    ↳ Lv.${c.levelA} ↔ Lv.${c.levelB}: similarity ${(c.similarity * 100).toFixed(1)}%`);
+}
+
+console.log(`\nSummary: ${results.length - failed}/${results.length} physics passed, ${conflicts.length} silhouette conflicts.`);
+if (failed > 0 || conflicts.length > 0) {
   process.exit(1);
 }

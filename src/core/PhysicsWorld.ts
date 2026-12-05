@@ -314,7 +314,12 @@ export class PhysicsWorld {
       const cw = ensureClockwise(def.vertices);
       const centroid = polygonCentroid(cw);
       const centered = cw.map((v) => ({ x: v.x - centroid.x, y: v.y - centroid.y }));
-      body = Matter.Bodies.fromVertices(def.x, def.y, [centered], commonOpts);
+      const cosA = Math.cos(angleRad);
+      const sinA = Math.sin(angleRad);
+      const worldCx = def.x + centroid.x * cosA - centroid.y * sinA;
+      const worldCy = def.y + centroid.x * sinA + centroid.y * cosA;
+      body = Matter.Bodies.fromVertices(worldCx, worldCy, [centered], commonOpts);
+      Matter.Body.setPosition(body, { x: worldCx, y: worldCy });
       localVertices = body.vertices.map((v) => worldToLocal(v, body.position, body.angle));
       area = polygonArea(localVertices);
     } else {
