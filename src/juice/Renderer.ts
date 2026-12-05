@@ -1,0 +1,1047 @@
+import {
+  COLORS,
+  SHREDDER_TOP_Y,
+  WORLD_HEIGHT,
+  WORLD_WIDTH,
+} from '../theme';
+import type { PhysicsWorld } from '../core/PhysicsWorld';
+import type { HopperTracker } from '../gameplay/HopperTracker';
+import type { ShredderSystem } from '../gameplay/ShredderSystem';
+import type { ParticleSystem } from './ParticleSystem';
+import type {
+  LevelConfig,
+  SlashEffect,
+  SliceBodyMeta,
+  TutorialGuideDef,
+  Vec2,
+} from '../types';
+import { raycastSteelPlates } from '../core/PolygonSlicer';
+
+export interface RenderState {
+  world: PhysicsWorld;
+  level: LevelConfig;
+  shredder: ShredderSystem;
+  hopper: HopperTracker;
+  particles: ParticleSystem;
+  dragStart: Vec2 | null;
+  dragEnd: Vec2 | null;
+  laserArmed: boolean;
+  slashEffects: SlashEffect[];
+  activeTrailColor: string;
+  blowerTimer: number;
+  shakeOffset: Vec2;
+  timeSec: number;
+  debugMode: boolean;
+  showTutorialGuide: boolean;
+  tutorialGuide?: TutorialGuideDef;
+  tutorialLang: 'en' | 'zh';
+}
+
+/**
+ * Scheme 4: Voodoo Minimal High-Contrast 60fps 2-Pass Flat Shadow Renderer.
+ * Zero external PNG assets — 100% crisp procedural Canvas 2D vector geometry.
+ */
+export class Renderer {
+  private ctx: CanvasRenderingContext2D;
+
+  constructor(ctx: CanvasRenderingContext2D) {
+    this.ctx = ctx;
+  }
+
+  public render(state: RenderState): void {
+    const ctx = this.ctx;
+    ctx.save();
+
+    // Clear with warm anti-glare off-white (#F7F6F2)
+    ctx.fillStyle = COLORS.bgMain;
+    ctx.fillRect(0, 0, WORLD_WIDTH, WORLD_HEIGHT);
+
+    // Apply micro screen shake
+    ctx.translate(state.shakeOffset.x, state.shakeOffset.y);
+
+    // 1. Background central hopper channel (#EAE9E4) funneling into shredder
+    this.drawBackgroundChannel(ctx, state);
+
+    // 2. Blower wind streaks if active
+    if (state.blowerTimer > 0) {
+      this.drawBlowerWind(ctx, state.blowerTimer, state.timeSec);
+    }
+
+    // 3. PASS 1: Unified 45° Flat Shadows (+10px, +10px, rgba(30,36,48,0.08))
+    this.drawFlatShadowPass(ctx, state);
+
+    // 4. PASS 2: Static walls, glass walls, pegs, seesaws, hydraulic squeeze walls, steel plates
+    this.drawStaticWalls(ctx, state.world);
+    this.drawGlassWalls(ctx, state.world);
+    this.drawSeesaws(ctx, state.world);
+    this.drawDynamicBlocks(ctx, state.world, state.timeSec);
+    this.drawPegs(ctx, state.world);
+    this.drawSqueezeWalls(ctx, state.world);
+    this.drawSteelPlates(ctx, state.world);
+
+    // 5. Bottom shredder machine (strictly in bottom 18% zone)
+    this.drawShredder(ctx, state.shredder);
+
+    // 6. Top edge peeking blocks & ▼ N hopper overflow pill
+    this.drawHopperIndicator(ctx, state.hopper);
+
+    // 7. Interactive tutorial slash guide (Lv.1 / onboarding / DDA pity)
+    if (state.showTutorialGuide && state.tutorialGuide && !state.dragStart) {
+      this.drawTutorialGuide(ctx, state.tutorialGuide, state.timeSec, state.tutorialLang);
+    }
+
+    // 8. Aiming beam (with live steel-plate red truncation) & slash arcs
+    if (state.dragStart && state.dragEnd) {
+      this.drawAimBeam(ctx, state);
+    }
+    this.drawSlashEffects(ctx, state.slashEffects);
+
+    // 9. Geometric confetti, shards, sparks & aggregated floating text
+    state.particles.render(ctx);
+
+    // 10. Optional Physics Debug Overlay
+    if (state.debugMode) {
+      this.drawDebugOverlay(ctx, state.world);
+    }
+
+    ctx.restore();
+  }
+
+  private drawBackgroundChannel(ctx: CanvasRenderingContext2D, state: RenderState): void {
+    const chLeft = 96;
+    const chRight = WORLD_WIDTH - 96;
+    const funnelTop = 485;
+    const shredLeft = 135;
+    const shredRight = WORLD_WIDTH - 135;
+
+    ctx.fillStyle = COLORS.hopperChannel;
+    ctx.beginPath();
+    ctx.moveTo(chLeft, 0);
+    ctx.lineTo(chRight, 0);
+    ctx.lineTo(chRight, funnelTop);
+    ctx.lineTo(shredRight, SHREDDER_TOP_Y);
+    ctx.lineTo(shredRight, WORLD_HEIGHT);
+    ctx.lineTo(shredLeft, WORLD_HEIGHT);
+    ctx.lineTo(shredLeft, SHREDDER_TOP_Y);
+    ctx.lineTo(chLeft, funnelTop);
+    ctx.closePath();
+    ctx.fill();
+
+    // Subtle vertical guide tracks for spatial depth
+    ctx.strokeStyle = 'rgba(30, 36, 48, 0.035)';
+    ctx.lineWidth = 1;
+    ctx.beginPath();
+    ctx.moveTo(chLeft, 0);
+    ctx.lineTo(chLeft, funnelTop);
+    ctx.moveTo(chRight, 0);
+    ctx.lineTo(chRight, funnelTop);
+    ctx.stroke();
+
+    // Subtle suction chevron lines right above shredder
+    const pulse = (state.timeSec * 1.4) % 1;
+    ctx.strokeStyle = 'rgba(50, 58, 70, 0.08)';
+    ctx.lineWidth = 2;
+    ctx.lineCap = 'round';
+    for (let i = 0; i < 3; i++) {
+      const y = 615 + ((pulse + i / 3) % 1) * 52;
+      const alpha = Math.sin(((y - 615) / 52) * Math.PI) * 0.14;
+      ctx.strokeStyle = `rgba(50, 58, 70, ${alpha.toFixed(3)})`;
+      ctx.beginPath();
+      ctx.moveTo(WORLD_WIDTH * 0.5 - 22, y - 5);
+      ctx.lineTo(WORLD_WIDTH * 0.5, y + 4);
+      ctx.lineTo(WORLD_WIDTH * 0.5 + 22, y - 5);
+      ctx.stroke();
+    }
+  }
+
+  /**
+   * Pass 1: Unified zero-blur 45° flat shadow for all blocks & key mechanisms
+   */
+  private drawFlatShadowPass(ctx: CanvasRenderingContext2D, state: RenderState): void {
+    const { world } = state;
+    ctx.save();
+    ctx.translate(COLORS.shadowOffsetX, COLORS.shadowOffsetY);
+    ctx.fillStyle = COLORS.flatShadow;
+
+    // Static walls shadows (skip tall offscreen hopper walls to keep sides clean)
+    for (const w of world.staticWalls) {
+      if (w.def.role === 'hopper_wall') continue;
+      this.traceBodyVertices(ctx, w.body.vertices);
+      ctx.fill();
+    }
+
+    // Dynamic target blocks shadows
+    for (const body of world.dynamicBodies) {
+      const meta = world.dynamicMeta.get(body.id);
+      if (!meta || meta.shredded) continue;
+      if (body.bounds.max.y < -15) continue; // cull off-screen hopper blocks
+
+      if (meta.shape === 'circle') {
+        ctx.beginPath();
+        ctx.arc(body.position.x, body.position.y, meta.radius, 0, Math.PI * 2);
+        ctx.fill();
+      } else {
+        this.traceBodyVertices(ctx, body.vertices);
+        ctx.fill();
+      }
+    }
+
+    // Steel plates & squeeze walls shadows
+    for (const plate of world.steelPlates) {
+      this.traceBodyVertices(ctx, plate.body.vertices);
+      ctx.fill();
+    }
+    for (const sw of world.squeezeWalls) {
+      this.traceBodyVertices(ctx, sw.body.vertices);
+      ctx.fill();
+    }
+
+    // Shredder housing shadow
+    ctx.fillRect(104, SHREDDER_TOP_Y + 4, WORLD_WIDTH - 208, 52);
+
+    ctx.restore();
+  }
+
+  private drawStaticWalls(ctx: CanvasRenderingContext2D, world: PhysicsWorld): void {
+    for (const w of world.staticWalls) {
+      ctx.save();
+      ctx.translate(w.body.position.x, w.body.position.y);
+      ctx.rotate(w.body.angle);
+
+      const hw = w.def.w * 0.5;
+      const hh = w.def.h * 0.5;
+
+      if (w.def.role === 'hopper_wall') {
+        ctx.fillStyle = '#D8D6CE';
+        ctx.fillRect(-hw, -hh, w.def.w, w.def.h);
+        // Inner crisp steel trim
+        ctx.fillStyle = '#B7B5AC';
+        const innerX = w.def.x < WORLD_WIDTH * 0.5 ? hw - 3 : -hw;
+        ctx.fillRect(innerX, -hh, 3, w.def.h);
+      } else {
+        // Pedestal, Ramp, Funnel — bold Voodoo dark slate #323A46
+        ctx.fillStyle = COLORS.steelBody;
+        this.roundRect(ctx, -hw, -hh, w.def.w, w.def.h, 4);
+        ctx.fill();
+
+        // Top subtle highlight lip for crisp readability
+        ctx.fillStyle = 'rgba(255,255,255,0.14)';
+        ctx.fillRect(-hw + 3, -hh + 1.5, Math.max(0, w.def.w - 6), 2.5);
+      }
+      ctx.restore();
+    }
+  }
+
+  private drawGlassWalls(ctx: CanvasRenderingContext2D, world: PhysicsWorld): void {
+    for (const g of world.glassWalls) {
+      if (g.broken) continue;
+      ctx.save();
+      ctx.translate(g.body.position.x, g.body.position.y);
+      ctx.rotate(g.body.angle);
+
+      const hw = g.def.w * 0.5;
+      const hh = g.def.h * 0.5;
+
+      // Frosted translucent ice-blue fill (#8EE3FF @ 55%)
+      ctx.fillStyle = COLORS.glassFill;
+      ctx.fillRect(-hw, -hh, g.def.w, g.def.h);
+
+      // Clip inside glass for 2 crisp 45° diagonal white shine stripes
+      ctx.save();
+      ctx.beginPath();
+      ctx.rect(-hw, -hh, g.def.w, g.def.h);
+      ctx.clip();
+
+      ctx.strokeStyle = COLORS.glassShine;
+      ctx.lineWidth = 6;
+      ctx.beginPath();
+      ctx.moveTo(-hw - 16, -hh * 0.35);
+      ctx.lineTo(hw + 16, -hh * 0.35 - 28);
+      ctx.moveTo(-hw - 16, hh * 0.25);
+      ctx.lineTo(hw + 16, hh * 0.25 - 28);
+      ctx.stroke();
+
+      // Corner hairline cracks indicating fragility
+      ctx.strokeStyle = 'rgba(255, 255, 255, 0.9)';
+      ctx.lineWidth = 1.4;
+      ctx.beginPath();
+      ctx.moveTo(-hw, -hh + 14);
+      ctx.lineTo(-hw + 6, -hh + 22);
+      ctx.lineTo(-hw + 3, -hh + 30);
+      ctx.moveTo(hw, hh - 16);
+      ctx.lineTo(hw - 7, hh - 24);
+      ctx.lineTo(hw - 4, hh - 33);
+      ctx.stroke();
+      ctx.restore();
+
+      // Clean icy border
+      ctx.strokeStyle = COLORS.glassStroke;
+      ctx.lineWidth = 2;
+      ctx.strokeRect(-hw, -hh, g.def.w, g.def.h);
+      ctx.restore();
+    }
+  }
+
+  private drawSeesaws(ctx: CanvasRenderingContext2D, world: PhysicsWorld): void {
+    for (const ss of world.seesaws) {
+      ctx.save();
+      ctx.translate(ss.body.position.x, ss.body.position.y);
+      ctx.rotate(ss.body.angle);
+      const hw = ss.def.w * 0.5;
+      const hh = ss.def.h * 0.5;
+
+      ctx.fillStyle = COLORS.steelBody;
+      this.roundRect(ctx, -hw, -hh, ss.def.w, ss.def.h, 5);
+      ctx.fill();
+
+      // Center rivet hub (non-target mechanism only — complies with Iron Law 1!)
+      ctx.beginPath();
+      ctx.arc(0, 0, Math.max(7, hh + 2), 0, Math.PI * 2);
+      ctx.fillStyle = COLORS.pegOuter;
+      ctx.fill();
+      ctx.beginPath();
+      ctx.arc(0, 0, Math.max(4, hh - 1), 0, Math.PI * 2);
+      ctx.fillStyle = COLORS.pegMid;
+      ctx.fill();
+      ctx.restore();
+    }
+  }
+
+  private drawDynamicBlocks(
+    ctx: CanvasRenderingContext2D,
+    world: PhysicsWorld,
+    timeSec: number
+  ): void {
+    for (const body of world.dynamicBodies) {
+      const meta = world.dynamicMeta.get(body.id);
+      if (!meta || meta.shredded) continue;
+      if (body.bounds.max.y < -12) continue; // off-screen hopper blocks rendered via peeking UI
+
+      ctx.save();
+      ctx.translate(body.position.x, body.position.y);
+
+      // Deflection damped micro-wobble for hard_shell
+      let wobbleAngle = 0;
+      if (meta.wobbleTimer > 0) {
+        wobbleAngle = Math.sin(meta.wobbleTimer * 90) * 0.08 * (meta.wobbleTimer / 0.1);
+      }
+
+      // Rendering-only Zero-Clipping Squash & Stretch (never mutates collision geometry!)
+      const p = meta.lateralPressure;
+      const speed = Math.hypot(body.velocity.x, body.velocity.y);
+      if (p > 0.04) {
+        const sx = 1 - p * 0.06; // 0.94..1.0
+        const sy = 1 + p * 0.06; // 1.0..1.06
+        ctx.scale(sx, sy);
+      } else if (speed > 7.5 && meta.shape !== 'circle') {
+        // Brief velocity stretch up to 1.14x as sliced chunks shoot toward shredder
+        const velAngle = Math.atan2(body.velocity.y, body.velocity.x);
+        const stretch = 1 + Math.min(0.14, (speed - 7.5) * 0.012);
+        ctx.rotate(velAngle);
+        ctx.scale(stretch, 1 / Math.sqrt(stretch));
+        ctx.rotate(-velAngle);
+      }
+
+      ctx.rotate(body.angle + wobbleAngle);
+
+      if (meta.shape === 'circle' && meta.type === 'iron_core') {
+        this.drawIronBall(ctx, meta);
+      } else {
+        this.drawPolygonBlock(ctx, meta, timeSec);
+      }
+
+      ctx.restore();
+    }
+  }
+
+  private drawIronBall(ctx: CanvasRenderingContext2D, meta: SliceBodyMeta): void {
+    const r = meta.radius;
+    // Pure white outer stroke prevents blending into dark ramps (Scheme 4 spec)
+    ctx.beginPath();
+    ctx.arc(0, 0, r + 2.5, 0, Math.PI * 2);
+    ctx.fillStyle = COLORS.ironStroke;
+    ctx.fill();
+
+    // Heavy iron sphere body (#2B313C)
+    ctx.beginPath();
+    ctx.arc(0, 0, r, 0, Math.PI * 2);
+    ctx.fillStyle = COLORS.ironFill;
+    ctx.fill();
+
+    // Subtle lower metallic rim shading
+    ctx.beginPath();
+    ctx.arc(2, 2, r * 0.82, 0.3, Math.PI * 0.95);
+    ctx.strokeStyle = 'rgba(255,255,255,0.08)';
+    ctx.lineWidth = 3;
+    ctx.stroke();
+
+    // Top-left double specular dots (exact match to visual_ref_1.png)
+    ctx.fillStyle = COLORS.ironHighlight;
+    ctx.beginPath();
+    ctx.ellipse(-r * 0.36, -r * 0.36, r * 0.24, r * 0.14, -Math.PI / 4, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.beginPath();
+    ctx.arc(-r * 0.14, -r * 0.58, r * 0.08, 0, Math.PI * 2);
+    ctx.fill();
+  }
+
+  private drawPolygonBlock(
+    ctx: CanvasRenderingContext2D,
+    meta: SliceBodyMeta,
+    _timeSec: number
+  ): void {
+    const verts = meta.localVertices;
+    if (verts.length < 3) return;
+
+    this.traceLocalVertices(ctx, verts);
+
+    if (meta.flashTimer > 0) {
+      // 30ms pure white hit-flash on slice!
+      ctx.fillStyle = '#FFFFFF';
+      ctx.fill();
+    } else if (meta.type === 'hard_shell') {
+      // Unsliceable hard shell: 5px dark gray frame + light gray diagonal hatch (NO yellow!)
+      ctx.fillStyle = COLORS.hardShellFill;
+      ctx.fill();
+
+      ctx.save();
+      ctx.clip();
+      ctx.strokeStyle = COLORS.hardShellHatch;
+      ctx.lineWidth = 4;
+      for (let d = -160; d <= 160; d += 14) {
+        ctx.beginPath();
+        ctx.moveTo(d, -120);
+        ctx.lineTo(d + 120, 120);
+        ctx.stroke();
+      }
+      ctx.restore();
+
+      this.traceLocalVertices(ctx, verts);
+      ctx.strokeStyle = COLORS.hardShellFrame;
+      ctx.lineWidth = 5;
+      ctx.lineJoin = 'round';
+      ctx.stroke();
+    } else if (meta.type === 'frozen_shell') {
+      // 2-hit ice crust block
+      ctx.fillStyle = COLORS.frozenOuter;
+      ctx.fill();
+      ctx.save();
+      ctx.scale(0.74, 0.74);
+      this.traceLocalVertices(ctx, verts);
+      ctx.fillStyle = COLORS.frozenInner;
+      ctx.fill();
+      ctx.restore();
+
+      if (meta.cracks > 0) {
+        ctx.strokeStyle = '#FFFFFF';
+        ctx.lineWidth = 2.5;
+        ctx.beginPath();
+        ctx.moveTo(-14, -10);
+        ctx.lineTo(2, 0);
+        ctx.lineTo(15, -8);
+        ctx.moveTo(2, 0);
+        ctx.lineTo(-6, 14);
+        ctx.stroke();
+      }
+    } else {
+      // Pure solid Voodoo Scheme 4 color — NO outer stroke so sliced clusters stay razor clean!
+      ctx.fillStyle = meta.colors[0];
+      ctx.fill();
+
+      // Multi-layer / sandwiched block: concentric 0.6x high-contrast bright inner core
+      if (meta.type === 'multi_layer' && meta.colors[1]) {
+        ctx.save();
+        ctx.scale(0.62, 0.56);
+        this.traceLocalVertices(ctx, verts);
+        ctx.fillStyle = meta.colors[1];
+        ctx.fill();
+        ctx.restore();
+      } else if (meta.type === 'jelly') {
+        // Subtle glossy top-left inner glint for jelly feel without adding border noise
+        ctx.save();
+        ctx.clip();
+        ctx.fillStyle = 'rgba(255, 255, 255, 0.18)';
+        ctx.fillRect(-120, -120, 240, 125);
+        ctx.restore();
+      }
+    }
+
+    // Fresh cut edge: 3px crisp pure-white highlight fading out over 0.22s
+    if (meta.freshCutEdge && meta.freshCutEdge.timer > 0) {
+      const alpha = Math.min(1, meta.freshCutEdge.timer / 0.22);
+      ctx.save();
+      ctx.strokeStyle = `rgba(255, 255, 255, ${alpha.toFixed(3)})`;
+      ctx.lineWidth = 3.5;
+      ctx.lineCap = 'round';
+      ctx.beginPath();
+      ctx.moveTo(meta.freshCutEdge.a.x, meta.freshCutEdge.a.y);
+      ctx.lineTo(meta.freshCutEdge.b.x, meta.freshCutEdge.b.y);
+      ctx.stroke();
+      ctx.restore();
+    }
+  }
+
+  private drawPegs(ctx: CanvasRenderingContext2D, world: PhysicsWorld): void {
+    for (const peg of world.pegs) {
+      const { x, y, r } = peg.def;
+      ctx.save();
+      ctx.translate(x, y);
+
+      // Subtle expanding load stress ring when bearing upper weight
+      if (peg.loadPulse > 0.08) {
+        ctx.beginPath();
+        ctx.arc(0, 0, r + 3 + peg.loadPulse * 3.5, 0, Math.PI * 2);
+        ctx.strokeStyle = `rgba(142, 153, 168, ${(0.35 * peg.loadPulse).toFixed(3)})`;
+        ctx.lineWidth = 1.5;
+        ctx.stroke();
+      }
+
+      // 3 concentric rings (#8E99A8 -> #D9DFE8 -> #FFFFFF highlight)
+      ctx.beginPath();
+      ctx.arc(0, 0, r, 0, Math.PI * 2);
+      ctx.fillStyle = COLORS.pegOuter;
+      ctx.fill();
+
+      ctx.beginPath();
+      ctx.arc(0, 0, r * 0.72, 0, Math.PI * 2);
+      ctx.fillStyle = COLORS.pegMid;
+      ctx.fill();
+
+      ctx.beginPath();
+      ctx.arc(-r * 0.24, -r * 0.24, r * 0.26, 0, Math.PI * 2);
+      ctx.fillStyle = COLORS.pegHighlight;
+      ctx.fill();
+
+      ctx.restore();
+    }
+  }
+
+  private drawSteelPlates(ctx: CanvasRenderingContext2D, world: PhysicsWorld): void {
+    for (const plate of world.steelPlates) {
+      ctx.save();
+      ctx.translate(plate.body.position.x, plate.body.position.y);
+      ctx.rotate(plate.body.angle);
+
+      const { w, h } = plate.def;
+      const hw = w * 0.5;
+      const hh = h * 0.5;
+
+      // Steel main body #323A46
+      ctx.fillStyle = plate.sparkFlash > 0 ? '#4E5868' : COLORS.steelBody;
+      this.roundRect(ctx, -hw, -hh, w, h, 3);
+      ctx.fill();
+
+      // Clip and draw 45° yellow/black caution stripes on BOTH ends (exact Scheme 4 spec)
+      ctx.save();
+      this.roundRect(ctx, -hw, -hh, w, h, 3);
+      ctx.clip();
+
+      const isHorizontal = w >= h;
+      const capLen = Math.min(22, (isHorizontal ? w : h) * 0.28);
+
+      const drawCautionCap = (rx: number, ry: number, rw: number, rh: number) => {
+        ctx.save();
+        ctx.beginPath();
+        ctx.rect(rx, ry, rw, rh);
+        ctx.clip();
+        ctx.fillStyle = COLORS.cautionYellow;
+        ctx.fillRect(rx, ry, rw, rh);
+        ctx.strokeStyle = COLORS.steelDark;
+        ctx.lineWidth = 5;
+        for (let d = -60; d <= 120; d += 11) {
+          ctx.beginPath();
+          ctx.moveTo(rx + d, ry - 10);
+          ctx.lineTo(rx + d - 40, ry + rh + 10);
+          ctx.stroke();
+        }
+        ctx.restore();
+      };
+
+      if (isHorizontal) {
+        drawCautionCap(-hw, -hh, capLen, h);
+        drawCautionCap(hw - capLen, -hh, capLen, h);
+      } else {
+        drawCautionCap(-hw, -hh, w, capLen);
+        drawCautionCap(-hw, hh - capLen, w, capLen);
+      }
+
+      ctx.restore();
+      ctx.restore();
+    }
+  }
+
+  private drawSqueezeWalls(ctx: CanvasRenderingContext2D, world: PhysicsWorld): void {
+    for (const sw of world.squeezeWalls) {
+      const { def } = sw;
+      // 1px high-frequency visual tremor ONLY when pressurized (zero physics jitter!)
+      const tremorX = sw.pressurized ? Math.sin(sw.tremorPhase) * 1.1 : 0;
+
+      ctx.save();
+      ctx.translate(sw.body.position.x + tremorX, sw.body.position.y);
+      ctx.rotate(sw.body.angle);
+
+      const hw = def.w * 0.5;
+      const hh = def.h * 0.5;
+
+      // Hydraulic piston shaft extending off to the outer screen wall
+      const shaftW = 180;
+      const shaftH = Math.min(82, def.h * 0.42);
+      const shaftX = def.side === 'left' ? -hw - shaftW + 2 : hw - 2;
+      ctx.fillStyle = '#3B4453';
+      ctx.fillRect(shaftX, -shaftH * 0.5, shaftW, shaftH);
+
+      // Darker piston collar
+      ctx.fillStyle = COLORS.steelDark;
+      ctx.fillRect(def.side === 'left' ? -hw - 12 : hw, -shaftH * 0.5 - 4, 12, shaftH + 8);
+
+      // Main pressing face plate (#323A46)
+      ctx.fillStyle = COLORS.steelBody;
+      this.roundRect(ctx, -hw, -hh, def.w, def.h, 4);
+      ctx.fill();
+
+      // Status accent strip along pushing face
+      const statusColor = !sw.active
+        ? '#7A8596'
+        : sw.pressurized
+        ? COLORS.hydraulicPaused
+        : COLORS.hydraulicActive;
+      ctx.fillStyle = statusColor;
+      const faceX = def.side === 'left' ? hw - 4 : -hw;
+      ctx.fillRect(faceX, -hh + 10, 4, def.h - 20);
+
+      // Double neon directional chevrons (>> or <<) — keep visible inside screen even near edge!
+      ctx.strokeStyle = statusColor;
+      ctx.lineWidth = 4;
+      ctx.lineCap = 'round';
+      ctx.lineJoin = 'round';
+      const dir = def.side === 'left' ? 1 : -1;
+      const animShift = sw.active && !sw.pressurized ? (sw.arrowPhase - 0.5) * 6 * dir : 0;
+      const spaceOutside =
+        def.side === 'left' ? sw.body.position.x - hw : WORLD_WIDTH - (sw.body.position.x + hw);
+      const drawOnFace = spaceOutside < 34;
+      const baseX = drawOnFace
+        ? animShift * 0.5
+        : (def.side === 'left' ? -hw - Math.min(38, spaceOutside * 0.5) : hw + Math.min(38, spaceOutside * 0.5)) +
+          animShift;
+
+      const chevOffsets = drawOnFace ? [-4, 4] : [-10, 5];
+      const chevH = drawOnFace ? 9 : 13;
+      const chevW = drawOnFace ? 5 : 7;
+      for (const offset of chevOffsets) {
+        const cx = baseX + offset * dir;
+        ctx.beginPath();
+        ctx.moveTo(cx - chevW * dir, -chevH);
+        ctx.lineTo(cx + (chevW - 1) * dir, 0);
+        ctx.lineTo(cx - chevW * dir, chevH);
+        ctx.stroke();
+      }
+
+      ctx.restore();
+    }
+  }
+
+  private drawShredder(ctx: CanvasRenderingContext2D, shredder: ShredderSystem): void {
+    const cx = WORLD_WIDTH * 0.5;
+    const cy = SHREDDER_TOP_Y + 26 + shredder.bounceY;
+    const drumW = 148;
+    const drumH = 44;
+
+    ctx.save();
+    ctx.translate(cx, cy);
+    ctx.rotate(shredder.rattleAngle);
+
+    // Inner dark chute cavity
+    ctx.fillStyle = '#1B2028';
+    ctx.fillRect(-drumW * 0.5, -drumH * 0.5, drumW, drumH);
+
+    // Spinning metallic sawtooth rows (top & bottom rollers)
+    const toothCount = 7;
+    const spacing = drumW / toothCount;
+    const shift = ((shredder.gearAngle * 14) % spacing + spacing) % spacing;
+
+    ctx.fillStyle = '#CFD6E0';
+    for (let i = -1; i <= toothCount + 1; i++) {
+      const tx = -drumW * 0.5 + i * spacing + shift;
+      if (tx < -drumW * 0.5 - 6 || tx > drumW * 0.5 + 6) continue;
+      // Top teeth pointing down
+      ctx.beginPath();
+      ctx.moveTo(tx - 6, -drumH * 0.5);
+      ctx.lineTo(tx, -drumH * 0.5 + 11);
+      ctx.lineTo(tx + 6, -drumH * 0.5);
+      ctx.closePath();
+      ctx.fill();
+
+      // Bottom teeth pointing up
+      const bx = -drumW * 0.5 + i * spacing + (spacing - shift);
+      if (bx >= -drumW * 0.5 - 6 && bx <= drumW * 0.5 + 6) {
+        ctx.beginPath();
+        ctx.moveTo(bx - 6, drumH * 0.5);
+        ctx.lineTo(bx, drumH * 0.5 - 11);
+        ctx.lineTo(bx + 6, drumH * 0.5);
+        ctx.closePath();
+        ctx.fill();
+      }
+    }
+
+    // Center rotating axle bar with metallic sheen
+    const grad = ctx.createLinearGradient(0, -14, 0, 14);
+    grad.addColorStop(0, '#3D4655');
+    grad.addColorStop(0.5, '#252B36');
+    grad.addColorStop(1, '#3D4655');
+    ctx.fillStyle = grad;
+    ctx.fillRect(-drumW * 0.5, -12, drumW, 24);
+
+    // Left & Right heavy side housings (exact match to visual_ref_0.png)
+    ctx.fillStyle = COLORS.steelBody;
+    this.roundRect(ctx, -drumW * 0.5 - 28, -drumH * 0.5 - 6, 30, drumH + 12, 6);
+    ctx.fill();
+    this.roundRect(ctx, drumW * 0.5 - 2, -drumH * 0.5 - 6, 30, drumH + 12, 6);
+    ctx.fill();
+
+    // Housing highlight bars
+    ctx.fillStyle = '#4B5566';
+    ctx.fillRect(-drumW * 0.5 - 24, -drumH * 0.5, 22, 8);
+    ctx.fillRect(drumW * 0.5 + 2, -drumH * 0.5, 22, 8);
+
+    ctx.restore();
+  }
+
+  private drawHopperIndicator(ctx: CanvasRenderingContext2D, hopper: HopperTracker): void {
+    if (!hopper.hasHopper && hopper.offscreenCount <= 0) return;
+
+    // Draw top-edge peeking colorful blocks (12% peek for overhead pressure feel)
+    if (hopper.offscreenCount > 0) {
+      ctx.save();
+      for (const b of hopper.peekingBlocks) {
+        ctx.save();
+        ctx.translate(b.x, b.peekPx - 12);
+        ctx.rotate(b.angle);
+        ctx.fillStyle = b.color;
+        ctx.fillRect(-b.w * 0.5, -8, b.w, 20);
+        ctx.restore();
+      }
+      ctx.restore();
+    }
+
+    if (hopper.offscreenCount <= 0) return;
+
+    // Top dark pill `▼ N` with elastic 1.15x drop bounce & jam breathing pulse
+    const jamScale = hopper.jamPulse > 0 ? 1 + Math.sin(hopper.jamPulse) * 0.06 : 1;
+    const scale = hopper.pillScale * jamScale;
+
+    ctx.save();
+    ctx.translate(WORLD_WIDTH * 0.5, 22);
+    ctx.scale(scale, scale);
+
+    ctx.fillStyle = hopper.jamPulse > 0 ? '#D92D20' : COLORS.hudDark;
+    this.roundRect(ctx, -40, -14, 80, 28, 14);
+    ctx.fill();
+
+    ctx.fillStyle = '#FFFFFF';
+    ctx.font = '800 15px "Inter", system-ui, sans-serif';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText(`▼ ${hopper.offscreenCount}`, 0, 0.5);
+    ctx.restore();
+  }
+
+  private drawTutorialGuide(
+    ctx: CanvasRenderingContext2D,
+    guide: TutorialGuideDef,
+    timeSec: number,
+    lang: 'en' | 'zh'
+  ): void {
+    const { from, to } = guide;
+    const cycle = (timeSec * 0.72) % 1;
+    // Ease out sweep across the cut path
+    const moveT = cycle < 0.75 ? easeInOutCubic(cycle / 0.75) : 1;
+    const handX = from.x + (to.x - from.x) * moveT;
+    const handY = from.y + (to.y - from.y) * moveT;
+    const fadeAlpha = cycle > 0.85 ? 1 - (cycle - 0.85) / 0.15 : 1;
+
+    ctx.save();
+    // Pulsing dashed target slash line
+    ctx.strokeStyle = 'rgba(30, 36, 48, 0.45)';
+    ctx.lineWidth = 4;
+    ctx.lineCap = 'round';
+    ctx.setLineDash([10, 8]);
+    ctx.lineDashOffset = -timeSec * 36;
+    ctx.beginPath();
+    ctx.moveTo(from.x, from.y);
+    ctx.lineTo(to.x, to.y);
+    ctx.stroke();
+
+    // Glowing gold accent overlay
+    ctx.strokeStyle = COLORS.bladeGlow;
+    ctx.lineWidth = 2.5;
+    ctx.beginPath();
+    ctx.moveTo(from.x, from.y);
+    ctx.lineTo(handX, handY);
+    ctx.stroke();
+    ctx.setLineDash([]);
+
+    // Start & end target dots
+    ctx.fillStyle = COLORS.hudDark;
+    ctx.beginPath();
+    ctx.arc(from.x, from.y, 5, 0, Math.PI * 2);
+    ctx.arc(to.x, to.y, 5, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Animated pointer finger / slice cursor puck
+    ctx.globalAlpha = fadeAlpha;
+    ctx.translate(handX, handY);
+    ctx.fillStyle = '#FFFFFF';
+    ctx.shadowColor = 'rgba(30, 36, 48, 0.25)';
+    ctx.shadowBlur = 10;
+    ctx.beginPath();
+    ctx.arc(0, 0, 15, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.shadowBlur = 0;
+
+    ctx.strokeStyle = COLORS.orange;
+    ctx.lineWidth = 3;
+    ctx.stroke();
+
+    // Hand emoji / icon inside puck
+    ctx.font = '16px system-ui, sans-serif';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText('👆', 0, 2);
+    ctx.restore();
+
+    // Floating onboarding callout banner
+    const text = lang === 'zh' ? guide.calloutTextZh : guide.calloutTextEn;
+    if (text) {
+      const cx = guide.calloutPos?.x ?? WORLD_WIDTH * 0.5;
+      const cy = guide.calloutPos?.y ?? Math.max(92, Math.min(from.y, to.y) - 62);
+      ctx.save();
+      ctx.font = '700 13px "Inter", "PingFang SC", system-ui, sans-serif';
+      const w = Math.min(WORLD_WIDTH - 36, ctx.measureText(text).width + 32);
+      const h = 34;
+
+      ctx.fillStyle = 'rgba(35, 41, 51, 0.92)';
+      this.roundRect(ctx, cx - w * 0.5, cy - h * 0.5, w, h, 17);
+      ctx.fill();
+
+      ctx.fillStyle = '#FFFFFF';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(text, cx, cy + 0.5);
+      ctx.restore();
+    }
+  }
+
+  /**
+   * Animated aiming beam with real-time steel-plate truncation in crimson red
+   */
+  private drawAimBeam(ctx: CanvasRenderingContext2D, state: RenderState): void {
+    const start = state.dragStart!;
+    const end = state.dragEnd!;
+    if (Math.hypot(end.x - start.x, end.y - start.y) < 6) return;
+
+    const steelHit = state.laserArmed
+      ? null
+      : raycastSteelPlates(start, end, state.world.steelPlates);
+    const activeEnd = steelHit ? steelHit.point : end;
+
+    ctx.save();
+    ctx.lineCap = 'round';
+
+    // Glow halo
+    ctx.strokeStyle = state.laserArmed
+      ? 'rgba(255, 30, 142, 0.4)'
+      : 'rgba(255, 224, 71, 0.45)';
+    ctx.lineWidth = state.laserArmed ? 11 : 8;
+    ctx.beginPath();
+    ctx.moveTo(start.x, start.y);
+    ctx.lineTo(activeEnd.x, activeEnd.y);
+    ctx.stroke();
+
+    // Animated flowing dashed beam core
+    ctx.strokeStyle = state.laserArmed ? '#FF1E8E' : '#232933';
+    ctx.lineWidth = 3;
+    ctx.setLineDash([10, 8]);
+    ctx.lineDashOffset = -state.timeSec * 85;
+    ctx.beginPath();
+    ctx.moveTo(start.x, start.y);
+    ctx.lineTo(activeEnd.x, activeEnd.y);
+    ctx.stroke();
+
+    // Blocked segment past steel plate turns dark crimson + X stop marker
+    if (steelHit) {
+      ctx.strokeStyle = 'rgba(255, 59, 48, 0.72)';
+      ctx.lineWidth = 2.5;
+      ctx.setLineDash([5, 6]);
+      ctx.beginPath();
+      ctx.moveTo(steelHit.point.x, steelHit.point.y);
+      ctx.lineTo(end.x, end.y);
+      ctx.stroke();
+      ctx.setLineDash([]);
+
+      // Red X stop reticle at steel collision point
+      ctx.translate(steelHit.point.x, steelHit.point.y);
+      ctx.fillStyle = COLORS.blockedRed;
+      ctx.beginPath();
+      ctx.arc(0, 0, 10, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.strokeStyle = '#FFFFFF';
+      ctx.lineWidth = 2.5;
+      ctx.beginPath();
+      ctx.moveTo(-4, -4);
+      ctx.lineTo(4, 4);
+      ctx.moveTo(4, -4);
+      ctx.lineTo(-4, 4);
+      ctx.stroke();
+    } else {
+      ctx.setLineDash([]);
+      // Start & end precision handles
+      ctx.fillStyle = state.laserArmed ? COLORS.laserGlow : COLORS.bladeGlow;
+      ctx.beginPath();
+      ctx.arc(start.x, start.y, 4.5, 0, Math.PI * 2);
+      ctx.arc(activeEnd.x, activeEnd.y, 5.5, 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    ctx.restore();
+  }
+
+  /**
+   * 0.08s ultra-fast tapered blade slash arc (#FFFFFF core + skin/laser glow)
+   */
+  private drawSlashEffects(ctx: CanvasRenderingContext2D, effects: SlashEffect[]): void {
+    for (const fx of effects) {
+      const t = Math.max(0, fx.timer / fx.duration);
+      const dx = fx.end.x - fx.start.x;
+      const dy = fx.end.y - fx.start.y;
+      const len = Math.max(1, Math.hypot(dx, dy));
+      const nx = -dy / len;
+      const ny = dx / len;
+      const midX = (fx.start.x + fx.end.x) * 0.5;
+      const midY = (fx.start.y + fx.end.y) * 0.5;
+
+      const glowW = (fx.isLaser ? 13 : 9) * t;
+      const coreW = (fx.isLaser ? 5 : 3.5) * t;
+
+      ctx.save();
+      ctx.globalAlpha = Math.min(1, t * 1.4);
+
+      // Outer tapered glow diamond
+      ctx.fillStyle = fx.isLaser ? COLORS.laserGlow : fx.trailColor;
+      ctx.beginPath();
+      ctx.moveTo(fx.start.x, fx.start.y);
+      ctx.lineTo(midX + nx * glowW, midY + ny * glowW);
+      ctx.lineTo(fx.end.x, fx.end.y);
+      ctx.lineTo(midX - nx * glowW, midY - ny * glowW);
+      ctx.closePath();
+      ctx.fill();
+
+      // Pure white razor core
+      ctx.fillStyle = COLORS.bladeCore;
+      ctx.beginPath();
+      ctx.moveTo(fx.start.x, fx.start.y);
+      ctx.lineTo(midX + nx * coreW, midY + ny * coreW);
+      ctx.lineTo(fx.end.x, fx.end.y);
+      ctx.lineTo(midX - nx * coreW, midY - ny * coreW);
+      ctx.closePath();
+      ctx.fill();
+
+      ctx.restore();
+    }
+  }
+
+  private drawBlowerWind(
+    ctx: CanvasRenderingContext2D,
+    timer: number,
+    timeSec: number
+  ): void {
+    const alpha = Math.min(0.45, timer * 0.9);
+    ctx.save();
+    ctx.strokeStyle = `rgba(0, 212, 255, ${alpha.toFixed(3)})`;
+    ctx.lineWidth = 3;
+    ctx.lineCap = 'round';
+    for (let i = 0; i < 8; i++) {
+      const x = 60 + ((i * 45 + Math.sin(timeSec * 12 + i) * 18) % (WORLD_WIDTH - 120));
+      const y = ((timeSec * 720 + i * 95) % (WORLD_HEIGHT - 120)) + 20;
+      ctx.beginPath();
+      ctx.moveTo(x, y);
+      ctx.lineTo(x + Math.sin(timeSec * 18 + i) * 8, y + 55);
+      ctx.stroke();
+    }
+    ctx.restore();
+  }
+
+  private drawDebugOverlay(ctx: CanvasRenderingContext2D, world: PhysicsWorld): void {
+    ctx.save();
+    ctx.lineWidth = 1;
+    for (const body of world.dynamicBodies) {
+      ctx.strokeStyle = body.isSleeping ? 'rgba(0, 170, 80, 0.7)' : 'rgba(255, 59, 48, 0.85)';
+      this.traceBodyVertices(ctx, body.vertices);
+      ctx.stroke();
+
+      // Centroid + velocity vector
+      ctx.fillStyle = '#000000';
+      ctx.fillRect(body.position.x - 1.5, body.position.y - 1.5, 3, 3);
+      ctx.strokeStyle = '#007AFF';
+      ctx.beginPath();
+      ctx.moveTo(body.position.x, body.position.y);
+      ctx.lineTo(body.position.x + body.velocity.x * 8, body.position.y + body.velocity.y * 8);
+      ctx.stroke();
+    }
+
+    // Squeeze wall pressure readout
+    ctx.font = '700 10px monospace';
+    ctx.fillStyle = '#1E2430';
+    world.squeezeWalls.forEach((sw, idx) => {
+      ctx.fillText(
+        `SW${idx} P:${sw.pressure.toFixed(1)}/${sw.def.maxPressure} ${sw.pressurized ? 'HOLD' : 'PUSH'}`,
+        10,
+        118 + idx * 14
+      );
+    });
+    ctx.restore();
+  }
+
+  private traceBodyVertices(ctx: CanvasRenderingContext2D, verts: Vec2[]): void {
+    ctx.beginPath();
+    for (let i = 0; i < verts.length; i++) {
+      if (i === 0) ctx.moveTo(verts[i].x, verts[i].y);
+      else ctx.lineTo(verts[i].x, verts[i].y);
+    }
+    ctx.closePath();
+  }
+
+  private traceLocalVertices(ctx: CanvasRenderingContext2D, verts: Vec2[]): void {
+    ctx.beginPath();
+    for (let i = 0; i < verts.length; i++) {
+      if (i === 0) ctx.moveTo(verts[i].x, verts[i].y);
+      else ctx.lineTo(verts[i].x, verts[i].y);
+    }
+    ctx.closePath();
+  }
+
+  private roundRect(
+    ctx: CanvasRenderingContext2D,
+    x: number,
+    y: number,
+    w: number,
+    h: number,
+    r: number
+  ): void {
+    const cr = Math.min(r, w * 0.5, h * 0.5);
+    ctx.beginPath();
+    ctx.moveTo(x + cr, y);
+    ctx.lineTo(x + w - cr, y);
+    ctx.quadraticCurveTo(x + w, y, x + w, y + cr);
+    ctx.lineTo(x + w, y + h - cr);
+    ctx.quadraticCurveTo(x + w, y + h, x + w - cr, y + h);
+    ctx.lineTo(x + cr, y + h);
+    ctx.quadraticCurveTo(x, y + h, x, y + h - cr);
+    ctx.lineTo(x, y + cr);
+    ctx.quadraticCurveTo(x, y, x + cr, y);
+    ctx.closePath();
+  }
+}
+
+function easeInOutCubic(t: number): number {
+  return t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+}

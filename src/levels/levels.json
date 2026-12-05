@@ -1,0 +1,9243 @@
+[
+  {
+    "id": 1,
+    "name": "甜蜜高塔初体验",
+    "difficulty": "normal",
+    "archetype": "avalanche",
+    "maxCuts": 2,
+    "winPercent": 90,
+    "hopperHeight": 0,
+    "hintText": "沿虚线斜切底座蛋糕，看整座甜品塔倾泻雪崩！",
+    "designNotes": {
+      "intendedSolution": "第1刀沿约28°–32°斜线切穿底层宽蛋糕b1（从左上向右下伐木式斜切）。右侧悬挑块失去支撑直接掉落，同时在b1上切出倾斜滑面，导致上方17块马卡龙与蛋糕塔重心失衡，整座高塔顺势向右倾倒并全部滑入底部粉碎机。保留第2刀作为新手容错刀。",
+      "nearMissDesign": "新手教学关几乎零卡关风险；若玩家切得过于水平仅削掉边缘一小角，剩余高塔会剧烈摇晃并露出明显倾斜趋势，引导玩家补切第2刀完成倾倒。",
+      "monetizationHook": "前5关处于插屏广告保护期，不弹插屏；重点通过1刀清屏18块的高密度爆汁正反馈建立次留核心钩子。"
+    },
+    "staticWalls": [
+      {
+        "x": 210,
+        "y": 540,
+        "w": 76,
+        "h": 16,
+        "angleDeg": 0,
+        "friction": 0.04,
+        "role": "pedestal"
+      },
+      {
+        "x": 34,
+        "y": 620,
+        "w": 96,
+        "h": 14,
+        "angleDeg": 32,
+        "friction": 0.03,
+        "role": "funnel"
+      },
+      {
+        "x": 386,
+        "y": 620,
+        "w": 96,
+        "h": 14,
+        "angleDeg": -32,
+        "friction": 0.03,
+        "role": "funnel"
+      }
+    ],
+    "steelPlates": [],
+    "glassWalls": [],
+    "pegs": [],
+    "seesaws": [],
+    "squeezeWalls": [],
+    "objects": [
+      {
+        "id": "b1",
+        "type": "multi_layer",
+        "shape": "rect",
+        "x": 210,
+        "y": 509,
+        "w": 220,
+        "h": 44,
+        "r": 0,
+        "angleDeg": 0,
+        "density": 0.0022,
+        "friction": 0.32,
+        "restitution": 0.015,
+        "isTarget": true,
+        "theme": "cake",
+        "layers": [
+          "#FDEBD0",
+          "#F1948A"
+        ]
+      },
+      {
+        "id": "b2",
+        "type": "sliceable",
+        "shape": "rect",
+        "x": 136.5,
+        "y": 469,
+        "w": 48,
+        "h": 34,
+        "r": 0,
+        "angleDeg": 0,
+        "density": 0.002,
+        "friction": 0.3,
+        "restitution": 0.015,
+        "isTarget": true,
+        "theme": "macaron",
+        "layers": [
+          "#FF9FF3"
+        ]
+      },
+      {
+        "id": "b3",
+        "type": "sliceable",
+        "shape": "rect",
+        "x": 185.5,
+        "y": 469,
+        "w": 48,
+        "h": 34,
+        "r": 0,
+        "angleDeg": 0,
+        "density": 0.002,
+        "friction": 0.3,
+        "restitution": 0.015,
+        "isTarget": true,
+        "theme": "macaron",
+        "layers": [
+          "#FECA57"
+        ]
+      },
+      {
+        "id": "b4",
+        "type": "sliceable",
+        "shape": "rect",
+        "x": 234.5,
+        "y": 469,
+        "w": 48,
+        "h": 34,
+        "r": 0,
+        "angleDeg": 0,
+        "density": 0.002,
+        "friction": 0.3,
+        "restitution": 0.015,
+        "isTarget": true,
+        "theme": "macaron",
+        "layers": [
+          "#48DBFB"
+        ]
+      },
+      {
+        "id": "b5",
+        "type": "sliceable",
+        "shape": "rect",
+        "x": 283.5,
+        "y": 469,
+        "w": 48,
+        "h": 34,
+        "r": 0,
+        "angleDeg": 0,
+        "density": 0.002,
+        "friction": 0.3,
+        "restitution": 0.015,
+        "isTarget": true,
+        "theme": "macaron",
+        "layers": [
+          "#1DD1A1"
+        ]
+      },
+      {
+        "id": "b6",
+        "type": "sliceable",
+        "shape": "rect",
+        "x": 136.5,
+        "y": 434,
+        "w": 48,
+        "h": 34,
+        "r": 0,
+        "angleDeg": 0,
+        "density": 0.002,
+        "friction": 0.3,
+        "restitution": 0.015,
+        "isTarget": true,
+        "theme": "macaron",
+        "layers": [
+          "#1DD1A1"
+        ]
+      },
+      {
+        "id": "b7",
+        "type": "sliceable",
+        "shape": "rect",
+        "x": 185.5,
+        "y": 434,
+        "w": 48,
+        "h": 34,
+        "r": 0,
+        "angleDeg": 0,
+        "density": 0.002,
+        "friction": 0.3,
+        "restitution": 0.015,
+        "isTarget": true,
+        "theme": "macaron",
+        "layers": [
+          "#FF9FF3"
+        ]
+      },
+      {
+        "id": "b8",
+        "type": "sliceable",
+        "shape": "rect",
+        "x": 234.5,
+        "y": 434,
+        "w": 48,
+        "h": 34,
+        "r": 0,
+        "angleDeg": 0,
+        "density": 0.002,
+        "friction": 0.3,
+        "restitution": 0.015,
+        "isTarget": true,
+        "theme": "macaron",
+        "layers": [
+          "#FECA57"
+        ]
+      },
+      {
+        "id": "b9",
+        "type": "sliceable",
+        "shape": "rect",
+        "x": 283.5,
+        "y": 434,
+        "w": 48,
+        "h": 34,
+        "r": 0,
+        "angleDeg": 0,
+        "density": 0.002,
+        "friction": 0.3,
+        "restitution": 0.015,
+        "isTarget": true,
+        "theme": "macaron",
+        "layers": [
+          "#48DBFB"
+        ]
+      },
+      {
+        "id": "b10",
+        "type": "sliceable",
+        "shape": "rect",
+        "x": 136.5,
+        "y": 399,
+        "w": 48,
+        "h": 34,
+        "r": 0,
+        "angleDeg": 0,
+        "density": 0.002,
+        "friction": 0.3,
+        "restitution": 0.015,
+        "isTarget": true,
+        "theme": "macaron",
+        "layers": [
+          "#48DBFB"
+        ]
+      },
+      {
+        "id": "b11",
+        "type": "sliceable",
+        "shape": "rect",
+        "x": 185.5,
+        "y": 399,
+        "w": 48,
+        "h": 34,
+        "r": 0,
+        "angleDeg": 0,
+        "density": 0.002,
+        "friction": 0.3,
+        "restitution": 0.015,
+        "isTarget": true,
+        "theme": "macaron",
+        "layers": [
+          "#1DD1A1"
+        ]
+      },
+      {
+        "id": "b12",
+        "type": "sliceable",
+        "shape": "rect",
+        "x": 234.5,
+        "y": 399,
+        "w": 48,
+        "h": 34,
+        "r": 0,
+        "angleDeg": 0,
+        "density": 0.002,
+        "friction": 0.3,
+        "restitution": 0.015,
+        "isTarget": true,
+        "theme": "macaron",
+        "layers": [
+          "#FF9FF3"
+        ]
+      },
+      {
+        "id": "b13",
+        "type": "sliceable",
+        "shape": "rect",
+        "x": 283.5,
+        "y": 399,
+        "w": 48,
+        "h": 34,
+        "r": 0,
+        "angleDeg": 0,
+        "density": 0.002,
+        "friction": 0.3,
+        "restitution": 0.015,
+        "isTarget": true,
+        "theme": "macaron",
+        "layers": [
+          "#FECA57"
+        ]
+      },
+      {
+        "id": "b14",
+        "type": "sliceable",
+        "shape": "rect",
+        "x": 136.5,
+        "y": 364,
+        "w": 48,
+        "h": 34,
+        "r": 0,
+        "angleDeg": 0,
+        "density": 0.002,
+        "friction": 0.3,
+        "restitution": 0.015,
+        "isTarget": true,
+        "theme": "macaron",
+        "layers": [
+          "#FECA57"
+        ]
+      },
+      {
+        "id": "b15",
+        "type": "sliceable",
+        "shape": "rect",
+        "x": 185.5,
+        "y": 364,
+        "w": 48,
+        "h": 34,
+        "r": 0,
+        "angleDeg": 0,
+        "density": 0.002,
+        "friction": 0.3,
+        "restitution": 0.015,
+        "isTarget": true,
+        "theme": "macaron",
+        "layers": [
+          "#48DBFB"
+        ]
+      },
+      {
+        "id": "b16",
+        "type": "sliceable",
+        "shape": "rect",
+        "x": 234.5,
+        "y": 364,
+        "w": 48,
+        "h": 34,
+        "r": 0,
+        "angleDeg": 0,
+        "density": 0.002,
+        "friction": 0.3,
+        "restitution": 0.015,
+        "isTarget": true,
+        "theme": "macaron",
+        "layers": [
+          "#1DD1A1"
+        ]
+      },
+      {
+        "id": "b17",
+        "type": "sliceable",
+        "shape": "rect",
+        "x": 283.5,
+        "y": 364,
+        "w": 48,
+        "h": 34,
+        "r": 0,
+        "angleDeg": 0,
+        "density": 0.002,
+        "friction": 0.3,
+        "restitution": 0.015,
+        "isTarget": true,
+        "theme": "macaron",
+        "layers": [
+          "#FF9FF3"
+        ]
+      },
+      {
+        "id": "b18",
+        "type": "multi_layer",
+        "shape": "rect",
+        "x": 210,
+        "y": 328,
+        "w": 97,
+        "h": 36,
+        "r": 0,
+        "angleDeg": 0,
+        "density": 0.002,
+        "friction": 0.3,
+        "restitution": 0.015,
+        "isTarget": true,
+        "theme": "cake",
+        "layers": [
+          "#FF6B6B",
+          "#FFFFFF"
+        ]
+      }
+    ],
+    "nameEn": "Sweet Tower Collapse",
+    "hintTextEn": "Swipe diagonally across the base cake to topple the whole tower!",
+    "tutorialGuide": {
+      "from": {
+        "x": 122,
+        "y": 476
+      },
+      "to": {
+        "x": 298,
+        "y": 546
+      },
+      "calloutTextEn": "Swipe diagonally to topple the tower!",
+      "calloutTextZh": "沿虚线斜切底座，触发甜品塔雪崩！",
+      "calloutPos": {
+        "x": 210,
+        "y": 240
+      }
+    },
+    "isBenchmark": true
+  },
+  {
+    "id": 2,
+    "name": "悬挑双翼糕",
+    "nameEn": "Cantilever Twin Wings",
+    "difficulty": "normal",
+    "archetype": "avalanche",
+    "maxCuts": 2,
+    "winPercent": 90,
+    "hopperHeight": 0,
+    "hintText": "切去一侧配重，利用悬挑力矩让整座甜品翻滚落槽！",
+    "hintTextEn": "Cut off one counterweight wing to tip the balanced cake!",
+    "tutorialGuide": {
+      "from": {
+        "x": 248,
+        "y": 472
+      },
+      "to": {
+        "x": 292,
+        "y": 546
+      },
+      "calloutTextEn": "Slice one wing off to break the balance!",
+      "calloutTextZh": "切掉右侧配重，利用力矩失衡翻倒！",
+      "calloutPos": {
+        "x": 210,
+        "y": 265
+      }
+    },
+    "staticWalls": [
+      {
+        "x": 210,
+        "y": 540,
+        "w": 68,
+        "h": 16,
+        "angleDeg": 0,
+        "friction": 0.03,
+        "role": "pedestal"
+      },
+      {
+        "x": 34,
+        "y": 620,
+        "w": 96,
+        "h": 14,
+        "angleDeg": 32,
+        "friction": 0.03,
+        "role": "funnel"
+      },
+      {
+        "x": 386,
+        "y": 620,
+        "w": 96,
+        "h": 14,
+        "angleDeg": -32,
+        "friction": 0.03,
+        "role": "funnel"
+      }
+    ],
+    "steelPlates": [],
+    "glassWalls": [],
+    "pegs": [],
+    "seesaws": [],
+    "squeezeWalls": [],
+    "objects": [
+      {
+        "id": "base",
+        "type": "multi_layer",
+        "shape": "rect",
+        "x": 210,
+        "y": 510,
+        "w": 240,
+        "h": 42,
+        "r": 0,
+        "angleDeg": 0,
+        "density": 0.0022,
+        "friction": 0.34,
+        "restitution": 0.015,
+        "isTarget": true,
+        "theme": "cake",
+        "layers": [
+          "#F39C12",
+          "#FDEBD0"
+        ]
+      },
+      {
+        "id": "lw_0_0",
+        "type": "jelly",
+        "shape": "rect",
+        "x": 119.5,
+        "y": 470.0,
+        "w": 52,
+        "h": 36,
+        "r": 0,
+        "angleDeg": 0,
+        "density": 0.002,
+        "friction": 0.3,
+        "restitution": 0.015,
+        "isTarget": true,
+        "theme": "jelly",
+        "layers": [
+          "#FF9FF3"
+        ]
+      },
+      {
+        "id": "lw_0_1",
+        "type": "sliceable",
+        "shape": "rect",
+        "x": 172.5,
+        "y": 470.0,
+        "w": 52,
+        "h": 36,
+        "r": 0,
+        "angleDeg": 0,
+        "density": 0.002,
+        "friction": 0.3,
+        "restitution": 0.015,
+        "isTarget": true,
+        "theme": "macaron",
+        "layers": [
+          "#FECA57"
+        ]
+      },
+      {
+        "id": "lw_1_0",
+        "type": "sliceable",
+        "shape": "rect",
+        "x": 119.5,
+        "y": 433.0,
+        "w": 52,
+        "h": 36,
+        "r": 0,
+        "angleDeg": 0,
+        "density": 0.002,
+        "friction": 0.3,
+        "restitution": 0.015,
+        "isTarget": true,
+        "theme": "macaron",
+        "layers": [
+          "#FECA57"
+        ]
+      },
+      {
+        "id": "lw_1_1",
+        "type": "jelly",
+        "shape": "rect",
+        "x": 172.5,
+        "y": 433.0,
+        "w": 52,
+        "h": 36,
+        "r": 0,
+        "angleDeg": 0,
+        "density": 0.002,
+        "friction": 0.3,
+        "restitution": 0.015,
+        "isTarget": true,
+        "theme": "cake",
+        "layers": [
+          "#48DBFB"
+        ]
+      },
+      {
+        "id": "lw_2_0",
+        "type": "jelly",
+        "shape": "rect",
+        "x": 119.5,
+        "y": 396.0,
+        "w": 52,
+        "h": 36,
+        "r": 0,
+        "angleDeg": 0,
+        "density": 0.002,
+        "friction": 0.3,
+        "restitution": 0.015,
+        "isTarget": true,
+        "theme": "cake",
+        "layers": [
+          "#48DBFB"
+        ]
+      },
+      {
+        "id": "lw_2_1",
+        "type": "sliceable",
+        "shape": "rect",
+        "x": 172.5,
+        "y": 396.0,
+        "w": 52,
+        "h": 36,
+        "r": 0,
+        "angleDeg": 0,
+        "density": 0.002,
+        "friction": 0.3,
+        "restitution": 0.015,
+        "isTarget": true,
+        "theme": "jelly",
+        "layers": [
+          "#1DD1A1"
+        ]
+      },
+      {
+        "id": "lw_3_0",
+        "type": "sliceable",
+        "shape": "rect",
+        "x": 119.5,
+        "y": 359.0,
+        "w": 52,
+        "h": 36,
+        "r": 0,
+        "angleDeg": 0,
+        "density": 0.002,
+        "friction": 0.3,
+        "restitution": 0.015,
+        "isTarget": true,
+        "theme": "jelly",
+        "layers": [
+          "#1DD1A1"
+        ]
+      },
+      {
+        "id": "lw_3_1",
+        "type": "jelly",
+        "shape": "rect",
+        "x": 172.5,
+        "y": 359.0,
+        "w": 52,
+        "h": 36,
+        "r": 0,
+        "angleDeg": 0,
+        "density": 0.002,
+        "friction": 0.3,
+        "restitution": 0.015,
+        "isTarget": true,
+        "theme": "macaron",
+        "layers": [
+          "#FF9FF3"
+        ]
+      },
+      {
+        "id": "rw_0_0",
+        "type": "jelly",
+        "shape": "rect",
+        "x": 247.5,
+        "y": 470.0,
+        "w": 52,
+        "h": 36,
+        "r": 0,
+        "angleDeg": 0,
+        "density": 0.002,
+        "friction": 0.3,
+        "restitution": 0.015,
+        "isTarget": true,
+        "theme": "jelly",
+        "layers": [
+          "#48DBFB"
+        ]
+      },
+      {
+        "id": "rw_0_1",
+        "type": "sliceable",
+        "shape": "rect",
+        "x": 300.5,
+        "y": 470.0,
+        "w": 52,
+        "h": 36,
+        "r": 0,
+        "angleDeg": 0,
+        "density": 0.002,
+        "friction": 0.3,
+        "restitution": 0.015,
+        "isTarget": true,
+        "theme": "macaron",
+        "layers": [
+          "#1DD1A1"
+        ]
+      },
+      {
+        "id": "rw_1_0",
+        "type": "sliceable",
+        "shape": "rect",
+        "x": 247.5,
+        "y": 433.0,
+        "w": 52,
+        "h": 36,
+        "r": 0,
+        "angleDeg": 0,
+        "density": 0.002,
+        "friction": 0.3,
+        "restitution": 0.015,
+        "isTarget": true,
+        "theme": "macaron",
+        "layers": [
+          "#1DD1A1"
+        ]
+      },
+      {
+        "id": "rw_1_1",
+        "type": "jelly",
+        "shape": "rect",
+        "x": 300.5,
+        "y": 433.0,
+        "w": 52,
+        "h": 36,
+        "r": 0,
+        "angleDeg": 0,
+        "density": 0.002,
+        "friction": 0.3,
+        "restitution": 0.015,
+        "isTarget": true,
+        "theme": "cake",
+        "layers": [
+          "#FF9FF3"
+        ]
+      },
+      {
+        "id": "rw_2_0",
+        "type": "jelly",
+        "shape": "rect",
+        "x": 247.5,
+        "y": 396.0,
+        "w": 52,
+        "h": 36,
+        "r": 0,
+        "angleDeg": 0,
+        "density": 0.002,
+        "friction": 0.3,
+        "restitution": 0.015,
+        "isTarget": true,
+        "theme": "cake",
+        "layers": [
+          "#FF9FF3"
+        ]
+      },
+      {
+        "id": "rw_2_1",
+        "type": "sliceable",
+        "shape": "rect",
+        "x": 300.5,
+        "y": 396.0,
+        "w": 52,
+        "h": 36,
+        "r": 0,
+        "angleDeg": 0,
+        "density": 0.002,
+        "friction": 0.3,
+        "restitution": 0.015,
+        "isTarget": true,
+        "theme": "jelly",
+        "layers": [
+          "#FECA57"
+        ]
+      },
+      {
+        "id": "rw_3_0",
+        "type": "sliceable",
+        "shape": "rect",
+        "x": 247.5,
+        "y": 359.0,
+        "w": 52,
+        "h": 36,
+        "r": 0,
+        "angleDeg": 0,
+        "density": 0.002,
+        "friction": 0.3,
+        "restitution": 0.015,
+        "isTarget": true,
+        "theme": "jelly",
+        "layers": [
+          "#FECA57"
+        ]
+      },
+      {
+        "id": "rw_3_1",
+        "type": "jelly",
+        "shape": "rect",
+        "x": 300.5,
+        "y": 359.0,
+        "w": 52,
+        "h": 36,
+        "r": 0,
+        "angleDeg": 0,
+        "density": 0.002,
+        "friction": 0.3,
+        "restitution": 0.015,
+        "isTarget": true,
+        "theme": "macaron",
+        "layers": [
+          "#48DBFB"
+        ]
+      }
+    ]
+  },
+  {
+    "id": 3,
+    "name": "圆钉托举初体验",
+    "nameEn": "External Pegs",
+    "difficulty": "normal",
+    "archetype": "contraption_hybrid",
+    "maxCuts": 2,
+    "winPercent": 90,
+    "hopperHeight": 0,
+    "hintText": "圆钉从外部托举着果冻块，在中线斜切分离即可滑落！",
+    "hintTextEn": "Pegs hold blocks from outside — slice down the middle!",
+    "tutorialGuide": {
+      "from": {
+        "x": 195,
+        "y": 245
+      },
+      "to": {
+        "x": 225,
+        "y": 500
+      },
+      "calloutTextEn": "Pegs support from outside — slice between them!",
+      "calloutTextZh": "圆钉在外部托举！从中间一刀切开滑落！",
+      "calloutPos": {
+        "x": 210,
+        "y": 195
+      }
+    },
+    "staticWalls": [
+      {
+        "x": 38,
+        "y": 605,
+        "w": 110,
+        "h": 14,
+        "angleDeg": 30,
+        "friction": 0.03,
+        "role": "funnel"
+      },
+      {
+        "x": 382,
+        "y": 605,
+        "w": 110,
+        "h": 14,
+        "angleDeg": -30,
+        "friction": 0.03,
+        "role": "funnel"
+      }
+    ],
+    "steelPlates": [],
+    "glassWalls": [],
+    "pegs": [
+      {
+        "x": 132,
+        "y": 500,
+        "r": 11
+      },
+      {
+        "x": 288,
+        "y": 500,
+        "r": 11
+      }
+    ],
+    "seesaws": [],
+    "squeezeWalls": [],
+    "objects": [
+      {
+        "id": "beam",
+        "type": "multi_layer",
+        "shape": "rect",
+        "x": 210,
+        "y": 465,
+        "w": 220,
+        "h": 46,
+        "r": 0,
+        "angleDeg": 0,
+        "density": 0.0022,
+        "friction": 0.3,
+        "restitution": 0.015,
+        "isTarget": true,
+        "theme": "watermelon",
+        "layers": [
+          "#2ECC71",
+          "#FF5E7E"
+        ]
+      },
+      {
+        "id": "p3_0_0",
+        "type": "jelly",
+        "shape": "rect",
+        "x": 145.0,
+        "y": 420.0,
+        "w": 64,
+        "h": 42,
+        "r": 0,
+        "angleDeg": 0,
+        "density": 0.002,
+        "friction": 0.25,
+        "restitution": 0.015,
+        "isTarget": true,
+        "theme": "jelly",
+        "layers": [
+          "#FECA57"
+        ]
+      },
+      {
+        "id": "p3_0_1",
+        "type": "sliceable",
+        "shape": "rect",
+        "x": 210.0,
+        "y": 420.0,
+        "w": 64,
+        "h": 42,
+        "r": 0,
+        "angleDeg": 0,
+        "density": 0.002,
+        "friction": 0.25,
+        "restitution": 0.015,
+        "isTarget": true,
+        "theme": "macaron",
+        "layers": [
+          "#48DBFB"
+        ]
+      },
+      {
+        "id": "p3_0_2",
+        "type": "jelly",
+        "shape": "rect",
+        "x": 275.0,
+        "y": 420.0,
+        "w": 64,
+        "h": 42,
+        "r": 0,
+        "angleDeg": 0,
+        "density": 0.002,
+        "friction": 0.25,
+        "restitution": 0.015,
+        "isTarget": true,
+        "theme": "cake",
+        "layers": [
+          "#1DD1A1"
+        ]
+      },
+      {
+        "id": "p3_1_0",
+        "type": "sliceable",
+        "shape": "rect",
+        "x": 145.0,
+        "y": 377.0,
+        "w": 64,
+        "h": 42,
+        "r": 0,
+        "angleDeg": 0,
+        "density": 0.002,
+        "friction": 0.25,
+        "restitution": 0.015,
+        "isTarget": true,
+        "theme": "macaron",
+        "layers": [
+          "#48DBFB"
+        ]
+      },
+      {
+        "id": "p3_1_1",
+        "type": "jelly",
+        "shape": "rect",
+        "x": 210.0,
+        "y": 377.0,
+        "w": 64,
+        "h": 42,
+        "r": 0,
+        "angleDeg": 0,
+        "density": 0.002,
+        "friction": 0.25,
+        "restitution": 0.015,
+        "isTarget": true,
+        "theme": "cake",
+        "layers": [
+          "#1DD1A1"
+        ]
+      },
+      {
+        "id": "p3_1_2",
+        "type": "sliceable",
+        "shape": "rect",
+        "x": 275.0,
+        "y": 377.0,
+        "w": 64,
+        "h": 42,
+        "r": 0,
+        "angleDeg": 0,
+        "density": 0.002,
+        "friction": 0.25,
+        "restitution": 0.015,
+        "isTarget": true,
+        "theme": "jelly",
+        "layers": [
+          "#FF9FF3"
+        ]
+      },
+      {
+        "id": "p3_2_0",
+        "type": "jelly",
+        "shape": "rect",
+        "x": 145.0,
+        "y": 334.0,
+        "w": 64,
+        "h": 42,
+        "r": 0,
+        "angleDeg": 0,
+        "density": 0.002,
+        "friction": 0.25,
+        "restitution": 0.015,
+        "isTarget": true,
+        "theme": "cake",
+        "layers": [
+          "#1DD1A1"
+        ]
+      },
+      {
+        "id": "p3_2_1",
+        "type": "sliceable",
+        "shape": "rect",
+        "x": 210.0,
+        "y": 334.0,
+        "w": 64,
+        "h": 42,
+        "r": 0,
+        "angleDeg": 0,
+        "density": 0.002,
+        "friction": 0.25,
+        "restitution": 0.015,
+        "isTarget": true,
+        "theme": "jelly",
+        "layers": [
+          "#FF9FF3"
+        ]
+      },
+      {
+        "id": "p3_2_2",
+        "type": "jelly",
+        "shape": "rect",
+        "x": 275.0,
+        "y": 334.0,
+        "w": 64,
+        "h": 42,
+        "r": 0,
+        "angleDeg": 0,
+        "density": 0.002,
+        "friction": 0.25,
+        "restitution": 0.015,
+        "isTarget": true,
+        "theme": "macaron",
+        "layers": [
+          "#FECA57"
+        ]
+      },
+      {
+        "id": "p3_3_0",
+        "type": "sliceable",
+        "shape": "rect",
+        "x": 145.0,
+        "y": 291.0,
+        "w": 64,
+        "h": 42,
+        "r": 0,
+        "angleDeg": 0,
+        "density": 0.002,
+        "friction": 0.25,
+        "restitution": 0.015,
+        "isTarget": true,
+        "theme": "jelly",
+        "layers": [
+          "#FF9FF3"
+        ]
+      },
+      {
+        "id": "p3_3_1",
+        "type": "jelly",
+        "shape": "rect",
+        "x": 210.0,
+        "y": 291.0,
+        "w": 64,
+        "h": 42,
+        "r": 0,
+        "angleDeg": 0,
+        "density": 0.002,
+        "friction": 0.25,
+        "restitution": 0.015,
+        "isTarget": true,
+        "theme": "macaron",
+        "layers": [
+          "#FECA57"
+        ]
+      },
+      {
+        "id": "p3_3_2",
+        "type": "sliceable",
+        "shape": "rect",
+        "x": 275.0,
+        "y": 291.0,
+        "w": 64,
+        "h": 42,
+        "r": 0,
+        "angleDeg": 0,
+        "density": 0.002,
+        "friction": 0.25,
+        "restitution": 0.015,
+        "isTarget": true,
+        "theme": "cake",
+        "layers": [
+          "#48DBFB"
+        ]
+      }
+    ]
+  },
+  {
+    "id": 4,
+    "name": "六层彩虹软陶斩",
+    "difficulty": "normal",
+    "archetype": "asmr_carve",
+    "maxCuts": 4,
+    "winPercent": 90,
+    "hopperHeight": 0,
+    "hintText": "从顶到底一刀连穿 6 层，再趁下落时空中连斩！",
+    "designNotes": {
+      "intendedSolution": "第1刀沿中轴线附近从上往下垂直/微斜一刀穿透l6至l1全部6层，连续触发6次递增音阶微顿帧(Hitstop)与爆汁特效；左右两半因质心均超出50px超窄底座而瞬间向两侧翻转坠落。玩家可利用剩余3刀对空中翻滚的果冻/蛋糕大块进行爽快补切，赚取高额连击金币。",
+      "nearMissDesign": "纯解压正反馈关卡，若玩家第1刀切得过偏未切入底座中心区导致单侧高塔暂未倒下，剩余3刀可轻松补刀清空。",
+      "monetizationHook": "首次高额连击金币结算，在通关页弹出\"看激励视频(RV)领双倍金币\"强引导，培养玩家观看结算RV的习惯。"
+    },
+    "staticWalls": [
+      {
+        "x": 210,
+        "y": 550,
+        "w": 50,
+        "h": 16,
+        "angleDeg": 0,
+        "friction": 0.03,
+        "role": "pedestal"
+      },
+      {
+        "x": 26,
+        "y": 630,
+        "w": 80,
+        "h": 14,
+        "angleDeg": 32,
+        "friction": 0.03,
+        "role": "funnel"
+      },
+      {
+        "x": 394,
+        "y": 630,
+        "w": 80,
+        "h": 14,
+        "angleDeg": -32,
+        "friction": 0.03,
+        "role": "funnel"
+      }
+    ],
+    "steelPlates": [],
+    "glassWalls": [],
+    "pegs": [],
+    "seesaws": [],
+    "squeezeWalls": [],
+    "objects": [
+      {
+        "id": "l1",
+        "type": "multi_layer",
+        "shape": "rect",
+        "x": 210,
+        "y": 517,
+        "w": 220,
+        "h": 48,
+        "r": 0,
+        "angleDeg": 0,
+        "density": 0.0022,
+        "friction": 0.35,
+        "restitution": 0.02,
+        "isTarget": true,
+        "theme": "cake",
+        "layers": [
+          "#9B59B6",
+          "#D2B4DE"
+        ]
+      },
+      {
+        "id": "l2",
+        "type": "jelly",
+        "shape": "rect",
+        "x": 210,
+        "y": 468,
+        "w": 210,
+        "h": 48,
+        "r": 0,
+        "angleDeg": 0,
+        "density": 0.0019,
+        "friction": 0.28,
+        "restitution": 0.03,
+        "isTarget": true,
+        "theme": "jelly",
+        "layers": [
+          "#3498DB",
+          "#85C1E9"
+        ]
+      },
+      {
+        "id": "l3",
+        "type": "multi_layer",
+        "shape": "rect",
+        "x": 210,
+        "y": 419,
+        "w": 200,
+        "h": 48,
+        "r": 0,
+        "angleDeg": 0,
+        "density": 0.002,
+        "friction": 0.3,
+        "restitution": 0.02,
+        "isTarget": true,
+        "theme": "watermelon",
+        "layers": [
+          "#2ECC71",
+          "#FF5E7E"
+        ]
+      },
+      {
+        "id": "l4",
+        "type": "jelly",
+        "shape": "rect",
+        "x": 210,
+        "y": 370,
+        "w": 190,
+        "h": 48,
+        "r": 0,
+        "angleDeg": 0,
+        "density": 0.0019,
+        "friction": 0.28,
+        "restitution": 0.03,
+        "isTarget": true,
+        "theme": "jelly",
+        "layers": [
+          "#F1C40F",
+          "#F9E79F"
+        ]
+      },
+      {
+        "id": "l5",
+        "type": "multi_layer",
+        "shape": "rect",
+        "x": 210,
+        "y": 321,
+        "w": 180,
+        "h": 48,
+        "r": 0,
+        "angleDeg": 0,
+        "density": 0.002,
+        "friction": 0.3,
+        "restitution": 0.02,
+        "isTarget": true,
+        "theme": "cake",
+        "layers": [
+          "#E67E22",
+          "#FAD7A0"
+        ]
+      },
+      {
+        "id": "l6",
+        "type": "jelly",
+        "shape": "rect",
+        "x": 210,
+        "y": 272,
+        "w": 170,
+        "h": 48,
+        "r": 0,
+        "angleDeg": 0,
+        "density": 0.0018,
+        "friction": 0.28,
+        "restitution": 0.03,
+        "isTarget": true,
+        "theme": "jelly",
+        "layers": [
+          "#E74C3C",
+          "#F5B7B1"
+        ]
+      }
+    ],
+    "nameEn": "6-Layer Rainbow Carve",
+    "hintTextEn": "Slice straight down through all 6 layers, then air-combo!",
+    "tutorialGuide": {
+      "from": {
+        "x": 208,
+        "y": 225
+      },
+      "to": {
+        "x": 212,
+        "y": 552
+      },
+      "calloutTextEn": "One clean vertical cut pierces all 6 layers!",
+      "calloutTextZh": "一刀从顶到底连穿 6 层彩虹塔！",
+      "calloutPos": {
+        "x": 210,
+        "y": 170
+      }
+    },
+    "isBenchmark": true
+  },
+  {
+    "id": 5,
+    "name": "初尝开闸泄洪",
+    "nameEn": "First Dam Flood",
+    "difficulty": "normal",
+    "archetype": "hopper_overflow",
+    "maxCuts": 3,
+    "winPercent": 90,
+    "hopperHeight": 420,
+    "hintText": "屏幕上方压着大量溢出甜品！切开底塞引发开闸狂泄！",
+    "hintTextEn": "More blocks stacked off-screen! Slice the bottom plug to flood!",
+    "tutorialGuide": {
+      "from": {
+        "x": 204,
+        "y": 372
+      },
+      "to": {
+        "x": 216,
+        "y": 458
+      },
+      "calloutTextEn": "Blocks above screen! Cut the plug to unleash!",
+      "calloutTextZh": "顶部 ▼ 显示屏外余量！切开底塞泄洪！",
+      "calloutPos": {
+        "x": 210,
+        "y": 145
+      }
+    },
+    "staticWalls": [
+      {
+        "x": 44,
+        "y": -185,
+        "w": 16,
+        "h": 1340,
+        "angleDeg": 0,
+        "friction": 0.02,
+        "role": "hopper_wall"
+      },
+      {
+        "x": 376,
+        "y": -185,
+        "w": 16,
+        "h": 1340,
+        "angleDeg": 0,
+        "friction": 0.02,
+        "role": "hopper_wall"
+      },
+      {
+        "x": 72,
+        "y": 512,
+        "w": 102,
+        "h": 16,
+        "angleDeg": 32,
+        "friction": 0.02,
+        "role": "funnel"
+      },
+      {
+        "x": 348,
+        "y": 512,
+        "w": 102,
+        "h": 16,
+        "angleDeg": -32,
+        "friction": 0.02,
+        "role": "funnel"
+      }
+    ],
+    "steelPlates": [],
+    "glassWalls": [],
+    "pegs": [
+      {
+        "x": 104,
+        "y": 451,
+        "r": 10
+      },
+      {
+        "x": 316,
+        "y": 451,
+        "r": 10
+      }
+    ],
+    "seesaws": [],
+    "squeezeWalls": [],
+    "objects": [
+      {
+        "id": "plug",
+        "type": "multi_layer",
+        "shape": "rect",
+        "x": 210,
+        "y": 417,
+        "w": 236,
+        "h": 44,
+        "r": 0,
+        "angleDeg": 0,
+        "density": 0.0022,
+        "friction": 0.3,
+        "restitution": 0.015,
+        "isTarget": true,
+        "theme": "cake",
+        "layers": [
+          "#F39C12",
+          "#FDEBD0"
+        ]
+      },
+      {
+        "id": "h5_0_0",
+        "type": "jelly",
+        "shape": "rect",
+        "x": 139.0,
+        "y": 358.0,
+        "w": 70,
+        "h": 72,
+        "r": 0,
+        "angleDeg": 0,
+        "density": 0.002,
+        "friction": 0.22,
+        "restitution": 0.015,
+        "isTarget": true,
+        "theme": "jelly",
+        "layers": [
+          "#FF9FF3"
+        ]
+      },
+      {
+        "id": "h5_0_1",
+        "type": "sliceable",
+        "shape": "rect",
+        "x": 210.0,
+        "y": 358.0,
+        "w": 70,
+        "h": 72,
+        "r": 0,
+        "angleDeg": 0,
+        "density": 0.002,
+        "friction": 0.22,
+        "restitution": 0.015,
+        "isTarget": true,
+        "theme": "macaron",
+        "layers": [
+          "#FECA57"
+        ]
+      },
+      {
+        "id": "h5_0_2",
+        "type": "jelly",
+        "shape": "rect",
+        "x": 281.0,
+        "y": 358.0,
+        "w": 70,
+        "h": 72,
+        "r": 0,
+        "angleDeg": 0,
+        "density": 0.002,
+        "friction": 0.22,
+        "restitution": 0.015,
+        "isTarget": true,
+        "theme": "cake",
+        "layers": [
+          "#48DBFB"
+        ]
+      },
+      {
+        "id": "h5_1_0",
+        "type": "sliceable",
+        "shape": "rect",
+        "x": 139.0,
+        "y": 285.0,
+        "w": 70,
+        "h": 72,
+        "r": 0,
+        "angleDeg": 0,
+        "density": 0.002,
+        "friction": 0.22,
+        "restitution": 0.015,
+        "isTarget": true,
+        "theme": "macaron",
+        "layers": [
+          "#FECA57"
+        ]
+      },
+      {
+        "id": "h5_1_1",
+        "type": "jelly",
+        "shape": "rect",
+        "x": 210.0,
+        "y": 285.0,
+        "w": 70,
+        "h": 72,
+        "r": 0,
+        "angleDeg": 0,
+        "density": 0.002,
+        "friction": 0.22,
+        "restitution": 0.015,
+        "isTarget": true,
+        "theme": "cake",
+        "layers": [
+          "#48DBFB"
+        ]
+      },
+      {
+        "id": "h5_1_2",
+        "type": "sliceable",
+        "shape": "rect",
+        "x": 281.0,
+        "y": 285.0,
+        "w": 70,
+        "h": 72,
+        "r": 0,
+        "angleDeg": 0,
+        "density": 0.002,
+        "friction": 0.22,
+        "restitution": 0.015,
+        "isTarget": true,
+        "theme": "jelly",
+        "layers": [
+          "#1DD1A1"
+        ]
+      },
+      {
+        "id": "h5_2_0",
+        "type": "jelly",
+        "shape": "rect",
+        "x": 139.0,
+        "y": 212.0,
+        "w": 70,
+        "h": 72,
+        "r": 0,
+        "angleDeg": 0,
+        "density": 0.002,
+        "friction": 0.22,
+        "restitution": 0.015,
+        "isTarget": true,
+        "theme": "cake",
+        "layers": [
+          "#48DBFB"
+        ]
+      },
+      {
+        "id": "h5_2_1",
+        "type": "sliceable",
+        "shape": "rect",
+        "x": 210.0,
+        "y": 212.0,
+        "w": 70,
+        "h": 72,
+        "r": 0,
+        "angleDeg": 0,
+        "density": 0.002,
+        "friction": 0.22,
+        "restitution": 0.015,
+        "isTarget": true,
+        "theme": "jelly",
+        "layers": [
+          "#1DD1A1"
+        ]
+      },
+      {
+        "id": "h5_2_2",
+        "type": "jelly",
+        "shape": "rect",
+        "x": 281.0,
+        "y": 212.0,
+        "w": 70,
+        "h": 72,
+        "r": 0,
+        "angleDeg": 0,
+        "density": 0.002,
+        "friction": 0.22,
+        "restitution": 0.015,
+        "isTarget": true,
+        "theme": "macaron",
+        "layers": [
+          "#FF9FF3"
+        ]
+      },
+      {
+        "id": "h5_3_0",
+        "type": "sliceable",
+        "shape": "rect",
+        "x": 139.0,
+        "y": 139.0,
+        "w": 70,
+        "h": 72,
+        "r": 0,
+        "angleDeg": 0,
+        "density": 0.002,
+        "friction": 0.22,
+        "restitution": 0.015,
+        "isTarget": true,
+        "theme": "jelly",
+        "layers": [
+          "#1DD1A1"
+        ]
+      },
+      {
+        "id": "h5_3_1",
+        "type": "jelly",
+        "shape": "rect",
+        "x": 210.0,
+        "y": 139.0,
+        "w": 70,
+        "h": 72,
+        "r": 0,
+        "angleDeg": 0,
+        "density": 0.002,
+        "friction": 0.22,
+        "restitution": 0.015,
+        "isTarget": true,
+        "theme": "macaron",
+        "layers": [
+          "#FF9FF3"
+        ]
+      },
+      {
+        "id": "h5_3_2",
+        "type": "sliceable",
+        "shape": "rect",
+        "x": 281.0,
+        "y": 139.0,
+        "w": 70,
+        "h": 72,
+        "r": 0,
+        "angleDeg": 0,
+        "density": 0.002,
+        "friction": 0.22,
+        "restitution": 0.015,
+        "isTarget": true,
+        "theme": "cake",
+        "layers": [
+          "#FECA57"
+        ]
+      },
+      {
+        "id": "h5_4_0",
+        "type": "jelly",
+        "shape": "rect",
+        "x": 139.0,
+        "y": 66.0,
+        "w": 70,
+        "h": 72,
+        "r": 0,
+        "angleDeg": 0,
+        "density": 0.002,
+        "friction": 0.22,
+        "restitution": 0.015,
+        "isTarget": true,
+        "theme": "macaron",
+        "layers": [
+          "#FF9FF3"
+        ]
+      },
+      {
+        "id": "h5_4_1",
+        "type": "sliceable",
+        "shape": "rect",
+        "x": 210.0,
+        "y": 66.0,
+        "w": 70,
+        "h": 72,
+        "r": 0,
+        "angleDeg": 0,
+        "density": 0.002,
+        "friction": 0.22,
+        "restitution": 0.015,
+        "isTarget": true,
+        "theme": "cake",
+        "layers": [
+          "#FECA57"
+        ]
+      },
+      {
+        "id": "h5_4_2",
+        "type": "jelly",
+        "shape": "rect",
+        "x": 281.0,
+        "y": 66.0,
+        "w": 70,
+        "h": 72,
+        "r": 0,
+        "angleDeg": 0,
+        "density": 0.002,
+        "friction": 0.22,
+        "restitution": 0.015,
+        "isTarget": true,
+        "theme": "jelly",
+        "layers": [
+          "#48DBFB"
+        ]
+      },
+      {
+        "id": "h5_5_0",
+        "type": "sliceable",
+        "shape": "rect",
+        "x": 139.0,
+        "y": -7.0,
+        "w": 70,
+        "h": 72,
+        "r": 0,
+        "angleDeg": 0,
+        "density": 0.002,
+        "friction": 0.22,
+        "restitution": 0.015,
+        "isTarget": true,
+        "theme": "cake",
+        "layers": [
+          "#FECA57"
+        ]
+      },
+      {
+        "id": "h5_5_1",
+        "type": "jelly",
+        "shape": "rect",
+        "x": 210.0,
+        "y": -7.0,
+        "w": 70,
+        "h": 72,
+        "r": 0,
+        "angleDeg": 0,
+        "density": 0.002,
+        "friction": 0.22,
+        "restitution": 0.015,
+        "isTarget": true,
+        "theme": "jelly",
+        "layers": [
+          "#48DBFB"
+        ]
+      },
+      {
+        "id": "h5_5_2",
+        "type": "sliceable",
+        "shape": "rect",
+        "x": 281.0,
+        "y": -7.0,
+        "w": 70,
+        "h": 72,
+        "r": 0,
+        "angleDeg": 0,
+        "density": 0.002,
+        "friction": 0.22,
+        "restitution": 0.015,
+        "isTarget": true,
+        "theme": "macaron",
+        "layers": [
+          "#1DD1A1"
+        ]
+      },
+      {
+        "id": "h5_6_0",
+        "type": "jelly",
+        "shape": "rect",
+        "x": 139.0,
+        "y": -80.0,
+        "w": 70,
+        "h": 72,
+        "r": 0,
+        "angleDeg": 0,
+        "density": 0.002,
+        "friction": 0.22,
+        "restitution": 0.015,
+        "isTarget": true,
+        "theme": "jelly",
+        "layers": [
+          "#48DBFB"
+        ]
+      },
+      {
+        "id": "h5_6_1",
+        "type": "sliceable",
+        "shape": "rect",
+        "x": 210.0,
+        "y": -80.0,
+        "w": 70,
+        "h": 72,
+        "r": 0,
+        "angleDeg": 0,
+        "density": 0.002,
+        "friction": 0.22,
+        "restitution": 0.015,
+        "isTarget": true,
+        "theme": "macaron",
+        "layers": [
+          "#1DD1A1"
+        ]
+      },
+      {
+        "id": "h5_6_2",
+        "type": "jelly",
+        "shape": "rect",
+        "x": 281.0,
+        "y": -80.0,
+        "w": 70,
+        "h": 72,
+        "r": 0,
+        "angleDeg": 0,
+        "density": 0.002,
+        "friction": 0.22,
+        "restitution": 0.015,
+        "isTarget": true,
+        "theme": "cake",
+        "layers": [
+          "#FF9FF3"
+        ]
+      }
+    ]
+  },
+  {
+    "id": 6,
+    "name": "铁球破玻璃",
+    "nameEn": "Iron Ball Smash",
+    "difficulty": "normal",
+    "archetype": "contraption_hybrid",
+    "maxCuts": 3,
+    "winPercent": 90,
+    "hopperHeight": 0,
+    "hintText": "切开托块释放重铁球，沿32°斜坡高速撞碎玻璃闸门！",
+    "hintTextEn": "Slice the holder to roll the heavy iron ball through the glass gate!",
+    "tutorialGuide": {
+      "from": {
+        "x": 40,
+        "y": 136
+      },
+      "to": {
+        "x": 112,
+        "y": 188
+      },
+      "calloutTextEn": "Drop the iron ball to smash the glass!",
+      "calloutTextZh": "切开托块放铁球，撞碎玻璃放行甜品！",
+      "calloutPos": {
+        "x": 235,
+        "y": 100
+      }
+    },
+    "staticWalls": [
+      {
+        "x": 106,
+        "y": 330,
+        "w": 180,
+        "h": 14,
+        "angleDeg": 32,
+        "friction": 0.02,
+        "role": "ramp"
+      },
+      {
+        "x": 220,
+        "y": 110,
+        "w": 14,
+        "h": 460,
+        "angleDeg": 0,
+        "friction": 0.03,
+        "role": "hopper_wall"
+      },
+      {
+        "x": 402,
+        "y": 190,
+        "w": 14,
+        "h": 540,
+        "angleDeg": 0,
+        "friction": 0.03,
+        "role": "hopper_wall"
+      },
+      {
+        "x": 328,
+        "y": 472,
+        "w": 152,
+        "h": 14,
+        "angleDeg": -28,
+        "friction": 0.02,
+        "role": "ramp"
+      },
+      {
+        "x": 32,
+        "y": 620,
+        "w": 92,
+        "h": 14,
+        "angleDeg": 32,
+        "friction": 0.03,
+        "role": "funnel"
+      }
+    ],
+    "steelPlates": [],
+    "glassWalls": [
+      {
+        "id": "g1",
+        "x": 244,
+        "y": 420,
+        "w": 14,
+        "h": 166,
+        "angleDeg": -12,
+        "breakSpeed": 2.8
+      }
+    ],
+    "pegs": [
+      {
+        "x": 34,
+        "y": 195,
+        "r": 11
+      },
+      {
+        "x": 118,
+        "y": 195,
+        "r": 11
+      }
+    ],
+    "seesaws": [],
+    "squeezeWalls": [],
+    "objects": [
+      {
+        "id": "iron1",
+        "type": "iron_core",
+        "shape": "circle",
+        "x": 76,
+        "y": 114,
+        "w": 48,
+        "h": 48,
+        "r": 24,
+        "angleDeg": 0,
+        "density": 0.015,
+        "friction": 0.02,
+        "restitution": 0.05,
+        "isTarget": false,
+        "theme": "iron",
+        "layers": [
+          "#576574",
+          "#222F3E"
+        ]
+      },
+      {
+        "id": "melon_hold",
+        "type": "multi_layer",
+        "shape": "rect",
+        "x": 76,
+        "y": 161,
+        "w": 112,
+        "h": 44,
+        "r": 0,
+        "angleDeg": 0,
+        "density": 0.0022,
+        "friction": 0.35,
+        "restitution": 0.015,
+        "isTarget": true,
+        "theme": "watermelon",
+        "layers": [
+          "#2ECC71",
+          "#FF5E7E"
+        ]
+      },
+      {
+        "id": "c_base",
+        "type": "multi_layer",
+        "shape": "rect",
+        "x": 321.8,
+        "y": 445.8,
+        "w": 96,
+        "h": 36,
+        "r": 0,
+        "angleDeg": -28,
+        "density": 0.0022,
+        "friction": 0.06,
+        "restitution": 0.015,
+        "isTarget": true,
+        "theme": "cake",
+        "layers": [
+          "#F39C12",
+          "#FDEBD0"
+        ]
+      },
+      {
+        "id": "g6_0_0",
+        "type": "jelly",
+        "shape": "rect",
+        "x": 287.5,
+        "y": 380.0,
+        "w": 52,
+        "h": 52,
+        "r": 0,
+        "angleDeg": 0,
+        "density": 0.002,
+        "friction": 0.18,
+        "restitution": 0.015,
+        "isTarget": true,
+        "theme": "jelly",
+        "layers": [
+          "#FF9FF3"
+        ]
+      },
+      {
+        "id": "g6_0_1",
+        "type": "sliceable",
+        "shape": "rect",
+        "x": 340.5,
+        "y": 380.0,
+        "w": 52,
+        "h": 52,
+        "r": 0,
+        "angleDeg": 0,
+        "density": 0.002,
+        "friction": 0.18,
+        "restitution": 0.015,
+        "isTarget": true,
+        "theme": "macaron",
+        "layers": [
+          "#FECA57"
+        ]
+      },
+      {
+        "id": "g6_1_0",
+        "type": "sliceable",
+        "shape": "rect",
+        "x": 287.5,
+        "y": 327.0,
+        "w": 52,
+        "h": 52,
+        "r": 0,
+        "angleDeg": 0,
+        "density": 0.002,
+        "friction": 0.18,
+        "restitution": 0.015,
+        "isTarget": true,
+        "theme": "macaron",
+        "layers": [
+          "#FECA57"
+        ]
+      },
+      {
+        "id": "g6_1_1",
+        "type": "jelly",
+        "shape": "rect",
+        "x": 340.5,
+        "y": 327.0,
+        "w": 52,
+        "h": 52,
+        "r": 0,
+        "angleDeg": 0,
+        "density": 0.002,
+        "friction": 0.18,
+        "restitution": 0.015,
+        "isTarget": true,
+        "theme": "cake",
+        "layers": [
+          "#48DBFB"
+        ]
+      },
+      {
+        "id": "g6_2_0",
+        "type": "jelly",
+        "shape": "rect",
+        "x": 287.5,
+        "y": 274.0,
+        "w": 52,
+        "h": 52,
+        "r": 0,
+        "angleDeg": 0,
+        "density": 0.002,
+        "friction": 0.18,
+        "restitution": 0.015,
+        "isTarget": true,
+        "theme": "cake",
+        "layers": [
+          "#48DBFB"
+        ]
+      },
+      {
+        "id": "g6_2_1",
+        "type": "sliceable",
+        "shape": "rect",
+        "x": 340.5,
+        "y": 274.0,
+        "w": 52,
+        "h": 52,
+        "r": 0,
+        "angleDeg": 0,
+        "density": 0.002,
+        "friction": 0.18,
+        "restitution": 0.015,
+        "isTarget": true,
+        "theme": "jelly",
+        "layers": [
+          "#1DD1A1"
+        ]
+      },
+      {
+        "id": "g6_3_0",
+        "type": "sliceable",
+        "shape": "rect",
+        "x": 287.5,
+        "y": 221.0,
+        "w": 52,
+        "h": 52,
+        "r": 0,
+        "angleDeg": 0,
+        "density": 0.002,
+        "friction": 0.18,
+        "restitution": 0.015,
+        "isTarget": true,
+        "theme": "jelly",
+        "layers": [
+          "#1DD1A1"
+        ]
+      },
+      {
+        "id": "g6_3_1",
+        "type": "jelly",
+        "shape": "rect",
+        "x": 340.5,
+        "y": 221.0,
+        "w": 52,
+        "h": 52,
+        "r": 0,
+        "angleDeg": 0,
+        "density": 0.002,
+        "friction": 0.18,
+        "restitution": 0.015,
+        "isTarget": true,
+        "theme": "macaron",
+        "layers": [
+          "#FF9FF3"
+        ]
+      },
+      {
+        "id": "g6_4_0",
+        "type": "jelly",
+        "shape": "rect",
+        "x": 287.5,
+        "y": 168.0,
+        "w": 52,
+        "h": 52,
+        "r": 0,
+        "angleDeg": 0,
+        "density": 0.002,
+        "friction": 0.18,
+        "restitution": 0.015,
+        "isTarget": true,
+        "theme": "macaron",
+        "layers": [
+          "#FF9FF3"
+        ]
+      },
+      {
+        "id": "g6_4_1",
+        "type": "sliceable",
+        "shape": "rect",
+        "x": 340.5,
+        "y": 168.0,
+        "w": 52,
+        "h": 52,
+        "r": 0,
+        "angleDeg": 0,
+        "density": 0.002,
+        "friction": 0.18,
+        "restitution": 0.015,
+        "isTarget": true,
+        "theme": "cake",
+        "layers": [
+          "#FECA57"
+        ]
+      },
+      {
+        "id": "g6_5_0",
+        "type": "sliceable",
+        "shape": "rect",
+        "x": 287.5,
+        "y": 115.0,
+        "w": 52,
+        "h": 52,
+        "r": 0,
+        "angleDeg": 0,
+        "density": 0.002,
+        "friction": 0.18,
+        "restitution": 0.015,
+        "isTarget": true,
+        "theme": "cake",
+        "layers": [
+          "#FECA57"
+        ]
+      },
+      {
+        "id": "g6_5_1",
+        "type": "jelly",
+        "shape": "rect",
+        "x": 340.5,
+        "y": 115.0,
+        "w": 52,
+        "h": 52,
+        "r": 0,
+        "angleDeg": 0,
+        "density": 0.002,
+        "friction": 0.18,
+        "restitution": 0.015,
+        "isTarget": true,
+        "theme": "jelly",
+        "layers": [
+          "#48DBFB"
+        ]
+      }
+    ]
+  },
+  {
+    "id": 7,
+    "name": "高压液压挤牙膏",
+    "difficulty": "normal",
+    "archetype": "active_squeeze",
+    "maxCuts": 3,
+    "winPercent": 90,
+    "hopperHeight": 0,
+    "hintText": "两侧液压已压紧！斜切底部拱心石瞬间挤爆全场！",
+    "designNotes": {
+      "intendedSolution": "开局左右限速液压墙平滑合拢，将底部拱心石k1及上方16块果冻压成紧绷的力学拱桥（压力达阈值18自动暂停防弹飞）。玩家第1刀对k1中部斜切出楔角，横向液压压力瞬间转化为向下爆发挤出力，将切开的k1与下层果冻高速\"呲\"入168px喷口；若上层果冻在推进中二次结拱，用第2刀斜切拱心即可彻底清空。",
+      "nearMissDesign": "若玩家第1刀切得过直（完全竖直90°切口），液压墙会把左右两半重新顶死在圆钉上方；玩家需再补1刀切出斜楔角。若连切2刀仍太垂直，会在最后3-4块卡在液压口形成约82%-86%进度的强Near-Miss。",
+      "monetizationHook": "处于连胜2阶关键局，首次自然触发\"+2刀RV续命\"的黄金教学转化节点。"
+    },
+    "staticWalls": [
+      {
+        "x": 58,
+        "y": 570,
+        "w": 150,
+        "h": 14,
+        "angleDeg": 30,
+        "friction": 0.03,
+        "role": "funnel"
+      },
+      {
+        "x": 362,
+        "y": 570,
+        "w": 150,
+        "h": 14,
+        "angleDeg": -30,
+        "friction": 0.03,
+        "role": "funnel"
+      }
+    ],
+    "steelPlates": [],
+    "glassWalls": [],
+    "pegs": [
+      {
+        "x": 115,
+        "y": 472,
+        "r": 11
+      },
+      {
+        "x": 305,
+        "y": 472,
+        "r": 11
+      }
+    ],
+    "seesaws": [],
+    "squeezeWalls": [
+      {
+        "side": "left",
+        "x": 64,
+        "y": 305,
+        "w": 24,
+        "h": 300,
+        "angleDeg": -5,
+        "targetX": 148,
+        "speed": 0.45,
+        "maxPressure": 18,
+        "trigger": "on_start"
+      },
+      {
+        "side": "right",
+        "x": 356,
+        "y": 305,
+        "w": 24,
+        "h": 300,
+        "angleDeg": 5,
+        "targetX": 272,
+        "speed": 0.45,
+        "maxPressure": 18,
+        "trigger": "on_start"
+      }
+    ],
+    "objects": [
+      {
+        "id": "k1",
+        "type": "multi_layer",
+        "shape": "rect",
+        "x": 210,
+        "y": 437,
+        "w": 234,
+        "h": 46,
+        "r": 0,
+        "angleDeg": 0,
+        "density": 0.0024,
+        "friction": 0.38,
+        "restitution": 0.015,
+        "isTarget": true,
+        "theme": "watermelon",
+        "layers": [
+          "#2ECC71",
+          "#FF5E7E"
+        ]
+      },
+      {
+        "id": "s1",
+        "type": "jelly",
+        "shape": "rect",
+        "x": 130.5,
+        "y": 391,
+        "w": 52,
+        "h": 44,
+        "r": 0,
+        "angleDeg": 0,
+        "density": 0.0018,
+        "friction": 0.25,
+        "restitution": 0.02,
+        "isTarget": true,
+        "theme": "jelly",
+        "layers": [
+          "#FF6B6B"
+        ]
+      },
+      {
+        "id": "s2",
+        "type": "jelly",
+        "shape": "rect",
+        "x": 183.5,
+        "y": 391,
+        "w": 52,
+        "h": 44,
+        "r": 0,
+        "angleDeg": 0,
+        "density": 0.0018,
+        "friction": 0.25,
+        "restitution": 0.02,
+        "isTarget": true,
+        "theme": "jelly",
+        "layers": [
+          "#FECA57"
+        ]
+      },
+      {
+        "id": "s3",
+        "type": "jelly",
+        "shape": "rect",
+        "x": 236.5,
+        "y": 391,
+        "w": 52,
+        "h": 44,
+        "r": 0,
+        "angleDeg": 0,
+        "density": 0.0018,
+        "friction": 0.25,
+        "restitution": 0.02,
+        "isTarget": true,
+        "theme": "jelly",
+        "layers": [
+          "#1DD1A1"
+        ]
+      },
+      {
+        "id": "s4",
+        "type": "jelly",
+        "shape": "rect",
+        "x": 289.5,
+        "y": 391,
+        "w": 52,
+        "h": 44,
+        "r": 0,
+        "angleDeg": 0,
+        "density": 0.0018,
+        "friction": 0.25,
+        "restitution": 0.02,
+        "isTarget": true,
+        "theme": "jelly",
+        "layers": [
+          "#54A0FF"
+        ]
+      },
+      {
+        "id": "s5",
+        "type": "jelly",
+        "shape": "rect",
+        "x": 130.5,
+        "y": 346,
+        "w": 52,
+        "h": 44,
+        "r": 0,
+        "angleDeg": 0,
+        "density": 0.0018,
+        "friction": 0.25,
+        "restitution": 0.02,
+        "isTarget": true,
+        "theme": "jelly",
+        "layers": [
+          "#54A0FF"
+        ]
+      },
+      {
+        "id": "s6",
+        "type": "jelly",
+        "shape": "rect",
+        "x": 183.5,
+        "y": 346,
+        "w": 52,
+        "h": 44,
+        "r": 0,
+        "angleDeg": 0,
+        "density": 0.0018,
+        "friction": 0.25,
+        "restitution": 0.02,
+        "isTarget": true,
+        "theme": "jelly",
+        "layers": [
+          "#FF6B6B"
+        ]
+      },
+      {
+        "id": "s7",
+        "type": "jelly",
+        "shape": "rect",
+        "x": 236.5,
+        "y": 346,
+        "w": 52,
+        "h": 44,
+        "r": 0,
+        "angleDeg": 0,
+        "density": 0.0018,
+        "friction": 0.25,
+        "restitution": 0.02,
+        "isTarget": true,
+        "theme": "jelly",
+        "layers": [
+          "#FECA57"
+        ]
+      },
+      {
+        "id": "s8",
+        "type": "jelly",
+        "shape": "rect",
+        "x": 289.5,
+        "y": 346,
+        "w": 52,
+        "h": 44,
+        "r": 0,
+        "angleDeg": 0,
+        "density": 0.0018,
+        "friction": 0.25,
+        "restitution": 0.02,
+        "isTarget": true,
+        "theme": "jelly",
+        "layers": [
+          "#1DD1A1"
+        ]
+      },
+      {
+        "id": "s9",
+        "type": "jelly",
+        "shape": "rect",
+        "x": 130.5,
+        "y": 301,
+        "w": 52,
+        "h": 44,
+        "r": 0,
+        "angleDeg": 0,
+        "density": 0.0018,
+        "friction": 0.25,
+        "restitution": 0.02,
+        "isTarget": true,
+        "theme": "jelly",
+        "layers": [
+          "#1DD1A1"
+        ]
+      },
+      {
+        "id": "s10",
+        "type": "jelly",
+        "shape": "rect",
+        "x": 183.5,
+        "y": 301,
+        "w": 52,
+        "h": 44,
+        "r": 0,
+        "angleDeg": 0,
+        "density": 0.0018,
+        "friction": 0.25,
+        "restitution": 0.02,
+        "isTarget": true,
+        "theme": "jelly",
+        "layers": [
+          "#54A0FF"
+        ]
+      },
+      {
+        "id": "s11",
+        "type": "jelly",
+        "shape": "rect",
+        "x": 236.5,
+        "y": 301,
+        "w": 52,
+        "h": 44,
+        "r": 0,
+        "angleDeg": 0,
+        "density": 0.0018,
+        "friction": 0.25,
+        "restitution": 0.02,
+        "isTarget": true,
+        "theme": "jelly",
+        "layers": [
+          "#FF6B6B"
+        ]
+      },
+      {
+        "id": "s12",
+        "type": "jelly",
+        "shape": "rect",
+        "x": 289.5,
+        "y": 301,
+        "w": 52,
+        "h": 44,
+        "r": 0,
+        "angleDeg": 0,
+        "density": 0.0018,
+        "friction": 0.25,
+        "restitution": 0.02,
+        "isTarget": true,
+        "theme": "jelly",
+        "layers": [
+          "#FECA57"
+        ]
+      },
+      {
+        "id": "s13",
+        "type": "jelly",
+        "shape": "rect",
+        "x": 130.5,
+        "y": 256,
+        "w": 52,
+        "h": 44,
+        "r": 0,
+        "angleDeg": 0,
+        "density": 0.0018,
+        "friction": 0.25,
+        "restitution": 0.02,
+        "isTarget": true,
+        "theme": "jelly",
+        "layers": [
+          "#FECA57"
+        ]
+      },
+      {
+        "id": "s14",
+        "type": "jelly",
+        "shape": "rect",
+        "x": 183.5,
+        "y": 256,
+        "w": 52,
+        "h": 44,
+        "r": 0,
+        "angleDeg": 0,
+        "density": 0.0018,
+        "friction": 0.25,
+        "restitution": 0.02,
+        "isTarget": true,
+        "theme": "jelly",
+        "layers": [
+          "#1DD1A1"
+        ]
+      },
+      {
+        "id": "s15",
+        "type": "jelly",
+        "shape": "rect",
+        "x": 236.5,
+        "y": 256,
+        "w": 52,
+        "h": 44,
+        "r": 0,
+        "angleDeg": 0,
+        "density": 0.0018,
+        "friction": 0.25,
+        "restitution": 0.02,
+        "isTarget": true,
+        "theme": "jelly",
+        "layers": [
+          "#54A0FF"
+        ]
+      },
+      {
+        "id": "s16",
+        "type": "jelly",
+        "shape": "rect",
+        "x": 289.5,
+        "y": 256,
+        "w": 52,
+        "h": 44,
+        "r": 0,
+        "angleDeg": 0,
+        "density": 0.0018,
+        "friction": 0.25,
+        "restitution": 0.02,
+        "isTarget": true,
+        "theme": "jelly",
+        "layers": [
+          "#FF6B6B"
+        ]
+      }
+    ],
+    "nameEn": "Hydraulic Squeeze Arch",
+    "hintTextEn": "Walls are pressing tight! Slice the keystone diagonally to blast through!",
+    "tutorialGuide": {
+      "from": {
+        "x": 146,
+        "y": 405
+      },
+      "to": {
+        "x": 274,
+        "y": 468
+      },
+      "calloutTextEn": "Slice diagonally to release hydraulic pressure!",
+      "calloutTextZh": "斜切底部拱心石，释放液压瞬间挤爆！",
+      "calloutPos": {
+        "x": 210,
+        "y": 182
+      }
+    },
+    "isBenchmark": true
+  },
+  {
+    "id": 8,
+    "name": "双塔多米诺雪崩",
+    "nameEn": "Twin-Tower Domino",
+    "difficulty": "normal",
+    "archetype": "avalanche",
+    "maxCuts": 3,
+    "winPercent": 90,
+    "hopperHeight": 0,
+    "hintText": "斜切左塔底座，借倾倒动量一举推倒右侧高塔！",
+    "hintTextEn": "Fell the left tower into the right tower for a domino collapse!",
+    "staticWalls": [
+      {
+        "x": 135,
+        "y": 536,
+        "w": 46,
+        "h": 16,
+        "angleDeg": 0,
+        "friction": 0.03,
+        "role": "pedestal"
+      },
+      {
+        "x": 295,
+        "y": 536,
+        "w": 46,
+        "h": 16,
+        "angleDeg": 0,
+        "friction": 0.03,
+        "role": "pedestal"
+      },
+      {
+        "x": 28,
+        "y": 622,
+        "w": 84,
+        "h": 14,
+        "angleDeg": 32,
+        "friction": 0.03,
+        "role": "funnel"
+      },
+      {
+        "x": 392,
+        "y": 622,
+        "w": 84,
+        "h": 14,
+        "angleDeg": -32,
+        "friction": 0.03,
+        "role": "funnel"
+      }
+    ],
+    "steelPlates": [],
+    "glassWalls": [],
+    "pegs": [],
+    "seesaws": [],
+    "squeezeWalls": [],
+    "objects": [
+      {
+        "id": "t1_base",
+        "type": "multi_layer",
+        "shape": "rect",
+        "x": 135,
+        "y": 506,
+        "w": 130,
+        "h": 42,
+        "r": 0,
+        "angleDeg": 0,
+        "density": 0.0022,
+        "friction": 0.3,
+        "restitution": 0.015,
+        "isTarget": true,
+        "theme": "cake",
+        "layers": [
+          "#F39C12",
+          "#FDEBD0"
+        ]
+      },
+      {
+        "id": "t2_base",
+        "type": "multi_layer",
+        "shape": "rect",
+        "x": 295,
+        "y": 506,
+        "w": 130,
+        "h": 42,
+        "r": 0,
+        "angleDeg": 0,
+        "density": 0.0022,
+        "friction": 0.3,
+        "restitution": 0.015,
+        "isTarget": true,
+        "theme": "watermelon",
+        "layers": [
+          "#2ECC71",
+          "#FF5E7E"
+        ]
+      },
+      {
+        "id": "t1_0_0",
+        "type": "jelly",
+        "shape": "rect",
+        "x": 107.5,
+        "y": 463.0,
+        "w": 54,
+        "h": 42,
+        "r": 0,
+        "angleDeg": 0,
+        "density": 0.002,
+        "friction": 0.26,
+        "restitution": 0.015,
+        "isTarget": true,
+        "theme": "jelly",
+        "layers": [
+          "#FF9FF3"
+        ]
+      },
+      {
+        "id": "t1_0_1",
+        "type": "sliceable",
+        "shape": "rect",
+        "x": 162.5,
+        "y": 463.0,
+        "w": 54,
+        "h": 42,
+        "r": 0,
+        "angleDeg": 0,
+        "density": 0.002,
+        "friction": 0.26,
+        "restitution": 0.015,
+        "isTarget": true,
+        "theme": "macaron",
+        "layers": [
+          "#FECA57"
+        ]
+      },
+      {
+        "id": "t1_1_0",
+        "type": "sliceable",
+        "shape": "rect",
+        "x": 107.5,
+        "y": 420.0,
+        "w": 54,
+        "h": 42,
+        "r": 0,
+        "angleDeg": 0,
+        "density": 0.002,
+        "friction": 0.26,
+        "restitution": 0.015,
+        "isTarget": true,
+        "theme": "macaron",
+        "layers": [
+          "#FECA57"
+        ]
+      },
+      {
+        "id": "t1_1_1",
+        "type": "jelly",
+        "shape": "rect",
+        "x": 162.5,
+        "y": 420.0,
+        "w": 54,
+        "h": 42,
+        "r": 0,
+        "angleDeg": 0,
+        "density": 0.002,
+        "friction": 0.26,
+        "restitution": 0.015,
+        "isTarget": true,
+        "theme": "cake",
+        "layers": [
+          "#48DBFB"
+        ]
+      },
+      {
+        "id": "t1_2_0",
+        "type": "jelly",
+        "shape": "rect",
+        "x": 107.5,
+        "y": 377.0,
+        "w": 54,
+        "h": 42,
+        "r": 0,
+        "angleDeg": 0,
+        "density": 0.002,
+        "friction": 0.26,
+        "restitution": 0.015,
+        "isTarget": true,
+        "theme": "cake",
+        "layers": [
+          "#48DBFB"
+        ]
+      },
+      {
+        "id": "t1_2_1",
+        "type": "sliceable",
+        "shape": "rect",
+        "x": 162.5,
+        "y": 377.0,
+        "w": 54,
+        "h": 42,
+        "r": 0,
+        "angleDeg": 0,
+        "density": 0.002,
+        "friction": 0.26,
+        "restitution": 0.015,
+        "isTarget": true,
+        "theme": "jelly",
+        "layers": [
+          "#1DD1A1"
+        ]
+      },
+      {
+        "id": "t1_3_0",
+        "type": "sliceable",
+        "shape": "rect",
+        "x": 107.5,
+        "y": 334.0,
+        "w": 54,
+        "h": 42,
+        "r": 0,
+        "angleDeg": 0,
+        "density": 0.002,
+        "friction": 0.26,
+        "restitution": 0.015,
+        "isTarget": true,
+        "theme": "jelly",
+        "layers": [
+          "#1DD1A1"
+        ]
+      },
+      {
+        "id": "t1_3_1",
+        "type": "jelly",
+        "shape": "rect",
+        "x": 162.5,
+        "y": 334.0,
+        "w": 54,
+        "h": 42,
+        "r": 0,
+        "angleDeg": 0,
+        "density": 0.002,
+        "friction": 0.26,
+        "restitution": 0.015,
+        "isTarget": true,
+        "theme": "macaron",
+        "layers": [
+          "#FF9FF3"
+        ]
+      },
+      {
+        "id": "t1_4_0",
+        "type": "jelly",
+        "shape": "rect",
+        "x": 107.5,
+        "y": 291.0,
+        "w": 54,
+        "h": 42,
+        "r": 0,
+        "angleDeg": 0,
+        "density": 0.002,
+        "friction": 0.26,
+        "restitution": 0.015,
+        "isTarget": true,
+        "theme": "macaron",
+        "layers": [
+          "#FF9FF3"
+        ]
+      },
+      {
+        "id": "t1_4_1",
+        "type": "sliceable",
+        "shape": "rect",
+        "x": 162.5,
+        "y": 291.0,
+        "w": 54,
+        "h": 42,
+        "r": 0,
+        "angleDeg": 0,
+        "density": 0.002,
+        "friction": 0.26,
+        "restitution": 0.015,
+        "isTarget": true,
+        "theme": "cake",
+        "layers": [
+          "#FECA57"
+        ]
+      },
+      {
+        "id": "t2_0_0",
+        "type": "jelly",
+        "shape": "rect",
+        "x": 267.5,
+        "y": 463.0,
+        "w": 54,
+        "h": 42,
+        "r": 0,
+        "angleDeg": 0,
+        "density": 0.002,
+        "friction": 0.26,
+        "restitution": 0.015,
+        "isTarget": true,
+        "theme": "jelly",
+        "layers": [
+          "#48DBFB"
+        ]
+      },
+      {
+        "id": "t2_0_1",
+        "type": "sliceable",
+        "shape": "rect",
+        "x": 322.5,
+        "y": 463.0,
+        "w": 54,
+        "h": 42,
+        "r": 0,
+        "angleDeg": 0,
+        "density": 0.002,
+        "friction": 0.26,
+        "restitution": 0.015,
+        "isTarget": true,
+        "theme": "macaron",
+        "layers": [
+          "#1DD1A1"
+        ]
+      },
+      {
+        "id": "t2_1_0",
+        "type": "sliceable",
+        "shape": "rect",
+        "x": 267.5,
+        "y": 420.0,
+        "w": 54,
+        "h": 42,
+        "r": 0,
+        "angleDeg": 0,
+        "density": 0.002,
+        "friction": 0.26,
+        "restitution": 0.015,
+        "isTarget": true,
+        "theme": "macaron",
+        "layers": [
+          "#1DD1A1"
+        ]
+      },
+      {
+        "id": "t2_1_1",
+        "type": "jelly",
+        "shape": "rect",
+        "x": 322.5,
+        "y": 420.0,
+        "w": 54,
+        "h": 42,
+        "r": 0,
+        "angleDeg": 0,
+        "density": 0.002,
+        "friction": 0.26,
+        "restitution": 0.015,
+        "isTarget": true,
+        "theme": "cake",
+        "layers": [
+          "#FF9FF3"
+        ]
+      },
+      {
+        "id": "t2_2_0",
+        "type": "jelly",
+        "shape": "rect",
+        "x": 267.5,
+        "y": 377.0,
+        "w": 54,
+        "h": 42,
+        "r": 0,
+        "angleDeg": 0,
+        "density": 0.002,
+        "friction": 0.26,
+        "restitution": 0.015,
+        "isTarget": true,
+        "theme": "cake",
+        "layers": [
+          "#FF9FF3"
+        ]
+      },
+      {
+        "id": "t2_2_1",
+        "type": "sliceable",
+        "shape": "rect",
+        "x": 322.5,
+        "y": 377.0,
+        "w": 54,
+        "h": 42,
+        "r": 0,
+        "angleDeg": 0,
+        "density": 0.002,
+        "friction": 0.26,
+        "restitution": 0.015,
+        "isTarget": true,
+        "theme": "jelly",
+        "layers": [
+          "#FECA57"
+        ]
+      },
+      {
+        "id": "t2_3_0",
+        "type": "sliceable",
+        "shape": "rect",
+        "x": 267.5,
+        "y": 334.0,
+        "w": 54,
+        "h": 42,
+        "r": 0,
+        "angleDeg": 0,
+        "density": 0.002,
+        "friction": 0.26,
+        "restitution": 0.015,
+        "isTarget": true,
+        "theme": "jelly",
+        "layers": [
+          "#FECA57"
+        ]
+      },
+      {
+        "id": "t2_3_1",
+        "type": "jelly",
+        "shape": "rect",
+        "x": 322.5,
+        "y": 334.0,
+        "w": 54,
+        "h": 42,
+        "r": 0,
+        "angleDeg": 0,
+        "density": 0.002,
+        "friction": 0.26,
+        "restitution": 0.015,
+        "isTarget": true,
+        "theme": "macaron",
+        "layers": [
+          "#48DBFB"
+        ]
+      },
+      {
+        "id": "t2_4_0",
+        "type": "jelly",
+        "shape": "rect",
+        "x": 267.5,
+        "y": 291.0,
+        "w": 54,
+        "h": 42,
+        "r": 0,
+        "angleDeg": 0,
+        "density": 0.002,
+        "friction": 0.26,
+        "restitution": 0.015,
+        "isTarget": true,
+        "theme": "macaron",
+        "layers": [
+          "#48DBFB"
+        ]
+      },
+      {
+        "id": "t2_4_1",
+        "type": "sliceable",
+        "shape": "rect",
+        "x": 322.5,
+        "y": 291.0,
+        "w": 54,
+        "h": 42,
+        "r": 0,
+        "angleDeg": 0,
+        "density": 0.002,
+        "friction": 0.26,
+        "restitution": 0.015,
+        "isTarget": true,
+        "theme": "cake",
+        "layers": [
+          "#1DD1A1"
+        ]
+      }
+    ]
+  },
+  {
+    "id": 9,
+    "name": "甜蜜瀑布",
+    "nameEn": "Sweet Waterfall",
+    "difficulty": "normal",
+    "archetype": "hopper_overflow",
+    "maxCuts": 4,
+    "winPercent": 90,
+    "hopperHeight": 560,
+    "hintText": "享受满级连胜割草快感！切开宽口塞子畅快连斩！",
+    "hintTextEn": "Slice the plug and carve through the pouring cascade!",
+    "staticWalls": [
+      {
+        "x": 44,
+        "y": -185,
+        "w": 16,
+        "h": 1340,
+        "angleDeg": 0,
+        "friction": 0.02,
+        "role": "hopper_wall"
+      },
+      {
+        "x": 376,
+        "y": -185,
+        "w": 16,
+        "h": 1340,
+        "angleDeg": 0,
+        "friction": 0.02,
+        "role": "hopper_wall"
+      },
+      {
+        "x": 72,
+        "y": 512,
+        "w": 102,
+        "h": 16,
+        "angleDeg": 32,
+        "friction": 0.02,
+        "role": "funnel"
+      },
+      {
+        "x": 348,
+        "y": 512,
+        "w": 102,
+        "h": 16,
+        "angleDeg": -32,
+        "friction": 0.02,
+        "role": "funnel"
+      }
+    ],
+    "steelPlates": [],
+    "glassWalls": [],
+    "pegs": [
+      {
+        "x": 104,
+        "y": 452,
+        "r": 10
+      },
+      {
+        "x": 316,
+        "y": 452,
+        "r": 10
+      }
+    ],
+    "seesaws": [],
+    "squeezeWalls": [],
+    "objects": [
+      {
+        "id": "plug",
+        "type": "multi_layer",
+        "shape": "rect",
+        "x": 210,
+        "y": 417,
+        "w": 236,
+        "h": 46,
+        "r": 0,
+        "angleDeg": 0,
+        "density": 0.0022,
+        "friction": 0.3,
+        "restitution": 0.015,
+        "isTarget": true,
+        "theme": "watermelon",
+        "layers": [
+          "#2ECC71",
+          "#FF5E7E"
+        ]
+      },
+      {
+        "id": "w9_0_0",
+        "type": "jelly",
+        "shape": "rect",
+        "x": 137.0,
+        "y": 357.0,
+        "w": 72,
+        "h": 72,
+        "r": 0,
+        "angleDeg": 0,
+        "density": 0.002,
+        "friction": 0.22,
+        "restitution": 0.015,
+        "isTarget": true,
+        "theme": "jelly",
+        "layers": [
+          "#FECA57"
+        ]
+      },
+      {
+        "id": "w9_0_1",
+        "type": "sliceable",
+        "shape": "rect",
+        "x": 210.0,
+        "y": 357.0,
+        "w": 72,
+        "h": 72,
+        "r": 0,
+        "angleDeg": 0,
+        "density": 0.002,
+        "friction": 0.22,
+        "restitution": 0.015,
+        "isTarget": true,
+        "theme": "macaron",
+        "layers": [
+          "#48DBFB"
+        ]
+      },
+      {
+        "id": "w9_0_2",
+        "type": "jelly",
+        "shape": "rect",
+        "x": 283.0,
+        "y": 357.0,
+        "w": 72,
+        "h": 72,
+        "r": 0,
+        "angleDeg": 0,
+        "density": 0.002,
+        "friction": 0.22,
+        "restitution": 0.015,
+        "isTarget": true,
+        "theme": "cake",
+        "layers": [
+          "#1DD1A1"
+        ]
+      },
+      {
+        "id": "w9_1_0",
+        "type": "sliceable",
+        "shape": "rect",
+        "x": 137.0,
+        "y": 284.0,
+        "w": 72,
+        "h": 72,
+        "r": 0,
+        "angleDeg": 0,
+        "density": 0.002,
+        "friction": 0.22,
+        "restitution": 0.015,
+        "isTarget": true,
+        "theme": "macaron",
+        "layers": [
+          "#48DBFB"
+        ]
+      },
+      {
+        "id": "w9_1_1",
+        "type": "jelly",
+        "shape": "rect",
+        "x": 210.0,
+        "y": 284.0,
+        "w": 72,
+        "h": 72,
+        "r": 0,
+        "angleDeg": 0,
+        "density": 0.002,
+        "friction": 0.22,
+        "restitution": 0.015,
+        "isTarget": true,
+        "theme": "cake",
+        "layers": [
+          "#1DD1A1"
+        ]
+      },
+      {
+        "id": "w9_1_2",
+        "type": "sliceable",
+        "shape": "rect",
+        "x": 283.0,
+        "y": 284.0,
+        "w": 72,
+        "h": 72,
+        "r": 0,
+        "angleDeg": 0,
+        "density": 0.002,
+        "friction": 0.22,
+        "restitution": 0.015,
+        "isTarget": true,
+        "theme": "jelly",
+        "layers": [
+          "#FF9FF3"
+        ]
+      },
+      {
+        "id": "w9_2_0",
+        "type": "jelly",
+        "shape": "rect",
+        "x": 137.0,
+        "y": 211.0,
+        "w": 72,
+        "h": 72,
+        "r": 0,
+        "angleDeg": 0,
+        "density": 0.002,
+        "friction": 0.22,
+        "restitution": 0.015,
+        "isTarget": true,
+        "theme": "cake",
+        "layers": [
+          "#1DD1A1"
+        ]
+      },
+      {
+        "id": "w9_2_1",
+        "type": "sliceable",
+        "shape": "rect",
+        "x": 210.0,
+        "y": 211.0,
+        "w": 72,
+        "h": 72,
+        "r": 0,
+        "angleDeg": 0,
+        "density": 0.002,
+        "friction": 0.22,
+        "restitution": 0.015,
+        "isTarget": true,
+        "theme": "jelly",
+        "layers": [
+          "#FF9FF3"
+        ]
+      },
+      {
+        "id": "w9_2_2",
+        "type": "jelly",
+        "shape": "rect",
+        "x": 283.0,
+        "y": 211.0,
+        "w": 72,
+        "h": 72,
+        "r": 0,
+        "angleDeg": 0,
+        "density": 0.002,
+        "friction": 0.22,
+        "restitution": 0.015,
+        "isTarget": true,
+        "theme": "macaron",
+        "layers": [
+          "#FECA57"
+        ]
+      },
+      {
+        "id": "w9_3_0",
+        "type": "sliceable",
+        "shape": "rect",
+        "x": 137.0,
+        "y": 138.0,
+        "w": 72,
+        "h": 72,
+        "r": 0,
+        "angleDeg": 0,
+        "density": 0.002,
+        "friction": 0.22,
+        "restitution": 0.015,
+        "isTarget": true,
+        "theme": "jelly",
+        "layers": [
+          "#FF9FF3"
+        ]
+      },
+      {
+        "id": "w9_3_1",
+        "type": "jelly",
+        "shape": "rect",
+        "x": 210.0,
+        "y": 138.0,
+        "w": 72,
+        "h": 72,
+        "r": 0,
+        "angleDeg": 0,
+        "density": 0.002,
+        "friction": 0.22,
+        "restitution": 0.015,
+        "isTarget": true,
+        "theme": "macaron",
+        "layers": [
+          "#FECA57"
+        ]
+      },
+      {
+        "id": "w9_3_2",
+        "type": "sliceable",
+        "shape": "rect",
+        "x": 283.0,
+        "y": 138.0,
+        "w": 72,
+        "h": 72,
+        "r": 0,
+        "angleDeg": 0,
+        "density": 0.002,
+        "friction": 0.22,
+        "restitution": 0.015,
+        "isTarget": true,
+        "theme": "cake",
+        "layers": [
+          "#48DBFB"
+        ]
+      },
+      {
+        "id": "w9_4_0",
+        "type": "jelly",
+        "shape": "rect",
+        "x": 137.0,
+        "y": 65.0,
+        "w": 72,
+        "h": 72,
+        "r": 0,
+        "angleDeg": 0,
+        "density": 0.002,
+        "friction": 0.22,
+        "restitution": 0.015,
+        "isTarget": true,
+        "theme": "macaron",
+        "layers": [
+          "#FECA57"
+        ]
+      },
+      {
+        "id": "w9_4_1",
+        "type": "sliceable",
+        "shape": "rect",
+        "x": 210.0,
+        "y": 65.0,
+        "w": 72,
+        "h": 72,
+        "r": 0,
+        "angleDeg": 0,
+        "density": 0.002,
+        "friction": 0.22,
+        "restitution": 0.015,
+        "isTarget": true,
+        "theme": "cake",
+        "layers": [
+          "#48DBFB"
+        ]
+      },
+      {
+        "id": "w9_4_2",
+        "type": "jelly",
+        "shape": "rect",
+        "x": 283.0,
+        "y": 65.0,
+        "w": 72,
+        "h": 72,
+        "r": 0,
+        "angleDeg": 0,
+        "density": 0.002,
+        "friction": 0.22,
+        "restitution": 0.015,
+        "isTarget": true,
+        "theme": "jelly",
+        "layers": [
+          "#1DD1A1"
+        ]
+      },
+      {
+        "id": "w9_5_0",
+        "type": "sliceable",
+        "shape": "rect",
+        "x": 137.0,
+        "y": -8.0,
+        "w": 72,
+        "h": 72,
+        "r": 0,
+        "angleDeg": 0,
+        "density": 0.002,
+        "friction": 0.22,
+        "restitution": 0.015,
+        "isTarget": true,
+        "theme": "cake",
+        "layers": [
+          "#48DBFB"
+        ]
+      },
+      {
+        "id": "w9_5_1",
+        "type": "jelly",
+        "shape": "rect",
+        "x": 210.0,
+        "y": -8.0,
+        "w": 72,
+        "h": 72,
+        "r": 0,
+        "angleDeg": 0,
+        "density": 0.002,
+        "friction": 0.22,
+        "restitution": 0.015,
+        "isTarget": true,
+        "theme": "jelly",
+        "layers": [
+          "#1DD1A1"
+        ]
+      },
+      {
+        "id": "w9_5_2",
+        "type": "sliceable",
+        "shape": "rect",
+        "x": 283.0,
+        "y": -8.0,
+        "w": 72,
+        "h": 72,
+        "r": 0,
+        "angleDeg": 0,
+        "density": 0.002,
+        "friction": 0.22,
+        "restitution": 0.015,
+        "isTarget": true,
+        "theme": "macaron",
+        "layers": [
+          "#FF9FF3"
+        ]
+      },
+      {
+        "id": "w9_6_0",
+        "type": "jelly",
+        "shape": "rect",
+        "x": 137.0,
+        "y": -81.0,
+        "w": 72,
+        "h": 72,
+        "r": 0,
+        "angleDeg": 0,
+        "density": 0.002,
+        "friction": 0.22,
+        "restitution": 0.015,
+        "isTarget": true,
+        "theme": "jelly",
+        "layers": [
+          "#1DD1A1"
+        ]
+      },
+      {
+        "id": "w9_6_1",
+        "type": "sliceable",
+        "shape": "rect",
+        "x": 210.0,
+        "y": -81.0,
+        "w": 72,
+        "h": 72,
+        "r": 0,
+        "angleDeg": 0,
+        "density": 0.002,
+        "friction": 0.22,
+        "restitution": 0.015,
+        "isTarget": true,
+        "theme": "macaron",
+        "layers": [
+          "#FF9FF3"
+        ]
+      },
+      {
+        "id": "w9_6_2",
+        "type": "jelly",
+        "shape": "rect",
+        "x": 283.0,
+        "y": -81.0,
+        "w": 72,
+        "h": 72,
+        "r": 0,
+        "angleDeg": 0,
+        "density": 0.002,
+        "friction": 0.22,
+        "restitution": 0.015,
+        "isTarget": true,
+        "theme": "cake",
+        "layers": [
+          "#FECA57"
+        ]
+      },
+      {
+        "id": "w9_7_0",
+        "type": "sliceable",
+        "shape": "rect",
+        "x": 137.0,
+        "y": -154.0,
+        "w": 72,
+        "h": 72,
+        "r": 0,
+        "angleDeg": 0,
+        "density": 0.002,
+        "friction": 0.22,
+        "restitution": 0.015,
+        "isTarget": true,
+        "theme": "macaron",
+        "layers": [
+          "#FF9FF3"
+        ]
+      },
+      {
+        "id": "w9_7_1",
+        "type": "jelly",
+        "shape": "rect",
+        "x": 210.0,
+        "y": -154.0,
+        "w": 72,
+        "h": 72,
+        "r": 0,
+        "angleDeg": 0,
+        "density": 0.002,
+        "friction": 0.22,
+        "restitution": 0.015,
+        "isTarget": true,
+        "theme": "cake",
+        "layers": [
+          "#FECA57"
+        ]
+      },
+      {
+        "id": "w9_7_2",
+        "type": "sliceable",
+        "shape": "rect",
+        "x": 283.0,
+        "y": -154.0,
+        "w": 72,
+        "h": 72,
+        "r": 0,
+        "angleDeg": 0,
+        "density": 0.002,
+        "friction": 0.22,
+        "restitution": 0.015,
+        "isTarget": true,
+        "theme": "jelly",
+        "layers": [
+          "#48DBFB"
+        ]
+      },
+      {
+        "id": "w9_8_0",
+        "type": "jelly",
+        "shape": "rect",
+        "x": 137.0,
+        "y": -227.0,
+        "w": 72,
+        "h": 72,
+        "r": 0,
+        "angleDeg": 0,
+        "density": 0.002,
+        "friction": 0.22,
+        "restitution": 0.015,
+        "isTarget": true,
+        "theme": "cake",
+        "layers": [
+          "#FECA57"
+        ]
+      },
+      {
+        "id": "w9_8_1",
+        "type": "sliceable",
+        "shape": "rect",
+        "x": 210.0,
+        "y": -227.0,
+        "w": 72,
+        "h": 72,
+        "r": 0,
+        "angleDeg": 0,
+        "density": 0.002,
+        "friction": 0.22,
+        "restitution": 0.015,
+        "isTarget": true,
+        "theme": "jelly",
+        "layers": [
+          "#48DBFB"
+        ]
+      },
+      {
+        "id": "w9_8_2",
+        "type": "jelly",
+        "shape": "rect",
+        "x": 283.0,
+        "y": -227.0,
+        "w": 72,
+        "h": 72,
+        "r": 0,
+        "angleDeg": 0,
+        "density": 0.002,
+        "friction": 0.22,
+        "restitution": 0.015,
+        "isTarget": true,
+        "theme": "macaron",
+        "layers": [
+          "#1DD1A1"
+        ]
+      }
+    ]
+  },
+  {
+    "id": 10,
+    "name": "甜蜜大坝狂欢泄洪",
+    "difficulty": "bonus",
+    "archetype": "hopper_overflow",
+    "maxCuts": 8,
+    "winPercent": 90,
+    "hopperHeight": 740,
+    "hintText": "奖励狂欢关！切开底塞，尽情狂切 2 屏高甜品洪流！",
+    "designNotes": {
+      "intendedSolution": "第1刀切开底部大西瓜塞子plug1，上方横跨2屏的36块甜品（含屏外18块）立刻如开闸洪水般倾泻而下。玩家拥有8把充裕刀数，可在洪流倾泻过程中随意横劈竖砍触发密集连击与爆汁，轻松通关并收获巨额奖金。",
+      "nearMissDesign": "Hard关Lv.9之后的专属多巴胺回血关，刻意消除卡喉门槛，确保98%以上一次通关。",
+      "monetizationHook": "高额Bonus基础金币叠加结算RV双倍金币（点击率目标>45%），并在通关后首次弹出$3.99去广告新手超值礼包。"
+    },
+    "staticWalls": [
+      {
+        "x": 44,
+        "y": -185,
+        "w": 16,
+        "h": 1340,
+        "angleDeg": 0,
+        "friction": 0.02,
+        "role": "hopper_wall"
+      },
+      {
+        "x": 376,
+        "y": -185,
+        "w": 16,
+        "h": 1340,
+        "angleDeg": 0,
+        "friction": 0.02,
+        "role": "hopper_wall"
+      },
+      {
+        "x": 72,
+        "y": 512,
+        "w": 102,
+        "h": 16,
+        "angleDeg": 32,
+        "friction": 0.02,
+        "role": "funnel"
+      },
+      {
+        "x": 348,
+        "y": 512,
+        "w": 102,
+        "h": 16,
+        "angleDeg": -32,
+        "friction": 0.02,
+        "role": "funnel"
+      }
+    ],
+    "steelPlates": [],
+    "glassWalls": [],
+    "pegs": [
+      {
+        "x": 104,
+        "y": 452,
+        "r": 10
+      },
+      {
+        "x": 316,
+        "y": 452,
+        "r": 10
+      }
+    ],
+    "seesaws": [],
+    "squeezeWalls": [],
+    "objects": [
+      {
+        "id": "plug1",
+        "type": "multi_layer",
+        "shape": "rect",
+        "x": 210,
+        "y": 417,
+        "w": 236,
+        "h": 46,
+        "r": 0,
+        "angleDeg": 0,
+        "density": 0.0022,
+        "friction": 0.3,
+        "restitution": 0.015,
+        "isTarget": true,
+        "theme": "watermelon",
+        "layers": [
+          "#2ECC71",
+          "#FF5E7E"
+        ]
+      },
+      {
+        "id": "h1_1",
+        "type": "sliceable",
+        "shape": "rect",
+        "x": 137,
+        "y": 356,
+        "w": 72,
+        "h": 74,
+        "r": 0,
+        "angleDeg": 0,
+        "density": 0.0019,
+        "friction": 0.22,
+        "restitution": 0.015,
+        "isTarget": true,
+        "theme": "cake",
+        "layers": [
+          "#FF9FF3",
+          "#FFFFFF"
+        ]
+      },
+      {
+        "id": "h1_2",
+        "type": "jelly",
+        "shape": "rect",
+        "x": 210,
+        "y": 356,
+        "w": 72,
+        "h": 74,
+        "r": 0,
+        "angleDeg": 0,
+        "density": 0.0019,
+        "friction": 0.22,
+        "restitution": 0.015,
+        "isTarget": true,
+        "theme": "jelly",
+        "layers": [
+          "#FECA57"
+        ]
+      },
+      {
+        "id": "h1_3",
+        "type": "sliceable",
+        "shape": "rect",
+        "x": 283,
+        "y": 356,
+        "w": 72,
+        "h": 74,
+        "r": 0,
+        "angleDeg": 0,
+        "density": 0.0019,
+        "friction": 0.22,
+        "restitution": 0.015,
+        "isTarget": true,
+        "theme": "macaron",
+        "layers": [
+          "#48DBFB"
+        ]
+      },
+      {
+        "id": "h2_1",
+        "type": "jelly",
+        "shape": "rect",
+        "x": 137,
+        "y": 281,
+        "w": 72,
+        "h": 74,
+        "r": 0,
+        "angleDeg": 0,
+        "density": 0.0019,
+        "friction": 0.22,
+        "restitution": 0.015,
+        "isTarget": true,
+        "theme": "jelly",
+        "layers": [
+          "#1DD1A1"
+        ]
+      },
+      {
+        "id": "h2_2",
+        "type": "sliceable",
+        "shape": "rect",
+        "x": 210,
+        "y": 281,
+        "w": 72,
+        "h": 74,
+        "r": 0,
+        "angleDeg": 0,
+        "density": 0.0019,
+        "friction": 0.22,
+        "restitution": 0.015,
+        "isTarget": true,
+        "theme": "cake",
+        "layers": [
+          "#FF6B6B",
+          "#FADBD8"
+        ]
+      },
+      {
+        "id": "h2_3",
+        "type": "jelly",
+        "shape": "rect",
+        "x": 283,
+        "y": 281,
+        "w": 72,
+        "h": 74,
+        "r": 0,
+        "angleDeg": 0,
+        "density": 0.0019,
+        "friction": 0.22,
+        "restitution": 0.015,
+        "isTarget": true,
+        "theme": "jelly",
+        "layers": [
+          "#FF9FF3"
+        ]
+      },
+      {
+        "id": "h3_1",
+        "type": "sliceable",
+        "shape": "rect",
+        "x": 137,
+        "y": 206,
+        "w": 72,
+        "h": 74,
+        "r": 0,
+        "angleDeg": 0,
+        "density": 0.0019,
+        "friction": 0.22,
+        "restitution": 0.015,
+        "isTarget": true,
+        "theme": "macaron",
+        "layers": [
+          "#FECA57"
+        ]
+      },
+      {
+        "id": "h3_2",
+        "type": "jelly",
+        "shape": "rect",
+        "x": 210,
+        "y": 206,
+        "w": 72,
+        "h": 74,
+        "r": 0,
+        "angleDeg": 0,
+        "density": 0.0019,
+        "friction": 0.22,
+        "restitution": 0.015,
+        "isTarget": true,
+        "theme": "jelly",
+        "layers": [
+          "#48DBFB"
+        ]
+      },
+      {
+        "id": "h3_3",
+        "type": "sliceable",
+        "shape": "rect",
+        "x": 283,
+        "y": 206,
+        "w": 72,
+        "h": 74,
+        "r": 0,
+        "angleDeg": 0,
+        "density": 0.0019,
+        "friction": 0.22,
+        "restitution": 0.015,
+        "isTarget": true,
+        "theme": "cake",
+        "layers": [
+          "#1DD1A1",
+          "#D1F2EB"
+        ]
+      },
+      {
+        "id": "h4_1",
+        "type": "jelly",
+        "shape": "rect",
+        "x": 137,
+        "y": 131,
+        "w": 72,
+        "h": 74,
+        "r": 0,
+        "angleDeg": 0,
+        "density": 0.0019,
+        "friction": 0.22,
+        "restitution": 0.015,
+        "isTarget": true,
+        "theme": "jelly",
+        "layers": [
+          "#FF6B6B"
+        ]
+      },
+      {
+        "id": "h4_2",
+        "type": "sliceable",
+        "shape": "rect",
+        "x": 210,
+        "y": 131,
+        "w": 72,
+        "h": 74,
+        "r": 0,
+        "angleDeg": 0,
+        "density": 0.0019,
+        "friction": 0.22,
+        "restitution": 0.015,
+        "isTarget": true,
+        "theme": "macaron",
+        "layers": [
+          "#FF9FF3"
+        ]
+      },
+      {
+        "id": "h4_3",
+        "type": "jelly",
+        "shape": "rect",
+        "x": 283,
+        "y": 131,
+        "w": 72,
+        "h": 74,
+        "r": 0,
+        "angleDeg": 0,
+        "density": 0.0019,
+        "friction": 0.22,
+        "restitution": 0.015,
+        "isTarget": true,
+        "theme": "jelly",
+        "layers": [
+          "#FECA57"
+        ]
+      },
+      {
+        "id": "h5_1",
+        "type": "sliceable",
+        "shape": "rect",
+        "x": 137,
+        "y": 56,
+        "w": 72,
+        "h": 74,
+        "r": 0,
+        "angleDeg": 0,
+        "density": 0.0019,
+        "friction": 0.22,
+        "restitution": 0.015,
+        "isTarget": true,
+        "theme": "cake",
+        "layers": [
+          "#48DBFB",
+          "#D6EAF8"
+        ]
+      },
+      {
+        "id": "h5_2",
+        "type": "jelly",
+        "shape": "rect",
+        "x": 210,
+        "y": 56,
+        "w": 72,
+        "h": 74,
+        "r": 0,
+        "angleDeg": 0,
+        "density": 0.0019,
+        "friction": 0.22,
+        "restitution": 0.015,
+        "isTarget": true,
+        "theme": "jelly",
+        "layers": [
+          "#1DD1A1"
+        ]
+      },
+      {
+        "id": "h5_3",
+        "type": "sliceable",
+        "shape": "rect",
+        "x": 283,
+        "y": 56,
+        "w": 72,
+        "h": 74,
+        "r": 0,
+        "angleDeg": 0,
+        "density": 0.0019,
+        "friction": 0.22,
+        "restitution": 0.015,
+        "isTarget": true,
+        "theme": "macaron",
+        "layers": [
+          "#FF6B6B"
+        ]
+      },
+      {
+        "id": "h6_1",
+        "type": "jelly",
+        "shape": "rect",
+        "x": 137,
+        "y": -19,
+        "w": 72,
+        "h": 74,
+        "r": 0,
+        "angleDeg": 0,
+        "density": 0.0019,
+        "friction": 0.22,
+        "restitution": 0.015,
+        "isTarget": true,
+        "theme": "jelly",
+        "layers": [
+          "#FF9FF3"
+        ]
+      },
+      {
+        "id": "h6_2",
+        "type": "sliceable",
+        "shape": "rect",
+        "x": 210,
+        "y": -19,
+        "w": 72,
+        "h": 74,
+        "r": 0,
+        "angleDeg": 0,
+        "density": 0.0019,
+        "friction": 0.22,
+        "restitution": 0.015,
+        "isTarget": true,
+        "theme": "cake",
+        "layers": [
+          "#FECA57",
+          "#FCF3CF"
+        ]
+      },
+      {
+        "id": "h6_3",
+        "type": "jelly",
+        "shape": "rect",
+        "x": 283,
+        "y": -19,
+        "w": 72,
+        "h": 74,
+        "r": 0,
+        "angleDeg": 0,
+        "density": 0.0019,
+        "friction": 0.22,
+        "restitution": 0.015,
+        "isTarget": true,
+        "theme": "jelly",
+        "layers": [
+          "#48DBFB"
+        ]
+      },
+      {
+        "id": "h7_1",
+        "type": "sliceable",
+        "shape": "rect",
+        "x": 137,
+        "y": -94,
+        "w": 72,
+        "h": 74,
+        "r": 0,
+        "angleDeg": 0,
+        "density": 0.0019,
+        "friction": 0.22,
+        "restitution": 0.015,
+        "isTarget": true,
+        "theme": "macaron",
+        "layers": [
+          "#1DD1A1"
+        ]
+      },
+      {
+        "id": "h7_2",
+        "type": "jelly",
+        "shape": "rect",
+        "x": 210,
+        "y": -94,
+        "w": 72,
+        "h": 74,
+        "r": 0,
+        "angleDeg": 0,
+        "density": 0.0019,
+        "friction": 0.22,
+        "restitution": 0.015,
+        "isTarget": true,
+        "theme": "jelly",
+        "layers": [
+          "#FF6B6B"
+        ]
+      },
+      {
+        "id": "h7_3",
+        "type": "sliceable",
+        "shape": "rect",
+        "x": 283,
+        "y": -94,
+        "w": 72,
+        "h": 74,
+        "r": 0,
+        "angleDeg": 0,
+        "density": 0.0019,
+        "friction": 0.22,
+        "restitution": 0.015,
+        "isTarget": true,
+        "theme": "cake",
+        "layers": [
+          "#FF9FF3",
+          "#F5EEF8"
+        ]
+      },
+      {
+        "id": "h8_1",
+        "type": "jelly",
+        "shape": "rect",
+        "x": 137,
+        "y": -169,
+        "w": 72,
+        "h": 74,
+        "r": 0,
+        "angleDeg": 0,
+        "density": 0.0019,
+        "friction": 0.22,
+        "restitution": 0.015,
+        "isTarget": true,
+        "theme": "jelly",
+        "layers": [
+          "#FECA57"
+        ]
+      },
+      {
+        "id": "h8_2",
+        "type": "sliceable",
+        "shape": "rect",
+        "x": 210,
+        "y": -169,
+        "w": 72,
+        "h": 74,
+        "r": 0,
+        "angleDeg": 0,
+        "density": 0.0019,
+        "friction": 0.22,
+        "restitution": 0.015,
+        "isTarget": true,
+        "theme": "macaron",
+        "layers": [
+          "#48DBFB"
+        ]
+      },
+      {
+        "id": "h8_3",
+        "type": "jelly",
+        "shape": "rect",
+        "x": 283,
+        "y": -169,
+        "w": 72,
+        "h": 74,
+        "r": 0,
+        "angleDeg": 0,
+        "density": 0.0019,
+        "friction": 0.22,
+        "restitution": 0.015,
+        "isTarget": true,
+        "theme": "jelly",
+        "layers": [
+          "#1DD1A1"
+        ]
+      },
+      {
+        "id": "h9_1",
+        "type": "sliceable",
+        "shape": "rect",
+        "x": 137,
+        "y": -244,
+        "w": 72,
+        "h": 74,
+        "r": 0,
+        "angleDeg": 0,
+        "density": 0.0019,
+        "friction": 0.22,
+        "restitution": 0.015,
+        "isTarget": true,
+        "theme": "cake",
+        "layers": [
+          "#FF6B6B",
+          "#FADBD8"
+        ]
+      },
+      {
+        "id": "h9_2",
+        "type": "jelly",
+        "shape": "rect",
+        "x": 210,
+        "y": -244,
+        "w": 72,
+        "h": 74,
+        "r": 0,
+        "angleDeg": 0,
+        "density": 0.0019,
+        "friction": 0.22,
+        "restitution": 0.015,
+        "isTarget": true,
+        "theme": "jelly",
+        "layers": [
+          "#FF9FF3"
+        ]
+      },
+      {
+        "id": "h9_3",
+        "type": "sliceable",
+        "shape": "rect",
+        "x": 283,
+        "y": -244,
+        "w": 72,
+        "h": 74,
+        "r": 0,
+        "angleDeg": 0,
+        "density": 0.0019,
+        "friction": 0.22,
+        "restitution": 0.015,
+        "isTarget": true,
+        "theme": "macaron",
+        "layers": [
+          "#FECA57"
+        ]
+      },
+      {
+        "id": "h10_1",
+        "type": "jelly",
+        "shape": "rect",
+        "x": 137,
+        "y": -319,
+        "w": 72,
+        "h": 74,
+        "r": 0,
+        "angleDeg": 0,
+        "density": 0.0019,
+        "friction": 0.22,
+        "restitution": 0.015,
+        "isTarget": true,
+        "theme": "jelly",
+        "layers": [
+          "#48DBFB"
+        ]
+      },
+      {
+        "id": "h10_2",
+        "type": "sliceable",
+        "shape": "rect",
+        "x": 210,
+        "y": -319,
+        "w": 72,
+        "h": 74,
+        "r": 0,
+        "angleDeg": 0,
+        "density": 0.0019,
+        "friction": 0.22,
+        "restitution": 0.015,
+        "isTarget": true,
+        "theme": "cake",
+        "layers": [
+          "#1DD1A1",
+          "#D1F2EB"
+        ]
+      },
+      {
+        "id": "h10_3",
+        "type": "jelly",
+        "shape": "rect",
+        "x": 283,
+        "y": -319,
+        "w": 72,
+        "h": 74,
+        "r": 0,
+        "angleDeg": 0,
+        "density": 0.0019,
+        "friction": 0.22,
+        "restitution": 0.015,
+        "isTarget": true,
+        "theme": "jelly",
+        "layers": [
+          "#FF6B6B"
+        ]
+      },
+      {
+        "id": "h11_1",
+        "type": "sliceable",
+        "shape": "rect",
+        "x": 137,
+        "y": -394,
+        "w": 72,
+        "h": 74,
+        "r": 0,
+        "angleDeg": 0,
+        "density": 0.0019,
+        "friction": 0.22,
+        "restitution": 0.015,
+        "isTarget": true,
+        "theme": "macaron",
+        "layers": [
+          "#FF9FF3"
+        ]
+      },
+      {
+        "id": "h11_2",
+        "type": "jelly",
+        "shape": "rect",
+        "x": 210,
+        "y": -394,
+        "w": 72,
+        "h": 74,
+        "r": 0,
+        "angleDeg": 0,
+        "density": 0.0019,
+        "friction": 0.22,
+        "restitution": 0.015,
+        "isTarget": true,
+        "theme": "jelly",
+        "layers": [
+          "#FECA57"
+        ]
+      },
+      {
+        "id": "h11_3",
+        "type": "sliceable",
+        "shape": "rect",
+        "x": 283,
+        "y": -394,
+        "w": 72,
+        "h": 74,
+        "r": 0,
+        "angleDeg": 0,
+        "density": 0.0019,
+        "friction": 0.22,
+        "restitution": 0.015,
+        "isTarget": true,
+        "theme": "cake",
+        "layers": [
+          "#48DBFB",
+          "#D6EAF8"
+        ]
+      },
+      {
+        "id": "h12_1",
+        "type": "jelly",
+        "shape": "rect",
+        "x": 137,
+        "y": -469,
+        "w": 72,
+        "h": 74,
+        "r": 0,
+        "angleDeg": 0,
+        "density": 0.0019,
+        "friction": 0.22,
+        "restitution": 0.015,
+        "isTarget": true,
+        "theme": "jelly",
+        "layers": [
+          "#1DD1A1"
+        ]
+      },
+      {
+        "id": "h12_2",
+        "type": "sliceable",
+        "shape": "rect",
+        "x": 210,
+        "y": -469,
+        "w": 72,
+        "h": 74,
+        "r": 0,
+        "angleDeg": 0,
+        "density": 0.0019,
+        "friction": 0.22,
+        "restitution": 0.015,
+        "isTarget": true,
+        "theme": "macaron",
+        "layers": [
+          "#FF6B6B"
+        ]
+      },
+      {
+        "id": "h12_3",
+        "type": "jelly",
+        "shape": "rect",
+        "x": 283,
+        "y": -469,
+        "w": 72,
+        "h": 74,
+        "r": 0,
+        "angleDeg": 0,
+        "density": 0.0019,
+        "friction": 0.22,
+        "restitution": 0.015,
+        "isTarget": true,
+        "theme": "jelly",
+        "layers": [
+          "#FF9FF3"
+        ]
+      }
+    ],
+    "nameEn": "Sweet Dam Bonus Frenzy",
+    "hintTextEn": "BONUS LEVEL! Slice the plug and carve through the 2-screen flood!",
+    "tutorialGuide": {
+      "from": {
+        "x": 204,
+        "y": 372
+      },
+      "to": {
+        "x": 216,
+        "y": 458
+      },
+      "calloutTextEn": "BONUS! Slice the plug to unleash 36 blocks!",
+      "calloutTextZh": "狂欢奖励关！切开底塞畅切2屏洪流！",
+      "calloutPos": {
+        "x": 210,
+        "y": 145
+      }
+    },
+    "isBenchmark": true
+  },
+  {
+    "id": 11,
+    "name": "液压封喉拱桥",
+    "nameEn": "Double Hydraulic Arch",
+    "difficulty": "hard",
+    "archetype": "active_squeeze",
+    "maxCuts": 3,
+    "winPercent": 90,
+    "hopperHeight": 0,
+    "hintText": "困难关！双层拱心石正被液压死锁，精准斜切破双拱！",
+    "hintTextEn": "HARD! Break both pressurized arches with steep diagonal wedges!",
+    "tutorialGuide": {
+      "from": {
+        "x": 146,
+        "y": 270
+      },
+      "to": {
+        "x": 274,
+        "y": 465
+      },
+      "calloutTextEn": "Slice steeply through both keystones!",
+      "calloutTextZh": "陡斜切穿双层拱心石释放压力！",
+      "calloutPos": {
+        "x": 210,
+        "y": 115
+      }
+    },
+    "staticWalls": [
+      {
+        "x": 62,
+        "y": 565,
+        "w": 156,
+        "h": 14,
+        "angleDeg": 30,
+        "friction": 0.03,
+        "role": "funnel"
+      },
+      {
+        "x": 358,
+        "y": 565,
+        "w": 156,
+        "h": 14,
+        "angleDeg": -30,
+        "friction": 0.03,
+        "role": "funnel"
+      }
+    ],
+    "steelPlates": [],
+    "glassWalls": [],
+    "pegs": [
+      {
+        "x": 122,
+        "y": 472,
+        "r": 11
+      },
+      {
+        "x": 298,
+        "y": 472,
+        "r": 11
+      }
+    ],
+    "seesaws": [],
+    "squeezeWalls": [
+      {
+        "side": "left",
+        "x": 64,
+        "y": 295,
+        "w": 24,
+        "h": 310,
+        "angleDeg": -4,
+        "targetX": 152,
+        "speed": 0.5,
+        "maxPressure": 18,
+        "trigger": "on_start"
+      },
+      {
+        "side": "right",
+        "x": 356,
+        "y": 295,
+        "w": 24,
+        "h": 310,
+        "angleDeg": 4,
+        "targetX": 268,
+        "speed": 0.5,
+        "maxPressure": 18,
+        "trigger": "on_start"
+      }
+    ],
+    "objects": [
+      {
+        "id": "arch1",
+        "type": "multi_layer",
+        "shape": "rect",
+        "x": 210,
+        "y": 438,
+        "w": 230,
+        "h": 44,
+        "r": 0,
+        "angleDeg": 0,
+        "density": 0.0024,
+        "friction": 0.38,
+        "restitution": 0.015,
+        "isTarget": true,
+        "theme": "watermelon",
+        "layers": [
+          "#2ECC71",
+          "#FF5E7E"
+        ]
+      },
+      {
+        "id": "sq11a_0_0",
+        "type": "jelly",
+        "shape": "rect",
+        "x": 130.5,
+        "y": 393.0,
+        "w": 52,
+        "h": 44,
+        "r": 0,
+        "angleDeg": 0,
+        "density": 0.002,
+        "friction": 0.28,
+        "restitution": 0.015,
+        "isTarget": true,
+        "theme": "jelly",
+        "layers": [
+          "#FF9FF3"
+        ]
+      },
+      {
+        "id": "sq11a_0_1",
+        "type": "sliceable",
+        "shape": "rect",
+        "x": 183.5,
+        "y": 393.0,
+        "w": 52,
+        "h": 44,
+        "r": 0,
+        "angleDeg": 0,
+        "density": 0.002,
+        "friction": 0.28,
+        "restitution": 0.015,
+        "isTarget": true,
+        "theme": "macaron",
+        "layers": [
+          "#FECA57"
+        ]
+      },
+      {
+        "id": "sq11a_0_2",
+        "type": "jelly",
+        "shape": "rect",
+        "x": 236.5,
+        "y": 393.0,
+        "w": 52,
+        "h": 44,
+        "r": 0,
+        "angleDeg": 0,
+        "density": 0.002,
+        "friction": 0.28,
+        "restitution": 0.015,
+        "isTarget": true,
+        "theme": "cake",
+        "layers": [
+          "#48DBFB"
+        ]
+      },
+      {
+        "id": "sq11a_0_3",
+        "type": "sliceable",
+        "shape": "rect",
+        "x": 289.5,
+        "y": 393.0,
+        "w": 52,
+        "h": 44,
+        "r": 0,
+        "angleDeg": 0,
+        "density": 0.002,
+        "friction": 0.28,
+        "restitution": 0.015,
+        "isTarget": true,
+        "theme": "jelly",
+        "layers": [
+          "#1DD1A1"
+        ]
+      },
+      {
+        "id": "sq11a_1_0",
+        "type": "sliceable",
+        "shape": "rect",
+        "x": 130.5,
+        "y": 348.0,
+        "w": 52,
+        "h": 44,
+        "r": 0,
+        "angleDeg": 0,
+        "density": 0.002,
+        "friction": 0.28,
+        "restitution": 0.015,
+        "isTarget": true,
+        "theme": "macaron",
+        "layers": [
+          "#FECA57"
+        ]
+      },
+      {
+        "id": "sq11a_1_1",
+        "type": "jelly",
+        "shape": "rect",
+        "x": 183.5,
+        "y": 348.0,
+        "w": 52,
+        "h": 44,
+        "r": 0,
+        "angleDeg": 0,
+        "density": 0.002,
+        "friction": 0.28,
+        "restitution": 0.015,
+        "isTarget": true,
+        "theme": "cake",
+        "layers": [
+          "#48DBFB"
+        ]
+      },
+      {
+        "id": "sq11a_1_2",
+        "type": "sliceable",
+        "shape": "rect",
+        "x": 236.5,
+        "y": 348.0,
+        "w": 52,
+        "h": 44,
+        "r": 0,
+        "angleDeg": 0,
+        "density": 0.002,
+        "friction": 0.28,
+        "restitution": 0.015,
+        "isTarget": true,
+        "theme": "jelly",
+        "layers": [
+          "#1DD1A1"
+        ]
+      },
+      {
+        "id": "sq11a_1_3",
+        "type": "jelly",
+        "shape": "rect",
+        "x": 289.5,
+        "y": 348.0,
+        "w": 52,
+        "h": 44,
+        "r": 0,
+        "angleDeg": 0,
+        "density": 0.002,
+        "friction": 0.28,
+        "restitution": 0.015,
+        "isTarget": true,
+        "theme": "macaron",
+        "layers": [
+          "#FF9FF3"
+        ]
+      },
+      {
+        "id": "arch2",
+        "type": "multi_layer",
+        "shape": "rect",
+        "x": 210,
+        "y": 300,
+        "w": 226,
+        "h": 46,
+        "r": 0,
+        "angleDeg": 0,
+        "density": 0.0024,
+        "friction": 0.38,
+        "restitution": 0.015,
+        "isTarget": true,
+        "theme": "cake",
+        "layers": [
+          "#9B59B6",
+          "#E8DAEF"
+        ]
+      },
+      {
+        "id": "sq11b_0_0",
+        "type": "jelly",
+        "shape": "rect",
+        "x": 130.5,
+        "y": 254.0,
+        "w": 52,
+        "h": 44,
+        "r": 0,
+        "angleDeg": 0,
+        "density": 0.002,
+        "friction": 0.28,
+        "restitution": 0.015,
+        "isTarget": true,
+        "theme": "jelly",
+        "layers": [
+          "#48DBFB"
+        ]
+      },
+      {
+        "id": "sq11b_0_1",
+        "type": "sliceable",
+        "shape": "rect",
+        "x": 183.5,
+        "y": 254.0,
+        "w": 52,
+        "h": 44,
+        "r": 0,
+        "angleDeg": 0,
+        "density": 0.002,
+        "friction": 0.28,
+        "restitution": 0.015,
+        "isTarget": true,
+        "theme": "macaron",
+        "layers": [
+          "#1DD1A1"
+        ]
+      },
+      {
+        "id": "sq11b_0_2",
+        "type": "jelly",
+        "shape": "rect",
+        "x": 236.5,
+        "y": 254.0,
+        "w": 52,
+        "h": 44,
+        "r": 0,
+        "angleDeg": 0,
+        "density": 0.002,
+        "friction": 0.28,
+        "restitution": 0.015,
+        "isTarget": true,
+        "theme": "cake",
+        "layers": [
+          "#FF9FF3"
+        ]
+      },
+      {
+        "id": "sq11b_0_3",
+        "type": "sliceable",
+        "shape": "rect",
+        "x": 289.5,
+        "y": 254.0,
+        "w": 52,
+        "h": 44,
+        "r": 0,
+        "angleDeg": 0,
+        "density": 0.002,
+        "friction": 0.28,
+        "restitution": 0.015,
+        "isTarget": true,
+        "theme": "jelly",
+        "layers": [
+          "#FECA57"
+        ]
+      },
+      {
+        "id": "sq11b_1_0",
+        "type": "sliceable",
+        "shape": "rect",
+        "x": 130.5,
+        "y": 209.0,
+        "w": 52,
+        "h": 44,
+        "r": 0,
+        "angleDeg": 0,
+        "density": 0.002,
+        "friction": 0.28,
+        "restitution": 0.015,
+        "isTarget": true,
+        "theme": "macaron",
+        "layers": [
+          "#1DD1A1"
+        ]
+      },
+      {
+        "id": "sq11b_1_1",
+        "type": "jelly",
+        "shape": "rect",
+        "x": 183.5,
+        "y": 209.0,
+        "w": 52,
+        "h": 44,
+        "r": 0,
+        "angleDeg": 0,
+        "density": 0.002,
+        "friction": 0.28,
+        "restitution": 0.015,
+        "isTarget": true,
+        "theme": "cake",
+        "layers": [
+          "#FF9FF3"
+        ]
+      },
+      {
+        "id": "sq11b_1_2",
+        "type": "sliceable",
+        "shape": "rect",
+        "x": 236.5,
+        "y": 209.0,
+        "w": 52,
+        "h": 44,
+        "r": 0,
+        "angleDeg": 0,
+        "density": 0.002,
+        "friction": 0.28,
+        "restitution": 0.015,
+        "isTarget": true,
+        "theme": "jelly",
+        "layers": [
+          "#FECA57"
+        ]
+      },
+      {
+        "id": "sq11b_1_3",
+        "type": "jelly",
+        "shape": "rect",
+        "x": 289.5,
+        "y": 209.0,
+        "w": 52,
+        "h": 44,
+        "r": 0,
+        "angleDeg": 0,
+        "density": 0.002,
+        "friction": 0.28,
+        "restitution": 0.015,
+        "isTarget": true,
+        "theme": "macaron",
+        "layers": [
+          "#48DBFB"
+        ]
+      },
+      {
+        "id": "sq11b_2_0",
+        "type": "jelly",
+        "shape": "rect",
+        "x": 130.5,
+        "y": 164.0,
+        "w": 52,
+        "h": 44,
+        "r": 0,
+        "angleDeg": 0,
+        "density": 0.002,
+        "friction": 0.28,
+        "restitution": 0.015,
+        "isTarget": true,
+        "theme": "cake",
+        "layers": [
+          "#FF9FF3"
+        ]
+      },
+      {
+        "id": "sq11b_2_1",
+        "type": "sliceable",
+        "shape": "rect",
+        "x": 183.5,
+        "y": 164.0,
+        "w": 52,
+        "h": 44,
+        "r": 0,
+        "angleDeg": 0,
+        "density": 0.002,
+        "friction": 0.28,
+        "restitution": 0.015,
+        "isTarget": true,
+        "theme": "jelly",
+        "layers": [
+          "#FECA57"
+        ]
+      },
+      {
+        "id": "sq11b_2_2",
+        "type": "jelly",
+        "shape": "rect",
+        "x": 236.5,
+        "y": 164.0,
+        "w": 52,
+        "h": 44,
+        "r": 0,
+        "angleDeg": 0,
+        "density": 0.002,
+        "friction": 0.28,
+        "restitution": 0.015,
+        "isTarget": true,
+        "theme": "macaron",
+        "layers": [
+          "#48DBFB"
+        ]
+      },
+      {
+        "id": "sq11b_2_3",
+        "type": "sliceable",
+        "shape": "rect",
+        "x": 289.5,
+        "y": 164.0,
+        "w": 52,
+        "h": 44,
+        "r": 0,
+        "angleDeg": 0,
+        "density": 0.002,
+        "friction": 0.28,
+        "restitution": 0.015,
+        "isTarget": true,
+        "theme": "cake",
+        "layers": [
+          "#1DD1A1"
+        ]
+      }
+    ]
+  },
+  {
+    "id": 12,
+    "name": "三层阶梯蛋糕崩塌",
+    "nameEn": "Tiered Cake Cascade",
+    "difficulty": "normal",
+    "archetype": "avalanche",
+    "maxCuts": 3,
+    "winPercent": 90,
+    "hopperHeight": 0,
+    "hintText": "斜切中下层主干，引发整座三层阶梯蛋糕双向雪崩！",
+    "hintTextEn": "Slice diagonally through both main tiers for a mega cascade!",
+    "staticWalls": [
+      {
+        "x": 210,
+        "y": 544,
+        "w": 68,
+        "h": 16,
+        "angleDeg": 0,
+        "friction": 0.03,
+        "role": "pedestal"
+      },
+      {
+        "x": 30,
+        "y": 622,
+        "w": 90,
+        "h": 14,
+        "angleDeg": 32,
+        "friction": 0.03,
+        "role": "funnel"
+      },
+      {
+        "x": 390,
+        "y": 622,
+        "w": 90,
+        "h": 14,
+        "angleDeg": -32,
+        "friction": 0.03,
+        "role": "funnel"
+      }
+    ],
+    "steelPlates": [],
+    "glassWalls": [],
+    "pegs": [],
+    "seesaws": [],
+    "squeezeWalls": [],
+    "objects": [
+      {
+        "id": "tier1",
+        "type": "multi_layer",
+        "shape": "rect",
+        "x": 210,
+        "y": 514,
+        "w": 250,
+        "h": 42,
+        "r": 0,
+        "angleDeg": 0,
+        "density": 0.0022,
+        "friction": 0.3,
+        "restitution": 0.015,
+        "isTarget": true,
+        "theme": "cake",
+        "layers": [
+          "#F39C12",
+          "#FDEBD0"
+        ]
+      },
+      {
+        "id": "tier2",
+        "type": "multi_layer",
+        "shape": "rect",
+        "x": 210,
+        "y": 400,
+        "w": 200,
+        "h": 42,
+        "r": 0,
+        "angleDeg": 0,
+        "density": 0.0022,
+        "friction": 0.3,
+        "restitution": 0.015,
+        "isTarget": true,
+        "theme": "watermelon",
+        "layers": [
+          "#2ECC71",
+          "#FF5E7E"
+        ]
+      },
+      {
+        "id": "st1_0_0",
+        "type": "jelly",
+        "shape": "rect",
+        "x": 127.5,
+        "y": 475.0,
+        "w": 54,
+        "h": 34,
+        "r": 0,
+        "angleDeg": 0,
+        "density": 0.002,
+        "friction": 0.26,
+        "restitution": 0.015,
+        "isTarget": true,
+        "theme": "jelly",
+        "layers": [
+          "#FF9FF3"
+        ]
+      },
+      {
+        "id": "st1_0_1",
+        "type": "sliceable",
+        "shape": "rect",
+        "x": 182.5,
+        "y": 475.0,
+        "w": 54,
+        "h": 34,
+        "r": 0,
+        "angleDeg": 0,
+        "density": 0.002,
+        "friction": 0.26,
+        "restitution": 0.015,
+        "isTarget": true,
+        "theme": "macaron",
+        "layers": [
+          "#FECA57"
+        ]
+      },
+      {
+        "id": "st1_0_2",
+        "type": "jelly",
+        "shape": "rect",
+        "x": 237.5,
+        "y": 475.0,
+        "w": 54,
+        "h": 34,
+        "r": 0,
+        "angleDeg": 0,
+        "density": 0.002,
+        "friction": 0.26,
+        "restitution": 0.015,
+        "isTarget": true,
+        "theme": "cake",
+        "layers": [
+          "#48DBFB"
+        ]
+      },
+      {
+        "id": "st1_0_3",
+        "type": "sliceable",
+        "shape": "rect",
+        "x": 292.5,
+        "y": 475.0,
+        "w": 54,
+        "h": 34,
+        "r": 0,
+        "angleDeg": 0,
+        "density": 0.002,
+        "friction": 0.26,
+        "restitution": 0.015,
+        "isTarget": true,
+        "theme": "jelly",
+        "layers": [
+          "#1DD1A1"
+        ]
+      },
+      {
+        "id": "st1_1_0",
+        "type": "sliceable",
+        "shape": "rect",
+        "x": 127.5,
+        "y": 440.0,
+        "w": 54,
+        "h": 34,
+        "r": 0,
+        "angleDeg": 0,
+        "density": 0.002,
+        "friction": 0.26,
+        "restitution": 0.015,
+        "isTarget": true,
+        "theme": "macaron",
+        "layers": [
+          "#FECA57"
+        ]
+      },
+      {
+        "id": "st1_1_1",
+        "type": "jelly",
+        "shape": "rect",
+        "x": 182.5,
+        "y": 440.0,
+        "w": 54,
+        "h": 34,
+        "r": 0,
+        "angleDeg": 0,
+        "density": 0.002,
+        "friction": 0.26,
+        "restitution": 0.015,
+        "isTarget": true,
+        "theme": "cake",
+        "layers": [
+          "#48DBFB"
+        ]
+      },
+      {
+        "id": "st1_1_2",
+        "type": "sliceable",
+        "shape": "rect",
+        "x": 237.5,
+        "y": 440.0,
+        "w": 54,
+        "h": 34,
+        "r": 0,
+        "angleDeg": 0,
+        "density": 0.002,
+        "friction": 0.26,
+        "restitution": 0.015,
+        "isTarget": true,
+        "theme": "jelly",
+        "layers": [
+          "#1DD1A1"
+        ]
+      },
+      {
+        "id": "st1_1_3",
+        "type": "jelly",
+        "shape": "rect",
+        "x": 292.5,
+        "y": 440.0,
+        "w": 54,
+        "h": 34,
+        "r": 0,
+        "angleDeg": 0,
+        "density": 0.002,
+        "friction": 0.26,
+        "restitution": 0.015,
+        "isTarget": true,
+        "theme": "macaron",
+        "layers": [
+          "#FF9FF3"
+        ]
+      },
+      {
+        "id": "st2_0_0",
+        "type": "jelly",
+        "shape": "rect",
+        "x": 153.0,
+        "y": 360.0,
+        "w": 56,
+        "h": 36,
+        "r": 0,
+        "angleDeg": 0,
+        "density": 0.002,
+        "friction": 0.26,
+        "restitution": 0.015,
+        "isTarget": true,
+        "theme": "jelly",
+        "layers": [
+          "#48DBFB"
+        ]
+      },
+      {
+        "id": "st2_0_1",
+        "type": "sliceable",
+        "shape": "rect",
+        "x": 210.0,
+        "y": 360.0,
+        "w": 56,
+        "h": 36,
+        "r": 0,
+        "angleDeg": 0,
+        "density": 0.002,
+        "friction": 0.26,
+        "restitution": 0.015,
+        "isTarget": true,
+        "theme": "macaron",
+        "layers": [
+          "#1DD1A1"
+        ]
+      },
+      {
+        "id": "st2_0_2",
+        "type": "jelly",
+        "shape": "rect",
+        "x": 267.0,
+        "y": 360.0,
+        "w": 56,
+        "h": 36,
+        "r": 0,
+        "angleDeg": 0,
+        "density": 0.002,
+        "friction": 0.26,
+        "restitution": 0.015,
+        "isTarget": true,
+        "theme": "cake",
+        "layers": [
+          "#FF9FF3"
+        ]
+      },
+      {
+        "id": "st2_1_0",
+        "type": "sliceable",
+        "shape": "rect",
+        "x": 153.0,
+        "y": 323.0,
+        "w": 56,
+        "h": 36,
+        "r": 0,
+        "angleDeg": 0,
+        "density": 0.002,
+        "friction": 0.26,
+        "restitution": 0.015,
+        "isTarget": true,
+        "theme": "macaron",
+        "layers": [
+          "#1DD1A1"
+        ]
+      },
+      {
+        "id": "st2_1_1",
+        "type": "jelly",
+        "shape": "rect",
+        "x": 210.0,
+        "y": 323.0,
+        "w": 56,
+        "h": 36,
+        "r": 0,
+        "angleDeg": 0,
+        "density": 0.002,
+        "friction": 0.26,
+        "restitution": 0.015,
+        "isTarget": true,
+        "theme": "cake",
+        "layers": [
+          "#FF9FF3"
+        ]
+      },
+      {
+        "id": "st2_1_2",
+        "type": "sliceable",
+        "shape": "rect",
+        "x": 267.0,
+        "y": 323.0,
+        "w": 56,
+        "h": 36,
+        "r": 0,
+        "angleDeg": 0,
+        "density": 0.002,
+        "friction": 0.26,
+        "restitution": 0.015,
+        "isTarget": true,
+        "theme": "jelly",
+        "layers": [
+          "#FECA57"
+        ]
+      },
+      {
+        "id": "st2_2_0",
+        "type": "jelly",
+        "shape": "rect",
+        "x": 153.0,
+        "y": 286.0,
+        "w": 56,
+        "h": 36,
+        "r": 0,
+        "angleDeg": 0,
+        "density": 0.002,
+        "friction": 0.26,
+        "restitution": 0.015,
+        "isTarget": true,
+        "theme": "cake",
+        "layers": [
+          "#FF9FF3"
+        ]
+      },
+      {
+        "id": "st2_2_1",
+        "type": "sliceable",
+        "shape": "rect",
+        "x": 210.0,
+        "y": 286.0,
+        "w": 56,
+        "h": 36,
+        "r": 0,
+        "angleDeg": 0,
+        "density": 0.002,
+        "friction": 0.26,
+        "restitution": 0.015,
+        "isTarget": true,
+        "theme": "jelly",
+        "layers": [
+          "#FECA57"
+        ]
+      },
+      {
+        "id": "st2_2_2",
+        "type": "jelly",
+        "shape": "rect",
+        "x": 267.0,
+        "y": 286.0,
+        "w": 56,
+        "h": 36,
+        "r": 0,
+        "angleDeg": 0,
+        "density": 0.002,
+        "friction": 0.26,
+        "restitution": 0.015,
+        "isTarget": true,
+        "theme": "macaron",
+        "layers": [
+          "#48DBFB"
+        ]
+      }
+    ]
+  },
+  {
+    "id": 13,
+    "name": "巨型软陶西瓜千层斩",
+    "nameEn": "Giant Melon 5-Layer",
+    "difficulty": "normal",
+    "archetype": "asmr_carve",
+    "maxCuts": 4,
+    "winPercent": 90,
+    "hopperHeight": 0,
+    "hintText": "5层巨型夹心西瓜软陶！一刀穿透连续爆汁解压！",
+    "hintTextEn": "5 thick sandwiched melon slabs — one slice triggers full combo!",
+    "staticWalls": [
+      {
+        "x": 210,
+        "y": 552,
+        "w": 52,
+        "h": 16,
+        "angleDeg": 0,
+        "friction": 0.03,
+        "role": "pedestal"
+      },
+      {
+        "x": 26,
+        "y": 630,
+        "w": 80,
+        "h": 14,
+        "angleDeg": 32,
+        "friction": 0.03,
+        "role": "funnel"
+      },
+      {
+        "x": 394,
+        "y": 630,
+        "w": 80,
+        "h": 14,
+        "angleDeg": -32,
+        "friction": 0.03,
+        "role": "funnel"
+      }
+    ],
+    "steelPlates": [],
+    "glassWalls": [],
+    "pegs": [],
+    "seesaws": [],
+    "squeezeWalls": [],
+    "objects": [
+      {
+        "id": "wm_0",
+        "type": "multi_layer",
+        "shape": "rect",
+        "x": 210,
+        "y": 518,
+        "w": 240,
+        "h": 50,
+        "r": 0,
+        "angleDeg": 0,
+        "density": 0.0021,
+        "friction": 0.3,
+        "restitution": 0.02,
+        "isTarget": true,
+        "theme": "watermelon",
+        "layers": [
+          "#2ECC71",
+          "#FF5E7E"
+        ]
+      },
+      {
+        "id": "wm_1",
+        "type": "multi_layer",
+        "shape": "rect",
+        "x": 210,
+        "y": 467,
+        "w": 228,
+        "h": 50,
+        "r": 0,
+        "angleDeg": 0,
+        "density": 0.0021,
+        "friction": 0.3,
+        "restitution": 0.02,
+        "isTarget": true,
+        "theme": "watermelon",
+        "layers": [
+          "#F39C12",
+          "#FDEBD0"
+        ]
+      },
+      {
+        "id": "wm_2",
+        "type": "multi_layer",
+        "shape": "rect",
+        "x": 210,
+        "y": 416,
+        "w": 216,
+        "h": 50,
+        "r": 0,
+        "angleDeg": 0,
+        "density": 0.0021,
+        "friction": 0.3,
+        "restitution": 0.02,
+        "isTarget": true,
+        "theme": "watermelon",
+        "layers": [
+          "#2ECC71",
+          "#FF5E7E"
+        ]
+      },
+      {
+        "id": "wm_3",
+        "type": "multi_layer",
+        "shape": "rect",
+        "x": 210,
+        "y": 365,
+        "w": 204,
+        "h": 50,
+        "r": 0,
+        "angleDeg": 0,
+        "density": 0.0021,
+        "friction": 0.3,
+        "restitution": 0.02,
+        "isTarget": true,
+        "theme": "watermelon",
+        "layers": [
+          "#F39C12",
+          "#FDEBD0"
+        ]
+      },
+      {
+        "id": "wm_4",
+        "type": "multi_layer",
+        "shape": "rect",
+        "x": 210,
+        "y": 314,
+        "w": 192,
+        "h": 50,
+        "r": 0,
+        "angleDeg": 0,
+        "density": 0.0021,
+        "friction": 0.3,
+        "restitution": 0.02,
+        "isTarget": true,
+        "theme": "watermelon",
+        "layers": [
+          "#2ECC71",
+          "#FF5E7E"
+        ]
+      }
+    ]
+  },
+  {
+    "id": 14,
+    "name": "天顶狂泄·二段卡喉",
+    "difficulty": "hard",
+    "archetype": "hopper_overflow",
+    "maxCuts": 3,
+    "winPercent": 90,
+    "hopperHeight": 1110,
+    "hintText": "先切底塞开闸，小心上方落下的巨块卡死窄口！",
+    "designNotes": {
+      "intendedSolution": "第1刀切开底塞plug1，第1波15块甜品狂泄而出（进度飙升至~42%），紧接着屏外巨块jam1(宽196px)落下并卡死在117px窄喉口；第2刀斜切jam1正中，释放第2波12块甜品（进度至~72%），随后双拱块jam2a/b与顶层巨块jam3相继抵达形成终极卡喉；第3刀精准斜穿卡喉拱心与jam3，引发最终雪崩突破90%通关。",
+      "nearMissDesign": "玩家最容易在第2刀切歪jam1（切出宽度>117px的一侧大块）或在第3刀只切开双拱块却遗漏jam3，导致最后2-3块摇摇欲坠卡在漏斗喉口，进度定格在83%-88%，产生极强复活与使用震屏吹风的冲动。",
+      "monetizationHook": "Hard卡点核心变现位：触发RV+2刀续命、900金币复活线，以及\"震屏吹风(Shake/Blower)\"道具震落残块的强场景转化。"
+    },
+    "staticWalls": [
+      {
+        "x": 34,
+        "y": -360,
+        "w": 16,
+        "h": 1520,
+        "angleDeg": 0,
+        "friction": 0.03,
+        "role": "hopper_wall"
+      },
+      {
+        "x": 386,
+        "y": -360,
+        "w": 16,
+        "h": 1520,
+        "angleDeg": 0,
+        "friction": 0.03,
+        "role": "hopper_wall"
+      },
+      {
+        "x": 92,
+        "y": 434,
+        "w": 136,
+        "h": 16,
+        "angleDeg": 29,
+        "friction": 0.03,
+        "role": "funnel"
+      },
+      {
+        "x": 328,
+        "y": 434,
+        "w": 136,
+        "h": 16,
+        "angleDeg": -29,
+        "friction": 0.03,
+        "role": "funnel"
+      }
+    ],
+    "steelPlates": [],
+    "glassWalls": [],
+    "pegs": [
+      {
+        "x": 114,
+        "y": 429,
+        "r": 11
+      },
+      {
+        "x": 306,
+        "y": 429,
+        "r": 11
+      }
+    ],
+    "seesaws": [],
+    "squeezeWalls": [],
+    "objects": [
+      {
+        "id": "plug1",
+        "type": "sliceable",
+        "shape": "rect",
+        "x": 210,
+        "y": 398,
+        "w": 220,
+        "h": 38,
+        "r": 0,
+        "angleDeg": 0,
+        "density": 0.0022,
+        "friction": 0.3,
+        "restitution": 0.015,
+        "isTarget": true,
+        "theme": "cake",
+        "layers": [
+          "#F39C12",
+          "#FDEBD0"
+        ]
+      },
+      {
+        "id": "w1_1",
+        "type": "jelly",
+        "shape": "rect",
+        "x": 153,
+        "y": 344,
+        "w": 56,
+        "h": 68,
+        "r": 0,
+        "angleDeg": 0,
+        "density": 0.0019,
+        "friction": 0.24,
+        "restitution": 0.015,
+        "isTarget": true,
+        "theme": "jelly",
+        "layers": [
+          "#FF9FF3"
+        ]
+      },
+      {
+        "id": "w1_2",
+        "type": "jelly",
+        "shape": "rect",
+        "x": 210,
+        "y": 344,
+        "w": 56,
+        "h": 68,
+        "r": 0,
+        "angleDeg": 0,
+        "density": 0.0019,
+        "friction": 0.24,
+        "restitution": 0.015,
+        "isTarget": true,
+        "theme": "jelly",
+        "layers": [
+          "#FECA57"
+        ]
+      },
+      {
+        "id": "w1_3",
+        "type": "jelly",
+        "shape": "rect",
+        "x": 267,
+        "y": 344,
+        "w": 56,
+        "h": 68,
+        "r": 0,
+        "angleDeg": 0,
+        "density": 0.0019,
+        "friction": 0.24,
+        "restitution": 0.015,
+        "isTarget": true,
+        "theme": "jelly",
+        "layers": [
+          "#48DBFB"
+        ]
+      },
+      {
+        "id": "w1_4",
+        "type": "sliceable",
+        "shape": "rect",
+        "x": 153,
+        "y": 275,
+        "w": 56,
+        "h": 68,
+        "r": 0,
+        "angleDeg": 0,
+        "density": 0.0019,
+        "friction": 0.24,
+        "restitution": 0.015,
+        "isTarget": true,
+        "theme": "macaron",
+        "layers": [
+          "#1DD1A1"
+        ]
+      },
+      {
+        "id": "w1_5",
+        "type": "sliceable",
+        "shape": "rect",
+        "x": 210,
+        "y": 275,
+        "w": 56,
+        "h": 68,
+        "r": 0,
+        "angleDeg": 0,
+        "density": 0.0019,
+        "friction": 0.24,
+        "restitution": 0.015,
+        "isTarget": true,
+        "theme": "macaron",
+        "layers": [
+          "#FF6B6B"
+        ]
+      },
+      {
+        "id": "w1_6",
+        "type": "sliceable",
+        "shape": "rect",
+        "x": 267,
+        "y": 275,
+        "w": 56,
+        "h": 68,
+        "r": 0,
+        "angleDeg": 0,
+        "density": 0.0019,
+        "friction": 0.24,
+        "restitution": 0.015,
+        "isTarget": true,
+        "theme": "macaron",
+        "layers": [
+          "#FF9FF3"
+        ]
+      },
+      {
+        "id": "w1_7",
+        "type": "jelly",
+        "shape": "rect",
+        "x": 153,
+        "y": 206,
+        "w": 56,
+        "h": 68,
+        "r": 0,
+        "angleDeg": 0,
+        "density": 0.0019,
+        "friction": 0.24,
+        "restitution": 0.015,
+        "isTarget": true,
+        "theme": "jelly",
+        "layers": [
+          "#FECA57"
+        ]
+      },
+      {
+        "id": "w1_8",
+        "type": "jelly",
+        "shape": "rect",
+        "x": 210,
+        "y": 206,
+        "w": 56,
+        "h": 68,
+        "r": 0,
+        "angleDeg": 0,
+        "density": 0.0019,
+        "friction": 0.24,
+        "restitution": 0.015,
+        "isTarget": true,
+        "theme": "jelly",
+        "layers": [
+          "#48DBFB"
+        ]
+      },
+      {
+        "id": "w1_9",
+        "type": "jelly",
+        "shape": "rect",
+        "x": 267,
+        "y": 206,
+        "w": 56,
+        "h": 68,
+        "r": 0,
+        "angleDeg": 0,
+        "density": 0.0019,
+        "friction": 0.24,
+        "restitution": 0.015,
+        "isTarget": true,
+        "theme": "jelly",
+        "layers": [
+          "#1DD1A1"
+        ]
+      },
+      {
+        "id": "w1_10",
+        "type": "sliceable",
+        "shape": "rect",
+        "x": 153,
+        "y": 137,
+        "w": 56,
+        "h": 68,
+        "r": 0,
+        "angleDeg": 0,
+        "density": 0.0019,
+        "friction": 0.24,
+        "restitution": 0.015,
+        "isTarget": true,
+        "theme": "macaron",
+        "layers": [
+          "#FF6B6B"
+        ]
+      },
+      {
+        "id": "w1_11",
+        "type": "sliceable",
+        "shape": "rect",
+        "x": 210,
+        "y": 137,
+        "w": 56,
+        "h": 68,
+        "r": 0,
+        "angleDeg": 0,
+        "density": 0.0019,
+        "friction": 0.24,
+        "restitution": 0.015,
+        "isTarget": true,
+        "theme": "macaron",
+        "layers": [
+          "#FF9FF3"
+        ]
+      },
+      {
+        "id": "w1_12",
+        "type": "sliceable",
+        "shape": "rect",
+        "x": 267,
+        "y": 137,
+        "w": 56,
+        "h": 68,
+        "r": 0,
+        "angleDeg": 0,
+        "density": 0.0019,
+        "friction": 0.24,
+        "restitution": 0.015,
+        "isTarget": true,
+        "theme": "macaron",
+        "layers": [
+          "#FECA57"
+        ]
+      },
+      {
+        "id": "w1_13",
+        "type": "jelly",
+        "shape": "rect",
+        "x": 153,
+        "y": 68,
+        "w": 56,
+        "h": 68,
+        "r": 0,
+        "angleDeg": 0,
+        "density": 0.0019,
+        "friction": 0.24,
+        "restitution": 0.015,
+        "isTarget": true,
+        "theme": "jelly",
+        "layers": [
+          "#48DBFB"
+        ]
+      },
+      {
+        "id": "w1_14",
+        "type": "jelly",
+        "shape": "rect",
+        "x": 210,
+        "y": 68,
+        "w": 56,
+        "h": 68,
+        "r": 0,
+        "angleDeg": 0,
+        "density": 0.0019,
+        "friction": 0.24,
+        "restitution": 0.015,
+        "isTarget": true,
+        "theme": "jelly",
+        "layers": [
+          "#1DD1A1"
+        ]
+      },
+      {
+        "id": "w1_15",
+        "type": "jelly",
+        "shape": "rect",
+        "x": 267,
+        "y": 68,
+        "w": 56,
+        "h": 68,
+        "r": 0,
+        "angleDeg": 0,
+        "density": 0.0019,
+        "friction": 0.24,
+        "restitution": 0.015,
+        "isTarget": true,
+        "theme": "jelly",
+        "layers": [
+          "#FF6B6B"
+        ]
+      },
+      {
+        "id": "jam1",
+        "type": "multi_layer",
+        "shape": "rect",
+        "x": 210,
+        "y": -5,
+        "w": 196,
+        "h": 76,
+        "r": 0,
+        "angleDeg": 0,
+        "density": 0.0024,
+        "friction": 0.34,
+        "restitution": 0.015,
+        "isTarget": true,
+        "theme": "watermelon",
+        "layers": [
+          "#2ECC71",
+          "#FF5E7E"
+        ]
+      },
+      {
+        "id": "w2_1",
+        "type": "sliceable",
+        "shape": "rect",
+        "x": 153,
+        "y": -78,
+        "w": 56,
+        "h": 68,
+        "r": 0,
+        "angleDeg": 0,
+        "density": 0.0019,
+        "friction": 0.24,
+        "restitution": 0.015,
+        "isTarget": true,
+        "theme": "cake",
+        "layers": [
+          "#FF9FF3",
+          "#FFFFFF"
+        ]
+      },
+      {
+        "id": "w2_2",
+        "type": "sliceable",
+        "shape": "rect",
+        "x": 210,
+        "y": -78,
+        "w": 56,
+        "h": 68,
+        "r": 0,
+        "angleDeg": 0,
+        "density": 0.0019,
+        "friction": 0.24,
+        "restitution": 0.015,
+        "isTarget": true,
+        "theme": "cake",
+        "layers": [
+          "#FECA57",
+          "#FFFFFF"
+        ]
+      },
+      {
+        "id": "w2_3",
+        "type": "sliceable",
+        "shape": "rect",
+        "x": 267,
+        "y": -78,
+        "w": 56,
+        "h": 68,
+        "r": 0,
+        "angleDeg": 0,
+        "density": 0.0019,
+        "friction": 0.24,
+        "restitution": 0.015,
+        "isTarget": true,
+        "theme": "cake",
+        "layers": [
+          "#48DBFB",
+          "#FFFFFF"
+        ]
+      },
+      {
+        "id": "w2_4",
+        "type": "jelly",
+        "shape": "rect",
+        "x": 153,
+        "y": -147,
+        "w": 56,
+        "h": 68,
+        "r": 0,
+        "angleDeg": 0,
+        "density": 0.0019,
+        "friction": 0.24,
+        "restitution": 0.015,
+        "isTarget": true,
+        "theme": "jelly",
+        "layers": [
+          "#1DD1A1"
+        ]
+      },
+      {
+        "id": "w2_5",
+        "type": "jelly",
+        "shape": "rect",
+        "x": 210,
+        "y": -147,
+        "w": 56,
+        "h": 68,
+        "r": 0,
+        "angleDeg": 0,
+        "density": 0.0019,
+        "friction": 0.24,
+        "restitution": 0.015,
+        "isTarget": true,
+        "theme": "jelly",
+        "layers": [
+          "#FF6B6B"
+        ]
+      },
+      {
+        "id": "w2_6",
+        "type": "jelly",
+        "shape": "rect",
+        "x": 267,
+        "y": -147,
+        "w": 56,
+        "h": 68,
+        "r": 0,
+        "angleDeg": 0,
+        "density": 0.0019,
+        "friction": 0.24,
+        "restitution": 0.015,
+        "isTarget": true,
+        "theme": "jelly",
+        "layers": [
+          "#FF9FF3"
+        ]
+      },
+      {
+        "id": "w2_7",
+        "type": "sliceable",
+        "shape": "rect",
+        "x": 153,
+        "y": -216,
+        "w": 56,
+        "h": 68,
+        "r": 0,
+        "angleDeg": 0,
+        "density": 0.0019,
+        "friction": 0.24,
+        "restitution": 0.015,
+        "isTarget": true,
+        "theme": "macaron",
+        "layers": [
+          "#FECA57"
+        ]
+      },
+      {
+        "id": "w2_8",
+        "type": "sliceable",
+        "shape": "rect",
+        "x": 210,
+        "y": -216,
+        "w": 56,
+        "h": 68,
+        "r": 0,
+        "angleDeg": 0,
+        "density": 0.0019,
+        "friction": 0.24,
+        "restitution": 0.015,
+        "isTarget": true,
+        "theme": "macaron",
+        "layers": [
+          "#48DBFB"
+        ]
+      },
+      {
+        "id": "w2_9",
+        "type": "sliceable",
+        "shape": "rect",
+        "x": 267,
+        "y": -216,
+        "w": 56,
+        "h": 68,
+        "r": 0,
+        "angleDeg": 0,
+        "density": 0.0019,
+        "friction": 0.24,
+        "restitution": 0.015,
+        "isTarget": true,
+        "theme": "macaron",
+        "layers": [
+          "#1DD1A1"
+        ]
+      },
+      {
+        "id": "w2_10",
+        "type": "jelly",
+        "shape": "rect",
+        "x": 153,
+        "y": -285,
+        "w": 56,
+        "h": 68,
+        "r": 0,
+        "angleDeg": 0,
+        "density": 0.0019,
+        "friction": 0.24,
+        "restitution": 0.015,
+        "isTarget": true,
+        "theme": "jelly",
+        "layers": [
+          "#FF6B6B"
+        ]
+      },
+      {
+        "id": "w2_11",
+        "type": "jelly",
+        "shape": "rect",
+        "x": 210,
+        "y": -285,
+        "w": 56,
+        "h": 68,
+        "r": 0,
+        "angleDeg": 0,
+        "density": 0.0019,
+        "friction": 0.24,
+        "restitution": 0.015,
+        "isTarget": true,
+        "theme": "jelly",
+        "layers": [
+          "#FF9FF3"
+        ]
+      },
+      {
+        "id": "w2_12",
+        "type": "jelly",
+        "shape": "rect",
+        "x": 267,
+        "y": -285,
+        "w": 56,
+        "h": 68,
+        "r": 0,
+        "angleDeg": 0,
+        "density": 0.0019,
+        "friction": 0.24,
+        "restitution": 0.015,
+        "isTarget": true,
+        "theme": "jelly",
+        "layers": [
+          "#FECA57"
+        ]
+      },
+      {
+        "id": "jam2a",
+        "type": "multi_layer",
+        "shape": "rect",
+        "x": 163.5,
+        "y": -357,
+        "w": 92,
+        "h": 74,
+        "r": 0,
+        "angleDeg": 0,
+        "density": 0.0023,
+        "friction": 0.34,
+        "restitution": 0.015,
+        "isTarget": true,
+        "theme": "cake",
+        "layers": [
+          "#8E44AD",
+          "#E8DAEF"
+        ]
+      },
+      {
+        "id": "jam2b",
+        "type": "multi_layer",
+        "shape": "rect",
+        "x": 256.5,
+        "y": -357,
+        "w": 92,
+        "h": 74,
+        "r": 0,
+        "angleDeg": 0,
+        "density": 0.0023,
+        "friction": 0.34,
+        "restitution": 0.015,
+        "isTarget": true,
+        "theme": "cake",
+        "layers": [
+          "#2980B9",
+          "#D4E6F1"
+        ]
+      },
+      {
+        "id": "w3_1",
+        "type": "sliceable",
+        "shape": "rect",
+        "x": 168.5,
+        "y": -432,
+        "w": 82,
+        "h": 74,
+        "r": 0,
+        "angleDeg": 0,
+        "density": 0.0019,
+        "friction": 0.24,
+        "restitution": 0.015,
+        "isTarget": true,
+        "theme": "macaron",
+        "layers": [
+          "#1DD1A1"
+        ]
+      },
+      {
+        "id": "w3_2",
+        "type": "sliceable",
+        "shape": "rect",
+        "x": 251.5,
+        "y": -432,
+        "w": 82,
+        "h": 74,
+        "r": 0,
+        "angleDeg": 0,
+        "density": 0.0019,
+        "friction": 0.24,
+        "restitution": 0.015,
+        "isTarget": true,
+        "theme": "macaron",
+        "layers": [
+          "#FF6B6B"
+        ]
+      },
+      {
+        "id": "w3_3",
+        "type": "jelly",
+        "shape": "rect",
+        "x": 168.5,
+        "y": -507,
+        "w": 82,
+        "h": 74,
+        "r": 0,
+        "angleDeg": 0,
+        "density": 0.0019,
+        "friction": 0.24,
+        "restitution": 0.015,
+        "isTarget": true,
+        "theme": "jelly",
+        "layers": [
+          "#FECA57"
+        ]
+      },
+      {
+        "id": "w3_4",
+        "type": "jelly",
+        "shape": "rect",
+        "x": 251.5,
+        "y": -507,
+        "w": 82,
+        "h": 74,
+        "r": 0,
+        "angleDeg": 0,
+        "density": 0.0019,
+        "friction": 0.24,
+        "restitution": 0.015,
+        "isTarget": true,
+        "theme": "jelly",
+        "layers": [
+          "#48DBFB"
+        ]
+      },
+      {
+        "id": "w3_5",
+        "type": "sliceable",
+        "shape": "rect",
+        "x": 168.5,
+        "y": -582,
+        "w": 82,
+        "h": 74,
+        "r": 0,
+        "angleDeg": 0,
+        "density": 0.0019,
+        "friction": 0.24,
+        "restitution": 0.015,
+        "isTarget": true,
+        "theme": "cake",
+        "layers": [
+          "#FF9FF3",
+          "#FFFFFF"
+        ]
+      },
+      {
+        "id": "w3_6",
+        "type": "sliceable",
+        "shape": "rect",
+        "x": 251.5,
+        "y": -582,
+        "w": 82,
+        "h": 74,
+        "r": 0,
+        "angleDeg": 0,
+        "density": 0.0019,
+        "friction": 0.24,
+        "restitution": 0.015,
+        "isTarget": true,
+        "theme": "cake",
+        "layers": [
+          "#1DD1A1",
+          "#FFFFFF"
+        ]
+      },
+      {
+        "id": "w3_7",
+        "type": "jelly",
+        "shape": "rect",
+        "x": 168.5,
+        "y": -657,
+        "w": 82,
+        "h": 74,
+        "r": 0,
+        "angleDeg": 0,
+        "density": 0.0019,
+        "friction": 0.24,
+        "restitution": 0.015,
+        "isTarget": true,
+        "theme": "jelly",
+        "layers": [
+          "#FF6B6B"
+        ]
+      },
+      {
+        "id": "w3_8",
+        "type": "jelly",
+        "shape": "rect",
+        "x": 251.5,
+        "y": -657,
+        "w": 82,
+        "h": 74,
+        "r": 0,
+        "angleDeg": 0,
+        "density": 0.0019,
+        "friction": 0.24,
+        "restitution": 0.015,
+        "isTarget": true,
+        "theme": "jelly",
+        "layers": [
+          "#FECA57"
+        ]
+      },
+      {
+        "id": "jam3",
+        "type": "multi_layer",
+        "shape": "rect",
+        "x": 210,
+        "y": -733,
+        "w": 192,
+        "h": 76,
+        "r": 0,
+        "angleDeg": 0,
+        "density": 0.0024,
+        "friction": 0.34,
+        "restitution": 0.015,
+        "isTarget": true,
+        "theme": "watermelon",
+        "layers": [
+          "#2ECC71",
+          "#FF5E7E"
+        ]
+      },
+      {
+        "id": "w4_1",
+        "type": "jelly",
+        "shape": "rect",
+        "x": 169.5,
+        "y": -810,
+        "w": 80,
+        "h": 76,
+        "r": 0,
+        "angleDeg": 0,
+        "density": 0.0019,
+        "friction": 0.24,
+        "restitution": 0.015,
+        "isTarget": true,
+        "theme": "jelly",
+        "layers": [
+          "#48DBFB"
+        ]
+      },
+      {
+        "id": "w4_2",
+        "type": "jelly",
+        "shape": "rect",
+        "x": 250.5,
+        "y": -810,
+        "w": 80,
+        "h": 76,
+        "r": 0,
+        "angleDeg": 0,
+        "density": 0.0019,
+        "friction": 0.24,
+        "restitution": 0.015,
+        "isTarget": true,
+        "theme": "jelly",
+        "layers": [
+          "#FF9FF3"
+        ]
+      },
+      {
+        "id": "w4_3",
+        "type": "sliceable",
+        "shape": "rect",
+        "x": 169.5,
+        "y": -887,
+        "w": 80,
+        "h": 76,
+        "r": 0,
+        "angleDeg": 0,
+        "density": 0.0019,
+        "friction": 0.24,
+        "restitution": 0.015,
+        "isTarget": true,
+        "theme": "macaron",
+        "layers": [
+          "#1DD1A1"
+        ]
+      },
+      {
+        "id": "w4_4",
+        "type": "sliceable",
+        "shape": "rect",
+        "x": 250.5,
+        "y": -887,
+        "w": 80,
+        "h": 76,
+        "r": 0,
+        "angleDeg": 0,
+        "density": 0.0019,
+        "friction": 0.24,
+        "restitution": 0.015,
+        "isTarget": true,
+        "theme": "macaron",
+        "layers": [
+          "#FF6B6B"
+        ]
+      },
+      {
+        "id": "w4_5",
+        "type": "jelly",
+        "shape": "rect",
+        "x": 169.5,
+        "y": -964,
+        "w": 80,
+        "h": 76,
+        "r": 0,
+        "angleDeg": 0,
+        "density": 0.0019,
+        "friction": 0.24,
+        "restitution": 0.015,
+        "isTarget": true,
+        "theme": "jelly",
+        "layers": [
+          "#FECA57"
+        ]
+      },
+      {
+        "id": "w4_6",
+        "type": "jelly",
+        "shape": "rect",
+        "x": 250.5,
+        "y": -964,
+        "w": 80,
+        "h": 76,
+        "r": 0,
+        "angleDeg": 0,
+        "density": 0.0019,
+        "friction": 0.24,
+        "restitution": 0.015,
+        "isTarget": true,
+        "theme": "jelly",
+        "layers": [
+          "#48DBFB"
+        ]
+      }
+    ],
+    "nameEn": "2.5-Screen Throat Jam",
+    "hintTextEn": "Cut the plug first — watch out for giant blocks jamming the throat!",
+    "tutorialGuide": {
+      "from": {
+        "x": 204,
+        "y": 356
+      },
+      "to": {
+        "x": 216,
+        "y": 438
+      },
+      "calloutTextEn": "Cut the bottom plug, then clear giant jams!",
+      "calloutTextZh": "先切底塞开闸，再斜切卡口巨块！",
+      "calloutPos": {
+        "x": 210,
+        "y": 150
+      }
+    },
+    "isBenchmark": true
+  },
+  {
+    "id": 15,
+    "name": "果冻瀑布连斩",
+    "nameEn": "7-Layer Jelly Waterfall",
+    "difficulty": "normal",
+    "archetype": "asmr_carve",
+    "maxCuts": 4,
+    "winPercent": 90,
+    "hopperHeight": 0,
+    "hintText": "7层超爽弹果冻竖塔！一刀到底听满五声音阶连爆！",
+    "hintTextEn": "7 bouncy jelly layers — slice straight down for pentatonic bliss!",
+    "staticWalls": [
+      {
+        "x": 210,
+        "y": 554,
+        "w": 48,
+        "h": 16,
+        "angleDeg": 0,
+        "friction": 0.03,
+        "role": "pedestal"
+      },
+      {
+        "x": 26,
+        "y": 630,
+        "w": 80,
+        "h": 14,
+        "angleDeg": 32,
+        "friction": 0.03,
+        "role": "funnel"
+      },
+      {
+        "x": 394,
+        "y": 630,
+        "w": 80,
+        "h": 14,
+        "angleDeg": -32,
+        "friction": 0.03,
+        "role": "funnel"
+      }
+    ],
+    "steelPlates": [],
+    "glassWalls": [],
+    "pegs": [],
+    "seesaws": [],
+    "squeezeWalls": [],
+    "objects": [
+      {
+        "id": "jw_0",
+        "type": "jelly",
+        "shape": "rect",
+        "x": 210,
+        "y": 522,
+        "w": 228,
+        "h": 46,
+        "r": 0,
+        "angleDeg": 0,
+        "density": 0.0019,
+        "friction": 0.24,
+        "restitution": 0.025,
+        "isTarget": true,
+        "theme": "jelly",
+        "layers": [
+          "#FF9FF3"
+        ]
+      },
+      {
+        "id": "jw_1",
+        "type": "multi_layer",
+        "shape": "rect",
+        "x": 210,
+        "y": 475,
+        "w": 218,
+        "h": 46,
+        "r": 0,
+        "angleDeg": 0,
+        "density": 0.0019,
+        "friction": 0.24,
+        "restitution": 0.025,
+        "isTarget": true,
+        "theme": "jelly",
+        "layers": [
+          "#FECA57",
+          "#FFFFFF"
+        ]
+      },
+      {
+        "id": "jw_2",
+        "type": "jelly",
+        "shape": "rect",
+        "x": 210,
+        "y": 428,
+        "w": 208,
+        "h": 46,
+        "r": 0,
+        "angleDeg": 0,
+        "density": 0.0019,
+        "friction": 0.24,
+        "restitution": 0.025,
+        "isTarget": true,
+        "theme": "jelly",
+        "layers": [
+          "#48DBFB"
+        ]
+      },
+      {
+        "id": "jw_3",
+        "type": "multi_layer",
+        "shape": "rect",
+        "x": 210,
+        "y": 381,
+        "w": 198,
+        "h": 46,
+        "r": 0,
+        "angleDeg": 0,
+        "density": 0.0019,
+        "friction": 0.24,
+        "restitution": 0.025,
+        "isTarget": true,
+        "theme": "jelly",
+        "layers": [
+          "#1DD1A1",
+          "#FFFFFF"
+        ]
+      },
+      {
+        "id": "jw_4",
+        "type": "jelly",
+        "shape": "rect",
+        "x": 210,
+        "y": 334,
+        "w": 188,
+        "h": 46,
+        "r": 0,
+        "angleDeg": 0,
+        "density": 0.0019,
+        "friction": 0.24,
+        "restitution": 0.025,
+        "isTarget": true,
+        "theme": "jelly",
+        "layers": [
+          "#FF9FF3"
+        ]
+      },
+      {
+        "id": "jw_5",
+        "type": "multi_layer",
+        "shape": "rect",
+        "x": 210,
+        "y": 287,
+        "w": 178,
+        "h": 46,
+        "r": 0,
+        "angleDeg": 0,
+        "density": 0.0019,
+        "friction": 0.24,
+        "restitution": 0.025,
+        "isTarget": true,
+        "theme": "jelly",
+        "layers": [
+          "#FECA57",
+          "#FFFFFF"
+        ]
+      },
+      {
+        "id": "jw_6",
+        "type": "jelly",
+        "shape": "rect",
+        "x": 210,
+        "y": 240,
+        "w": 168,
+        "h": 46,
+        "r": 0,
+        "angleDeg": 0,
+        "density": 0.0019,
+        "friction": 0.24,
+        "restitution": 0.025,
+        "isTarget": true,
+        "theme": "jelly",
+        "layers": [
+          "#48DBFB"
+        ]
+      }
+    ]
+  },
+  {
+    "id": 16,
+    "name": "挡刀铁板初登场",
+    "nameEn": "Steel Shield Bypass",
+    "difficulty": "normal",
+    "archetype": "contraption_hybrid",
+    "maxCuts": 3,
+    "winPercent": 90,
+    "hopperHeight": 0,
+    "hintText": "黄黑防切铁板会阻断刀线！从下方绕切或启用赠送的激光穿透刀！",
+    "hintTextEn": "Steel blocks normal blades! Angle beneath it or activate your free Laser!",
+    "tutorialGuide": {
+      "from": {
+        "x": 152,
+        "y": 438
+      },
+      "to": {
+        "x": 268,
+        "y": 496
+      },
+      "calloutTextEn": "Steel blocks cuts! Slice beneath or use Laser ⚡",
+      "calloutTextZh": "铁板会弹刀！从下方绕切或试用激光刀 ⚡",
+      "calloutPos": {
+        "x": 210,
+        "y": 148
+      }
+    },
+    "staticWalls": [
+      {
+        "x": 36,
+        "y": 605,
+        "w": 106,
+        "h": 14,
+        "angleDeg": 30,
+        "friction": 0.03,
+        "role": "funnel"
+      },
+      {
+        "x": 384,
+        "y": 605,
+        "w": 106,
+        "h": 14,
+        "angleDeg": -30,
+        "friction": 0.03,
+        "role": "funnel"
+      }
+    ],
+    "steelPlates": [
+      {
+        "x": 210,
+        "y": 236,
+        "w": 170,
+        "h": 18,
+        "angleDeg": 0
+      }
+    ],
+    "glassWalls": [],
+    "pegs": [
+      {
+        "x": 130,
+        "y": 501,
+        "r": 11
+      },
+      {
+        "x": 290,
+        "y": 501,
+        "r": 11
+      }
+    ],
+    "seesaws": [],
+    "squeezeWalls": [],
+    "objects": [
+      {
+        "id": "base16",
+        "type": "multi_layer",
+        "shape": "rect",
+        "x": 210,
+        "y": 466,
+        "w": 224,
+        "h": 46,
+        "r": 0,
+        "angleDeg": 0,
+        "density": 0.0022,
+        "friction": 0.3,
+        "restitution": 0.015,
+        "isTarget": true,
+        "theme": "watermelon",
+        "layers": [
+          "#2ECC71",
+          "#FF5E7E"
+        ]
+      },
+      {
+        "id": "st16_0_0",
+        "type": "jelly",
+        "shape": "rect",
+        "x": 143.0,
+        "y": 420.0,
+        "w": 66,
+        "h": 44,
+        "r": 0,
+        "angleDeg": 0,
+        "density": 0.002,
+        "friction": 0.25,
+        "restitution": 0.015,
+        "isTarget": true,
+        "theme": "jelly",
+        "layers": [
+          "#FECA57"
+        ]
+      },
+      {
+        "id": "st16_0_1",
+        "type": "sliceable",
+        "shape": "rect",
+        "x": 210.0,
+        "y": 420.0,
+        "w": 66,
+        "h": 44,
+        "r": 0,
+        "angleDeg": 0,
+        "density": 0.002,
+        "friction": 0.25,
+        "restitution": 0.015,
+        "isTarget": true,
+        "theme": "macaron",
+        "layers": [
+          "#48DBFB"
+        ]
+      },
+      {
+        "id": "st16_0_2",
+        "type": "jelly",
+        "shape": "rect",
+        "x": 277.0,
+        "y": 420.0,
+        "w": 66,
+        "h": 44,
+        "r": 0,
+        "angleDeg": 0,
+        "density": 0.002,
+        "friction": 0.25,
+        "restitution": 0.015,
+        "isTarget": true,
+        "theme": "cake",
+        "layers": [
+          "#1DD1A1"
+        ]
+      },
+      {
+        "id": "st16_1_0",
+        "type": "sliceable",
+        "shape": "rect",
+        "x": 143.0,
+        "y": 375.0,
+        "w": 66,
+        "h": 44,
+        "r": 0,
+        "angleDeg": 0,
+        "density": 0.002,
+        "friction": 0.25,
+        "restitution": 0.015,
+        "isTarget": true,
+        "theme": "macaron",
+        "layers": [
+          "#48DBFB"
+        ]
+      },
+      {
+        "id": "st16_1_1",
+        "type": "jelly",
+        "shape": "rect",
+        "x": 210.0,
+        "y": 375.0,
+        "w": 66,
+        "h": 44,
+        "r": 0,
+        "angleDeg": 0,
+        "density": 0.002,
+        "friction": 0.25,
+        "restitution": 0.015,
+        "isTarget": true,
+        "theme": "cake",
+        "layers": [
+          "#1DD1A1"
+        ]
+      },
+      {
+        "id": "st16_1_2",
+        "type": "sliceable",
+        "shape": "rect",
+        "x": 277.0,
+        "y": 375.0,
+        "w": 66,
+        "h": 44,
+        "r": 0,
+        "angleDeg": 0,
+        "density": 0.002,
+        "friction": 0.25,
+        "restitution": 0.015,
+        "isTarget": true,
+        "theme": "jelly",
+        "layers": [
+          "#FF9FF3"
+        ]
+      },
+      {
+        "id": "st16_2_0",
+        "type": "jelly",
+        "shape": "rect",
+        "x": 143.0,
+        "y": 330.0,
+        "w": 66,
+        "h": 44,
+        "r": 0,
+        "angleDeg": 0,
+        "density": 0.002,
+        "friction": 0.25,
+        "restitution": 0.015,
+        "isTarget": true,
+        "theme": "cake",
+        "layers": [
+          "#1DD1A1"
+        ]
+      },
+      {
+        "id": "st16_2_1",
+        "type": "sliceable",
+        "shape": "rect",
+        "x": 210.0,
+        "y": 330.0,
+        "w": 66,
+        "h": 44,
+        "r": 0,
+        "angleDeg": 0,
+        "density": 0.002,
+        "friction": 0.25,
+        "restitution": 0.015,
+        "isTarget": true,
+        "theme": "jelly",
+        "layers": [
+          "#FF9FF3"
+        ]
+      },
+      {
+        "id": "st16_2_2",
+        "type": "jelly",
+        "shape": "rect",
+        "x": 277.0,
+        "y": 330.0,
+        "w": 66,
+        "h": 44,
+        "r": 0,
+        "angleDeg": 0,
+        "density": 0.002,
+        "friction": 0.25,
+        "restitution": 0.015,
+        "isTarget": true,
+        "theme": "macaron",
+        "layers": [
+          "#FECA57"
+        ]
+      },
+      {
+        "id": "st16_3_0",
+        "type": "sliceable",
+        "shape": "rect",
+        "x": 143.0,
+        "y": 285.0,
+        "w": 66,
+        "h": 44,
+        "r": 0,
+        "angleDeg": 0,
+        "density": 0.002,
+        "friction": 0.25,
+        "restitution": 0.015,
+        "isTarget": true,
+        "theme": "jelly",
+        "layers": [
+          "#FF9FF3"
+        ]
+      },
+      {
+        "id": "st16_3_1",
+        "type": "jelly",
+        "shape": "rect",
+        "x": 210.0,
+        "y": 285.0,
+        "w": 66,
+        "h": 44,
+        "r": 0,
+        "angleDeg": 0,
+        "density": 0.002,
+        "friction": 0.25,
+        "restitution": 0.015,
+        "isTarget": true,
+        "theme": "macaron",
+        "layers": [
+          "#FECA57"
+        ]
+      },
+      {
+        "id": "st16_3_2",
+        "type": "sliceable",
+        "shape": "rect",
+        "x": 277.0,
+        "y": 285.0,
+        "w": 66,
+        "h": 44,
+        "r": 0,
+        "angleDeg": 0,
+        "density": 0.002,
+        "friction": 0.25,
+        "restitution": 0.015,
+        "isTarget": true,
+        "theme": "cake",
+        "layers": [
+          "#48DBFB"
+        ]
+      }
+    ]
+  },
+  {
+    "id": 17,
+    "name": "单侧液压+玻璃斜闸",
+    "nameEn": "Hydraulic Glass Gate",
+    "difficulty": "normal",
+    "archetype": "active_squeeze",
+    "maxCuts": 3,
+    "winPercent": 90,
+    "hopperHeight": 0,
+    "hintText": "切开左楔放重球击破斜玻璃，右侧液压将整仓果冻高速挤入粉碎机！",
+    "hintTextEn": "Drop the ball to shatter the glass while the right piston blasts the stack!",
+    "staticWalls": [
+      {
+        "x": 124,
+        "y": 420,
+        "w": 152,
+        "h": 14,
+        "angleDeg": 30,
+        "friction": 0.02,
+        "role": "ramp"
+      },
+      {
+        "x": 220,
+        "y": 140,
+        "w": 14,
+        "h": 430,
+        "angleDeg": 0,
+        "friction": 0.03,
+        "role": "hopper_wall"
+      },
+      {
+        "x": 402,
+        "y": 190,
+        "w": 14,
+        "h": 560,
+        "angleDeg": 0,
+        "friction": 0.03,
+        "role": "hopper_wall"
+      },
+      {
+        "x": 328,
+        "y": 472,
+        "w": 152,
+        "h": 14,
+        "angleDeg": -28,
+        "friction": 0.03,
+        "role": "ramp"
+      },
+      {
+        "x": 32,
+        "y": 620,
+        "w": 92,
+        "h": 14,
+        "angleDeg": 32,
+        "friction": 0.03,
+        "role": "funnel"
+      }
+    ],
+    "steelPlates": [],
+    "glassWalls": [
+      {
+        "id": "g17",
+        "x": 244,
+        "y": 438,
+        "w": 14,
+        "h": 150,
+        "angleDeg": -12,
+        "breakSpeed": 2.4
+      }
+    ],
+    "pegs": [
+      {
+        "x": 64,
+        "y": 338,
+        "r": 11
+      },
+      {
+        "x": 144,
+        "y": 338,
+        "r": 11
+      }
+    ],
+    "seesaws": [],
+    "squeezeWalls": [
+      {
+        "side": "right",
+        "x": 382,
+        "y": 230,
+        "w": 20,
+        "h": 270,
+        "angleDeg": 0,
+        "targetX": 324,
+        "speed": 0.45,
+        "maxPressure": 18,
+        "trigger": "after_first_cut"
+      }
+    ],
+    "objects": [
+      {
+        "id": "iron17",
+        "type": "iron_core",
+        "shape": "circle",
+        "x": 104,
+        "y": 258,
+        "w": 46,
+        "h": 46,
+        "r": 23,
+        "angleDeg": 0,
+        "density": 0.015,
+        "friction": 0.02,
+        "restitution": 0.05,
+        "isTarget": false,
+        "theme": "iron",
+        "layers": [
+          "#576574",
+          "#222F3E"
+        ]
+      },
+      {
+        "id": "wedge17",
+        "type": "multi_layer",
+        "shape": "rect",
+        "x": 104,
+        "y": 304,
+        "w": 108,
+        "h": 44,
+        "r": 0,
+        "angleDeg": 0,
+        "density": 0.0022,
+        "friction": 0.34,
+        "restitution": 0.015,
+        "isTarget": true,
+        "theme": "cake",
+        "layers": [
+          "#F39C12",
+          "#FDEBD0"
+        ]
+      },
+      {
+        "id": "base17",
+        "type": "multi_layer",
+        "shape": "rect",
+        "x": 322,
+        "y": 446,
+        "w": 96,
+        "h": 36,
+        "r": 0,
+        "angleDeg": -28,
+        "density": 0.0022,
+        "friction": 0.08,
+        "restitution": 0.015,
+        "isTarget": true,
+        "theme": "watermelon",
+        "layers": [
+          "#2ECC71",
+          "#FF5E7E"
+        ]
+      },
+      {
+        "id": "s17_0_0",
+        "type": "jelly",
+        "shape": "rect",
+        "x": 288.5,
+        "y": 380.0,
+        "w": 50,
+        "h": 50,
+        "r": 0,
+        "angleDeg": 0,
+        "density": 0.002,
+        "friction": 0.22,
+        "restitution": 0.015,
+        "isTarget": true,
+        "theme": "jelly",
+        "layers": [
+          "#48DBFB"
+        ]
+      },
+      {
+        "id": "s17_0_1",
+        "type": "sliceable",
+        "shape": "rect",
+        "x": 339.5,
+        "y": 380.0,
+        "w": 50,
+        "h": 50,
+        "r": 0,
+        "angleDeg": 0,
+        "density": 0.002,
+        "friction": 0.22,
+        "restitution": 0.015,
+        "isTarget": true,
+        "theme": "macaron",
+        "layers": [
+          "#1DD1A1"
+        ]
+      },
+      {
+        "id": "s17_1_0",
+        "type": "sliceable",
+        "shape": "rect",
+        "x": 288.5,
+        "y": 329.0,
+        "w": 50,
+        "h": 50,
+        "r": 0,
+        "angleDeg": 0,
+        "density": 0.002,
+        "friction": 0.22,
+        "restitution": 0.015,
+        "isTarget": true,
+        "theme": "macaron",
+        "layers": [
+          "#1DD1A1"
+        ]
+      },
+      {
+        "id": "s17_1_1",
+        "type": "jelly",
+        "shape": "rect",
+        "x": 339.5,
+        "y": 329.0,
+        "w": 50,
+        "h": 50,
+        "r": 0,
+        "angleDeg": 0,
+        "density": 0.002,
+        "friction": 0.22,
+        "restitution": 0.015,
+        "isTarget": true,
+        "theme": "cake",
+        "layers": [
+          "#FF9FF3"
+        ]
+      },
+      {
+        "id": "s17_2_0",
+        "type": "jelly",
+        "shape": "rect",
+        "x": 288.5,
+        "y": 278.0,
+        "w": 50,
+        "h": 50,
+        "r": 0,
+        "angleDeg": 0,
+        "density": 0.002,
+        "friction": 0.22,
+        "restitution": 0.015,
+        "isTarget": true,
+        "theme": "cake",
+        "layers": [
+          "#FF9FF3"
+        ]
+      },
+      {
+        "id": "s17_2_1",
+        "type": "sliceable",
+        "shape": "rect",
+        "x": 339.5,
+        "y": 278.0,
+        "w": 50,
+        "h": 50,
+        "r": 0,
+        "angleDeg": 0,
+        "density": 0.002,
+        "friction": 0.22,
+        "restitution": 0.015,
+        "isTarget": true,
+        "theme": "jelly",
+        "layers": [
+          "#FECA57"
+        ]
+      },
+      {
+        "id": "s17_3_0",
+        "type": "sliceable",
+        "shape": "rect",
+        "x": 288.5,
+        "y": 227.0,
+        "w": 50,
+        "h": 50,
+        "r": 0,
+        "angleDeg": 0,
+        "density": 0.002,
+        "friction": 0.22,
+        "restitution": 0.015,
+        "isTarget": true,
+        "theme": "jelly",
+        "layers": [
+          "#FECA57"
+        ]
+      },
+      {
+        "id": "s17_3_1",
+        "type": "jelly",
+        "shape": "rect",
+        "x": 339.5,
+        "y": 227.0,
+        "w": 50,
+        "h": 50,
+        "r": 0,
+        "angleDeg": 0,
+        "density": 0.002,
+        "friction": 0.22,
+        "restitution": 0.015,
+        "isTarget": true,
+        "theme": "macaron",
+        "layers": [
+          "#48DBFB"
+        ]
+      },
+      {
+        "id": "s17_4_0",
+        "type": "jelly",
+        "shape": "rect",
+        "x": 288.5,
+        "y": 176.0,
+        "w": 50,
+        "h": 50,
+        "r": 0,
+        "angleDeg": 0,
+        "density": 0.002,
+        "friction": 0.22,
+        "restitution": 0.015,
+        "isTarget": true,
+        "theme": "macaron",
+        "layers": [
+          "#48DBFB"
+        ]
+      },
+      {
+        "id": "s17_4_1",
+        "type": "sliceable",
+        "shape": "rect",
+        "x": 339.5,
+        "y": 176.0,
+        "w": 50,
+        "h": 50,
+        "r": 0,
+        "angleDeg": 0,
+        "density": 0.002,
+        "friction": 0.22,
+        "restitution": 0.015,
+        "isTarget": true,
+        "theme": "cake",
+        "layers": [
+          "#1DD1A1"
+        ]
+      },
+      {
+        "id": "s17_5_0",
+        "type": "sliceable",
+        "shape": "rect",
+        "x": 288.5,
+        "y": 125.0,
+        "w": 50,
+        "h": 50,
+        "r": 0,
+        "angleDeg": 0,
+        "density": 0.002,
+        "friction": 0.22,
+        "restitution": 0.015,
+        "isTarget": true,
+        "theme": "cake",
+        "layers": [
+          "#1DD1A1"
+        ]
+      },
+      {
+        "id": "s17_5_1",
+        "type": "jelly",
+        "shape": "rect",
+        "x": 339.5,
+        "y": 125.0,
+        "w": 50,
+        "h": 50,
+        "r": 0,
+        "angleDeg": 0,
+        "density": 0.002,
+        "friction": 0.22,
+        "restitution": 0.015,
+        "isTarget": true,
+        "theme": "jelly",
+        "layers": [
+          "#FF9FF3"
+        ]
+      }
+    ]
+  },
+  {
+    "id": 18,
+    "name": "双通道分流料仓",
+    "nameEn": "Twin-Channel Hopper",
+    "difficulty": "normal",
+    "archetype": "hopper_overflow",
+    "maxCuts": 4,
+    "winPercent": 90,
+    "hopperHeight": 580,
+    "hintText": "左右双通道满载2屏甜品！交替切开双塞子倾泻全场！",
+    "hintTextEn": "Dual twin hoppers loaded! Slice both plugs to flood both chutes!",
+    "staticWalls": [
+      {
+        "x": 34,
+        "y": -100,
+        "w": 16,
+        "h": 1140,
+        "angleDeg": 0,
+        "friction": 0.03,
+        "role": "hopper_wall"
+      },
+      {
+        "x": 210,
+        "y": -100,
+        "w": 16,
+        "h": 1060,
+        "angleDeg": 0,
+        "friction": 0.03,
+        "role": "hopper_wall"
+      },
+      {
+        "x": 386,
+        "y": -100,
+        "w": 16,
+        "h": 1140,
+        "angleDeg": 0,
+        "friction": 0.03,
+        "role": "hopper_wall"
+      },
+      {
+        "x": 62,
+        "y": 540,
+        "w": 130,
+        "h": 14,
+        "angleDeg": 29,
+        "friction": 0.03,
+        "role": "funnel"
+      },
+      {
+        "x": 358,
+        "y": 540,
+        "w": 130,
+        "h": 14,
+        "angleDeg": -29,
+        "friction": 0.03,
+        "role": "funnel"
+      }
+    ],
+    "steelPlates": [],
+    "glassWalls": [],
+    "pegs": [
+      {
+        "x": 66,
+        "y": 471,
+        "r": 11
+      },
+      {
+        "x": 174,
+        "y": 471,
+        "r": 11
+      },
+      {
+        "x": 246,
+        "y": 471,
+        "r": 11
+      },
+      {
+        "x": 354,
+        "y": 471,
+        "r": 11
+      }
+    ],
+    "seesaws": [],
+    "squeezeWalls": [],
+    "objects": [
+      {
+        "id": "plugL",
+        "type": "multi_layer",
+        "shape": "rect",
+        "x": 120,
+        "y": 438,
+        "w": 132,
+        "h": 42,
+        "r": 0,
+        "angleDeg": 0,
+        "density": 0.0022,
+        "friction": 0.3,
+        "restitution": 0.015,
+        "isTarget": true,
+        "theme": "watermelon",
+        "layers": [
+          "#2ECC71",
+          "#FF5E7E"
+        ]
+      },
+      {
+        "id": "plugR",
+        "type": "multi_layer",
+        "shape": "rect",
+        "x": 300,
+        "y": 438,
+        "w": 132,
+        "h": 42,
+        "r": 0,
+        "angleDeg": 0,
+        "density": 0.0022,
+        "friction": 0.3,
+        "restitution": 0.015,
+        "isTarget": true,
+        "theme": "cake",
+        "layers": [
+          "#F39C12",
+          "#FDEBD0"
+        ]
+      },
+      {
+        "id": "dl_0_0",
+        "type": "jelly",
+        "shape": "rect",
+        "x": 91.5,
+        "y": 382.0,
+        "w": 56,
+        "h": 68,
+        "r": 0,
+        "angleDeg": 0,
+        "density": 0.002,
+        "friction": 0.22,
+        "restitution": 0.015,
+        "isTarget": true,
+        "theme": "jelly",
+        "layers": [
+          "#FF9FF3"
+        ]
+      },
+      {
+        "id": "dl_0_1",
+        "type": "sliceable",
+        "shape": "rect",
+        "x": 148.5,
+        "y": 382.0,
+        "w": 56,
+        "h": 68,
+        "r": 0,
+        "angleDeg": 0,
+        "density": 0.002,
+        "friction": 0.22,
+        "restitution": 0.015,
+        "isTarget": true,
+        "theme": "macaron",
+        "layers": [
+          "#FECA57"
+        ]
+      },
+      {
+        "id": "dl_1_0",
+        "type": "sliceable",
+        "shape": "rect",
+        "x": 91.5,
+        "y": 313.0,
+        "w": 56,
+        "h": 68,
+        "r": 0,
+        "angleDeg": 0,
+        "density": 0.002,
+        "friction": 0.22,
+        "restitution": 0.015,
+        "isTarget": true,
+        "theme": "macaron",
+        "layers": [
+          "#FECA57"
+        ]
+      },
+      {
+        "id": "dl_1_1",
+        "type": "jelly",
+        "shape": "rect",
+        "x": 148.5,
+        "y": 313.0,
+        "w": 56,
+        "h": 68,
+        "r": 0,
+        "angleDeg": 0,
+        "density": 0.002,
+        "friction": 0.22,
+        "restitution": 0.015,
+        "isTarget": true,
+        "theme": "cake",
+        "layers": [
+          "#48DBFB"
+        ]
+      },
+      {
+        "id": "dl_2_0",
+        "type": "jelly",
+        "shape": "rect",
+        "x": 91.5,
+        "y": 244.0,
+        "w": 56,
+        "h": 68,
+        "r": 0,
+        "angleDeg": 0,
+        "density": 0.002,
+        "friction": 0.22,
+        "restitution": 0.015,
+        "isTarget": true,
+        "theme": "cake",
+        "layers": [
+          "#48DBFB"
+        ]
+      },
+      {
+        "id": "dl_2_1",
+        "type": "sliceable",
+        "shape": "rect",
+        "x": 148.5,
+        "y": 244.0,
+        "w": 56,
+        "h": 68,
+        "r": 0,
+        "angleDeg": 0,
+        "density": 0.002,
+        "friction": 0.22,
+        "restitution": 0.015,
+        "isTarget": true,
+        "theme": "jelly",
+        "layers": [
+          "#1DD1A1"
+        ]
+      },
+      {
+        "id": "dl_3_0",
+        "type": "sliceable",
+        "shape": "rect",
+        "x": 91.5,
+        "y": 175.0,
+        "w": 56,
+        "h": 68,
+        "r": 0,
+        "angleDeg": 0,
+        "density": 0.002,
+        "friction": 0.22,
+        "restitution": 0.015,
+        "isTarget": true,
+        "theme": "jelly",
+        "layers": [
+          "#1DD1A1"
+        ]
+      },
+      {
+        "id": "dl_3_1",
+        "type": "jelly",
+        "shape": "rect",
+        "x": 148.5,
+        "y": 175.0,
+        "w": 56,
+        "h": 68,
+        "r": 0,
+        "angleDeg": 0,
+        "density": 0.002,
+        "friction": 0.22,
+        "restitution": 0.015,
+        "isTarget": true,
+        "theme": "macaron",
+        "layers": [
+          "#FF9FF3"
+        ]
+      },
+      {
+        "id": "dl_4_0",
+        "type": "jelly",
+        "shape": "rect",
+        "x": 91.5,
+        "y": 106.0,
+        "w": 56,
+        "h": 68,
+        "r": 0,
+        "angleDeg": 0,
+        "density": 0.002,
+        "friction": 0.22,
+        "restitution": 0.015,
+        "isTarget": true,
+        "theme": "macaron",
+        "layers": [
+          "#FF9FF3"
+        ]
+      },
+      {
+        "id": "dl_4_1",
+        "type": "sliceable",
+        "shape": "rect",
+        "x": 148.5,
+        "y": 106.0,
+        "w": 56,
+        "h": 68,
+        "r": 0,
+        "angleDeg": 0,
+        "density": 0.002,
+        "friction": 0.22,
+        "restitution": 0.015,
+        "isTarget": true,
+        "theme": "cake",
+        "layers": [
+          "#FECA57"
+        ]
+      },
+      {
+        "id": "dl_5_0",
+        "type": "sliceable",
+        "shape": "rect",
+        "x": 91.5,
+        "y": 37.0,
+        "w": 56,
+        "h": 68,
+        "r": 0,
+        "angleDeg": 0,
+        "density": 0.002,
+        "friction": 0.22,
+        "restitution": 0.015,
+        "isTarget": true,
+        "theme": "cake",
+        "layers": [
+          "#FECA57"
+        ]
+      },
+      {
+        "id": "dl_5_1",
+        "type": "jelly",
+        "shape": "rect",
+        "x": 148.5,
+        "y": 37.0,
+        "w": 56,
+        "h": 68,
+        "r": 0,
+        "angleDeg": 0,
+        "density": 0.002,
+        "friction": 0.22,
+        "restitution": 0.015,
+        "isTarget": true,
+        "theme": "jelly",
+        "layers": [
+          "#48DBFB"
+        ]
+      },
+      {
+        "id": "dl_6_0",
+        "type": "jelly",
+        "shape": "rect",
+        "x": 91.5,
+        "y": -32.0,
+        "w": 56,
+        "h": 68,
+        "r": 0,
+        "angleDeg": 0,
+        "density": 0.002,
+        "friction": 0.22,
+        "restitution": 0.015,
+        "isTarget": true,
+        "theme": "jelly",
+        "layers": [
+          "#48DBFB"
+        ]
+      },
+      {
+        "id": "dl_6_1",
+        "type": "sliceable",
+        "shape": "rect",
+        "x": 148.5,
+        "y": -32.0,
+        "w": 56,
+        "h": 68,
+        "r": 0,
+        "angleDeg": 0,
+        "density": 0.002,
+        "friction": 0.22,
+        "restitution": 0.015,
+        "isTarget": true,
+        "theme": "macaron",
+        "layers": [
+          "#1DD1A1"
+        ]
+      },
+      {
+        "id": "dl_7_0",
+        "type": "sliceable",
+        "shape": "rect",
+        "x": 91.5,
+        "y": -101.0,
+        "w": 56,
+        "h": 68,
+        "r": 0,
+        "angleDeg": 0,
+        "density": 0.002,
+        "friction": 0.22,
+        "restitution": 0.015,
+        "isTarget": true,
+        "theme": "macaron",
+        "layers": [
+          "#1DD1A1"
+        ]
+      },
+      {
+        "id": "dl_7_1",
+        "type": "jelly",
+        "shape": "rect",
+        "x": 148.5,
+        "y": -101.0,
+        "w": 56,
+        "h": 68,
+        "r": 0,
+        "angleDeg": 0,
+        "density": 0.002,
+        "friction": 0.22,
+        "restitution": 0.015,
+        "isTarget": true,
+        "theme": "cake",
+        "layers": [
+          "#FF9FF3"
+        ]
+      },
+      {
+        "id": "dl_8_0",
+        "type": "jelly",
+        "shape": "rect",
+        "x": 91.5,
+        "y": -170.0,
+        "w": 56,
+        "h": 68,
+        "r": 0,
+        "angleDeg": 0,
+        "density": 0.002,
+        "friction": 0.22,
+        "restitution": 0.015,
+        "isTarget": true,
+        "theme": "cake",
+        "layers": [
+          "#FF9FF3"
+        ]
+      },
+      {
+        "id": "dl_8_1",
+        "type": "sliceable",
+        "shape": "rect",
+        "x": 148.5,
+        "y": -170.0,
+        "w": 56,
+        "h": 68,
+        "r": 0,
+        "angleDeg": 0,
+        "density": 0.002,
+        "friction": 0.22,
+        "restitution": 0.015,
+        "isTarget": true,
+        "theme": "jelly",
+        "layers": [
+          "#FECA57"
+        ]
+      },
+      {
+        "id": "dr_0_0",
+        "type": "jelly",
+        "shape": "rect",
+        "x": 271.5,
+        "y": 382.0,
+        "w": 56,
+        "h": 68,
+        "r": 0,
+        "angleDeg": 0,
+        "density": 0.002,
+        "friction": 0.22,
+        "restitution": 0.015,
+        "isTarget": true,
+        "theme": "jelly",
+        "layers": [
+          "#48DBFB"
+        ]
+      },
+      {
+        "id": "dr_0_1",
+        "type": "sliceable",
+        "shape": "rect",
+        "x": 328.5,
+        "y": 382.0,
+        "w": 56,
+        "h": 68,
+        "r": 0,
+        "angleDeg": 0,
+        "density": 0.002,
+        "friction": 0.22,
+        "restitution": 0.015,
+        "isTarget": true,
+        "theme": "macaron",
+        "layers": [
+          "#1DD1A1"
+        ]
+      },
+      {
+        "id": "dr_1_0",
+        "type": "sliceable",
+        "shape": "rect",
+        "x": 271.5,
+        "y": 313.0,
+        "w": 56,
+        "h": 68,
+        "r": 0,
+        "angleDeg": 0,
+        "density": 0.002,
+        "friction": 0.22,
+        "restitution": 0.015,
+        "isTarget": true,
+        "theme": "macaron",
+        "layers": [
+          "#1DD1A1"
+        ]
+      },
+      {
+        "id": "dr_1_1",
+        "type": "jelly",
+        "shape": "rect",
+        "x": 328.5,
+        "y": 313.0,
+        "w": 56,
+        "h": 68,
+        "r": 0,
+        "angleDeg": 0,
+        "density": 0.002,
+        "friction": 0.22,
+        "restitution": 0.015,
+        "isTarget": true,
+        "theme": "cake",
+        "layers": [
+          "#FF9FF3"
+        ]
+      },
+      {
+        "id": "dr_2_0",
+        "type": "jelly",
+        "shape": "rect",
+        "x": 271.5,
+        "y": 244.0,
+        "w": 56,
+        "h": 68,
+        "r": 0,
+        "angleDeg": 0,
+        "density": 0.002,
+        "friction": 0.22,
+        "restitution": 0.015,
+        "isTarget": true,
+        "theme": "cake",
+        "layers": [
+          "#FF9FF3"
+        ]
+      },
+      {
+        "id": "dr_2_1",
+        "type": "sliceable",
+        "shape": "rect",
+        "x": 328.5,
+        "y": 244.0,
+        "w": 56,
+        "h": 68,
+        "r": 0,
+        "angleDeg": 0,
+        "density": 0.002,
+        "friction": 0.22,
+        "restitution": 0.015,
+        "isTarget": true,
+        "theme": "jelly",
+        "layers": [
+          "#FECA57"
+        ]
+      },
+      {
+        "id": "dr_3_0",
+        "type": "sliceable",
+        "shape": "rect",
+        "x": 271.5,
+        "y": 175.0,
+        "w": 56,
+        "h": 68,
+        "r": 0,
+        "angleDeg": 0,
+        "density": 0.002,
+        "friction": 0.22,
+        "restitution": 0.015,
+        "isTarget": true,
+        "theme": "jelly",
+        "layers": [
+          "#FECA57"
+        ]
+      },
+      {
+        "id": "dr_3_1",
+        "type": "jelly",
+        "shape": "rect",
+        "x": 328.5,
+        "y": 175.0,
+        "w": 56,
+        "h": 68,
+        "r": 0,
+        "angleDeg": 0,
+        "density": 0.002,
+        "friction": 0.22,
+        "restitution": 0.015,
+        "isTarget": true,
+        "theme": "macaron",
+        "layers": [
+          "#48DBFB"
+        ]
+      },
+      {
+        "id": "dr_4_0",
+        "type": "jelly",
+        "shape": "rect",
+        "x": 271.5,
+        "y": 106.0,
+        "w": 56,
+        "h": 68,
+        "r": 0,
+        "angleDeg": 0,
+        "density": 0.002,
+        "friction": 0.22,
+        "restitution": 0.015,
+        "isTarget": true,
+        "theme": "macaron",
+        "layers": [
+          "#48DBFB"
+        ]
+      },
+      {
+        "id": "dr_4_1",
+        "type": "sliceable",
+        "shape": "rect",
+        "x": 328.5,
+        "y": 106.0,
+        "w": 56,
+        "h": 68,
+        "r": 0,
+        "angleDeg": 0,
+        "density": 0.002,
+        "friction": 0.22,
+        "restitution": 0.015,
+        "isTarget": true,
+        "theme": "cake",
+        "layers": [
+          "#1DD1A1"
+        ]
+      },
+      {
+        "id": "dr_5_0",
+        "type": "sliceable",
+        "shape": "rect",
+        "x": 271.5,
+        "y": 37.0,
+        "w": 56,
+        "h": 68,
+        "r": 0,
+        "angleDeg": 0,
+        "density": 0.002,
+        "friction": 0.22,
+        "restitution": 0.015,
+        "isTarget": true,
+        "theme": "cake",
+        "layers": [
+          "#1DD1A1"
+        ]
+      },
+      {
+        "id": "dr_5_1",
+        "type": "jelly",
+        "shape": "rect",
+        "x": 328.5,
+        "y": 37.0,
+        "w": 56,
+        "h": 68,
+        "r": 0,
+        "angleDeg": 0,
+        "density": 0.002,
+        "friction": 0.22,
+        "restitution": 0.015,
+        "isTarget": true,
+        "theme": "jelly",
+        "layers": [
+          "#FF9FF3"
+        ]
+      },
+      {
+        "id": "dr_6_0",
+        "type": "jelly",
+        "shape": "rect",
+        "x": 271.5,
+        "y": -32.0,
+        "w": 56,
+        "h": 68,
+        "r": 0,
+        "angleDeg": 0,
+        "density": 0.002,
+        "friction": 0.22,
+        "restitution": 0.015,
+        "isTarget": true,
+        "theme": "jelly",
+        "layers": [
+          "#FF9FF3"
+        ]
+      },
+      {
+        "id": "dr_6_1",
+        "type": "sliceable",
+        "shape": "rect",
+        "x": 328.5,
+        "y": -32.0,
+        "w": 56,
+        "h": 68,
+        "r": 0,
+        "angleDeg": 0,
+        "density": 0.002,
+        "friction": 0.22,
+        "restitution": 0.015,
+        "isTarget": true,
+        "theme": "macaron",
+        "layers": [
+          "#FECA57"
+        ]
+      },
+      {
+        "id": "dr_7_0",
+        "type": "sliceable",
+        "shape": "rect",
+        "x": 271.5,
+        "y": -101.0,
+        "w": 56,
+        "h": 68,
+        "r": 0,
+        "angleDeg": 0,
+        "density": 0.002,
+        "friction": 0.22,
+        "restitution": 0.015,
+        "isTarget": true,
+        "theme": "macaron",
+        "layers": [
+          "#FECA57"
+        ]
+      },
+      {
+        "id": "dr_7_1",
+        "type": "jelly",
+        "shape": "rect",
+        "x": 328.5,
+        "y": -101.0,
+        "w": 56,
+        "h": 68,
+        "r": 0,
+        "angleDeg": 0,
+        "density": 0.002,
+        "friction": 0.22,
+        "restitution": 0.015,
+        "isTarget": true,
+        "theme": "cake",
+        "layers": [
+          "#48DBFB"
+        ]
+      },
+      {
+        "id": "dr_8_0",
+        "type": "jelly",
+        "shape": "rect",
+        "x": 271.5,
+        "y": -170.0,
+        "w": 56,
+        "h": 68,
+        "r": 0,
+        "angleDeg": 0,
+        "density": 0.002,
+        "friction": 0.22,
+        "restitution": 0.015,
+        "isTarget": true,
+        "theme": "cake",
+        "layers": [
+          "#48DBFB"
+        ]
+      },
+      {
+        "id": "dr_8_1",
+        "type": "sliceable",
+        "shape": "rect",
+        "x": 328.5,
+        "y": -170.0,
+        "w": 56,
+        "h": 68,
+        "r": 0,
+        "angleDeg": 0,
+        "density": 0.002,
+        "friction": 0.22,
+        "restitution": 0.015,
+        "isTarget": true,
+        "theme": "jelly",
+        "layers": [
+          "#1DD1A1"
+        ]
+      }
+    ]
+  },
+  {
+    "id": 19,
+    "name": "铁球破闸·高压总攻",
+    "difficulty": "super_hard",
+    "archetype": "contraption_hybrid",
+    "maxCuts": 3,
+    "winPercent": 90,
+    "hopperHeight": 740,
+    "hintText": "绕过铁板切西瓜放铁球破玻璃，再切碎高压料仓拱块！",
+    "designNotes": {
+      "intendedSolution": "第1刀避开挡刀铁板steel1，从左上向右下陡斜切穿西瓜托块melon_hold，释放重铁球iron1经32°导流槽高速抛射撞碎玻璃墙g1；同时右侧液压墙squeeze_R启动合拢，底部斜块c_base与前4层甜品瞬间倾泻约45%进度。紧接着屏外落下的宽块ov_jam1与ov_jam2在液压加压下卡紧料仓，第2刀斜切ov_jam1破拱引发第二波高速挤出，第3刀切开ov_jam2/3完成全仓高压大泄洪并突破90%通关。",
+      "nearMissDesign": "全章最具张力的Super Hard关：玩家若第1刀贪心想一刀连切两侧会被steel1弹刀浪费1刀；或击碎玻璃后低估液压挤压速度，导致ov_jam2与顶部残块在约81%-87%进度卡死在挤压区。",
+      "monetizationHook": "全章核心变现大卡点：直接拉动\"激光穿透刀\"（无视steel1直切）、战前困难关礼包($2.99)、RV+2刀续命、900金币复活以及$0.99连败救援包全链路转化。"
+    },
+    "staticWalls": [
+      {
+        "x": 106,
+        "y": 330,
+        "w": 180,
+        "h": 14,
+        "angleDeg": 32,
+        "friction": 0.02,
+        "role": "ramp"
+      },
+      {
+        "x": 220,
+        "y": -190,
+        "w": 14,
+        "h": 1060,
+        "angleDeg": 0,
+        "friction": 0.03,
+        "role": "hopper_wall"
+      },
+      {
+        "x": 402,
+        "y": -165,
+        "w": 14,
+        "h": 1210,
+        "angleDeg": 0,
+        "friction": 0.03,
+        "role": "hopper_wall"
+      },
+      {
+        "x": 328,
+        "y": 472,
+        "w": 152,
+        "h": 14,
+        "angleDeg": -28,
+        "friction": 0.03,
+        "role": "ramp"
+      },
+      {
+        "x": 32,
+        "y": 620,
+        "w": 92,
+        "h": 14,
+        "angleDeg": 32,
+        "friction": 0.03,
+        "role": "funnel"
+      }
+    ],
+    "steelPlates": [
+      {
+        "x": 196,
+        "y": 160,
+        "w": 12,
+        "h": 104,
+        "angleDeg": 0
+      }
+    ],
+    "glassWalls": [
+      {
+        "id": "g1",
+        "x": 244,
+        "y": 420,
+        "w": 14,
+        "h": 166,
+        "angleDeg": -12,
+        "breakSpeed": 3.0
+      }
+    ],
+    "pegs": [
+      {
+        "x": 34,
+        "y": 195,
+        "r": 11
+      },
+      {
+        "x": 118,
+        "y": 195,
+        "r": 11
+      }
+    ],
+    "seesaws": [],
+    "squeezeWalls": [
+      {
+        "side": "right",
+        "x": 382,
+        "y": 170,
+        "w": 20,
+        "h": 280,
+        "angleDeg": 0,
+        "targetX": 330,
+        "speed": 0.4,
+        "maxPressure": 18,
+        "trigger": "after_first_cut"
+      }
+    ],
+    "objects": [
+      {
+        "id": "iron1",
+        "type": "iron_core",
+        "shape": "circle",
+        "x": 76,
+        "y": 114,
+        "w": 48,
+        "h": 48,
+        "r": 24,
+        "angleDeg": 0,
+        "density": 0.015,
+        "friction": 0.02,
+        "restitution": 0.05,
+        "isTarget": false,
+        "theme": "iron",
+        "layers": [
+          "#576574",
+          "#222F3E"
+        ]
+      },
+      {
+        "id": "melon_hold",
+        "type": "multi_layer",
+        "shape": "rect",
+        "x": 76,
+        "y": 161,
+        "w": 112,
+        "h": 44,
+        "r": 0,
+        "angleDeg": 0,
+        "density": 0.0022,
+        "friction": 0.35,
+        "restitution": 0.015,
+        "isTarget": true,
+        "theme": "watermelon",
+        "layers": [
+          "#2ECC71",
+          "#FF5E7E"
+        ]
+      },
+      {
+        "id": "c_base",
+        "type": "multi_layer",
+        "shape": "rect",
+        "x": 321.8,
+        "y": 445.8,
+        "w": 96,
+        "h": 36,
+        "r": 0,
+        "angleDeg": -28,
+        "density": 0.0022,
+        "friction": 0.08,
+        "restitution": 0.015,
+        "isTarget": true,
+        "theme": "cake",
+        "layers": [
+          "#F39C12",
+          "#FDEBD0"
+        ]
+      },
+      {
+        "id": "ch1",
+        "type": "jelly",
+        "shape": "rect",
+        "x": 288.5,
+        "y": 380,
+        "w": 50,
+        "h": 52,
+        "r": 0,
+        "angleDeg": 0,
+        "density": 0.0019,
+        "friction": 0.22,
+        "restitution": 0.015,
+        "isTarget": true,
+        "theme": "jelly",
+        "layers": [
+          "#FF9FF3"
+        ]
+      },
+      {
+        "id": "ch2",
+        "type": "jelly",
+        "shape": "rect",
+        "x": 339.5,
+        "y": 380,
+        "w": 50,
+        "h": 52,
+        "r": 0,
+        "angleDeg": 0,
+        "density": 0.0019,
+        "friction": 0.22,
+        "restitution": 0.015,
+        "isTarget": true,
+        "theme": "jelly",
+        "layers": [
+          "#FECA57"
+        ]
+      },
+      {
+        "id": "ch3",
+        "type": "sliceable",
+        "shape": "rect",
+        "x": 288.5,
+        "y": 327,
+        "w": 50,
+        "h": 52,
+        "r": 0,
+        "angleDeg": 0,
+        "density": 0.0019,
+        "friction": 0.22,
+        "restitution": 0.015,
+        "isTarget": true,
+        "theme": "macaron",
+        "layers": [
+          "#48DBFB"
+        ]
+      },
+      {
+        "id": "ch4",
+        "type": "sliceable",
+        "shape": "rect",
+        "x": 339.5,
+        "y": 327,
+        "w": 50,
+        "h": 52,
+        "r": 0,
+        "angleDeg": 0,
+        "density": 0.0019,
+        "friction": 0.22,
+        "restitution": 0.015,
+        "isTarget": true,
+        "theme": "macaron",
+        "layers": [
+          "#1DD1A1"
+        ]
+      },
+      {
+        "id": "ch5",
+        "type": "jelly",
+        "shape": "rect",
+        "x": 288.5,
+        "y": 274,
+        "w": 50,
+        "h": 52,
+        "r": 0,
+        "angleDeg": 0,
+        "density": 0.0019,
+        "friction": 0.22,
+        "restitution": 0.015,
+        "isTarget": true,
+        "theme": "jelly",
+        "layers": [
+          "#FF6B6B"
+        ]
+      },
+      {
+        "id": "ch6",
+        "type": "jelly",
+        "shape": "rect",
+        "x": 339.5,
+        "y": 274,
+        "w": 50,
+        "h": 52,
+        "r": 0,
+        "angleDeg": 0,
+        "density": 0.0019,
+        "friction": 0.22,
+        "restitution": 0.015,
+        "isTarget": true,
+        "theme": "jelly",
+        "layers": [
+          "#FF9FF3"
+        ]
+      },
+      {
+        "id": "ch7",
+        "type": "sliceable",
+        "shape": "rect",
+        "x": 288.5,
+        "y": 221,
+        "w": 50,
+        "h": 52,
+        "r": 0,
+        "angleDeg": 0,
+        "density": 0.0019,
+        "friction": 0.22,
+        "restitution": 0.015,
+        "isTarget": true,
+        "theme": "macaron",
+        "layers": [
+          "#FECA57"
+        ]
+      },
+      {
+        "id": "ch8",
+        "type": "sliceable",
+        "shape": "rect",
+        "x": 339.5,
+        "y": 221,
+        "w": 50,
+        "h": 52,
+        "r": 0,
+        "angleDeg": 0,
+        "density": 0.0019,
+        "friction": 0.22,
+        "restitution": 0.015,
+        "isTarget": true,
+        "theme": "macaron",
+        "layers": [
+          "#48DBFB"
+        ]
+      },
+      {
+        "id": "ov_jam1",
+        "type": "multi_layer",
+        "shape": "rect",
+        "x": 314,
+        "y": 165,
+        "w": 104,
+        "h": 58,
+        "r": 0,
+        "angleDeg": 0,
+        "density": 0.0024,
+        "friction": 0.34,
+        "restitution": 0.015,
+        "isTarget": true,
+        "theme": "watermelon",
+        "layers": [
+          "#2ECC71",
+          "#FF5E7E"
+        ]
+      },
+      {
+        "id": "ch9",
+        "type": "jelly",
+        "shape": "rect",
+        "x": 288.5,
+        "y": 109,
+        "w": 50,
+        "h": 52,
+        "r": 0,
+        "angleDeg": 0,
+        "density": 0.0019,
+        "friction": 0.22,
+        "restitution": 0.015,
+        "isTarget": true,
+        "theme": "jelly",
+        "layers": [
+          "#1DD1A1"
+        ]
+      },
+      {
+        "id": "ch10",
+        "type": "jelly",
+        "shape": "rect",
+        "x": 339.5,
+        "y": 109,
+        "w": 50,
+        "h": 52,
+        "r": 0,
+        "angleDeg": 0,
+        "density": 0.0019,
+        "friction": 0.22,
+        "restitution": 0.015,
+        "isTarget": true,
+        "theme": "jelly",
+        "layers": [
+          "#FF6B6B"
+        ]
+      },
+      {
+        "id": "ch11",
+        "type": "sliceable",
+        "shape": "rect",
+        "x": 288.5,
+        "y": 56,
+        "w": 50,
+        "h": 52,
+        "r": 0,
+        "angleDeg": 0,
+        "density": 0.0019,
+        "friction": 0.22,
+        "restitution": 0.015,
+        "isTarget": true,
+        "theme": "cake",
+        "layers": [
+          "#FF9FF3",
+          "#FFFFFF"
+        ]
+      },
+      {
+        "id": "ch12",
+        "type": "sliceable",
+        "shape": "rect",
+        "x": 339.5,
+        "y": 56,
+        "w": 50,
+        "h": 52,
+        "r": 0,
+        "angleDeg": 0,
+        "density": 0.0019,
+        "friction": 0.22,
+        "restitution": 0.015,
+        "isTarget": true,
+        "theme": "cake",
+        "layers": [
+          "#FECA57",
+          "#FFFFFF"
+        ]
+      },
+      {
+        "id": "ch13",
+        "type": "jelly",
+        "shape": "rect",
+        "x": 288.5,
+        "y": 3,
+        "w": 50,
+        "h": 52,
+        "r": 0,
+        "angleDeg": 0,
+        "density": 0.0019,
+        "friction": 0.22,
+        "restitution": 0.015,
+        "isTarget": true,
+        "theme": "jelly",
+        "layers": [
+          "#48DBFB"
+        ]
+      },
+      {
+        "id": "ch14",
+        "type": "jelly",
+        "shape": "rect",
+        "x": 339.5,
+        "y": 3,
+        "w": 50,
+        "h": 52,
+        "r": 0,
+        "angleDeg": 0,
+        "density": 0.0019,
+        "friction": 0.22,
+        "restitution": 0.015,
+        "isTarget": true,
+        "theme": "jelly",
+        "layers": [
+          "#1DD1A1"
+        ]
+      },
+      {
+        "id": "ov_jam2",
+        "type": "multi_layer",
+        "shape": "rect",
+        "x": 314,
+        "y": -53,
+        "w": 104,
+        "h": 58,
+        "r": 0,
+        "angleDeg": 0,
+        "density": 0.0024,
+        "friction": 0.34,
+        "restitution": 0.015,
+        "isTarget": true,
+        "theme": "cake",
+        "layers": [
+          "#9B59B6",
+          "#EBDEF0"
+        ]
+      },
+      {
+        "id": "ch15",
+        "type": "sliceable",
+        "shape": "rect",
+        "x": 288.5,
+        "y": -109,
+        "w": 50,
+        "h": 52,
+        "r": 0,
+        "angleDeg": 0,
+        "density": 0.0019,
+        "friction": 0.22,
+        "restitution": 0.015,
+        "isTarget": true,
+        "theme": "macaron",
+        "layers": [
+          "#FF6B6B"
+        ]
+      },
+      {
+        "id": "ch16",
+        "type": "sliceable",
+        "shape": "rect",
+        "x": 339.5,
+        "y": -109,
+        "w": 50,
+        "h": 52,
+        "r": 0,
+        "angleDeg": 0,
+        "density": 0.0019,
+        "friction": 0.22,
+        "restitution": 0.015,
+        "isTarget": true,
+        "theme": "macaron",
+        "layers": [
+          "#FF9FF3"
+        ]
+      },
+      {
+        "id": "ch17",
+        "type": "jelly",
+        "shape": "rect",
+        "x": 288.5,
+        "y": -162,
+        "w": 50,
+        "h": 52,
+        "r": 0,
+        "angleDeg": 0,
+        "density": 0.0019,
+        "friction": 0.22,
+        "restitution": 0.015,
+        "isTarget": true,
+        "theme": "jelly",
+        "layers": [
+          "#FECA57"
+        ]
+      },
+      {
+        "id": "ch18",
+        "type": "jelly",
+        "shape": "rect",
+        "x": 339.5,
+        "y": -162,
+        "w": 50,
+        "h": 52,
+        "r": 0,
+        "angleDeg": 0,
+        "density": 0.0019,
+        "friction": 0.22,
+        "restitution": 0.015,
+        "isTarget": true,
+        "theme": "jelly",
+        "layers": [
+          "#48DBFB"
+        ]
+      },
+      {
+        "id": "ch19",
+        "type": "sliceable",
+        "shape": "rect",
+        "x": 288.5,
+        "y": -215,
+        "w": 50,
+        "h": 52,
+        "r": 0,
+        "angleDeg": 0,
+        "density": 0.0019,
+        "friction": 0.22,
+        "restitution": 0.015,
+        "isTarget": true,
+        "theme": "macaron",
+        "layers": [
+          "#1DD1A1"
+        ]
+      },
+      {
+        "id": "ch20",
+        "type": "sliceable",
+        "shape": "rect",
+        "x": 339.5,
+        "y": -215,
+        "w": 50,
+        "h": 52,
+        "r": 0,
+        "angleDeg": 0,
+        "density": 0.0019,
+        "friction": 0.22,
+        "restitution": 0.015,
+        "isTarget": true,
+        "theme": "macaron",
+        "layers": [
+          "#FF6B6B"
+        ]
+      },
+      {
+        "id": "ov_jam3",
+        "type": "multi_layer",
+        "shape": "rect",
+        "x": 314,
+        "y": -271,
+        "w": 104,
+        "h": 58,
+        "r": 0,
+        "angleDeg": 0,
+        "density": 0.0024,
+        "friction": 0.34,
+        "restitution": 0.015,
+        "isTarget": true,
+        "theme": "watermelon",
+        "layers": [
+          "#2ECC71",
+          "#FF5E7E"
+        ]
+      },
+      {
+        "id": "ch21",
+        "type": "jelly",
+        "shape": "rect",
+        "x": 288.5,
+        "y": -327,
+        "w": 50,
+        "h": 52,
+        "r": 0,
+        "angleDeg": 0,
+        "density": 0.0019,
+        "friction": 0.22,
+        "restitution": 0.015,
+        "isTarget": true,
+        "theme": "jelly",
+        "layers": [
+          "#FF9FF3"
+        ]
+      },
+      {
+        "id": "ch22",
+        "type": "jelly",
+        "shape": "rect",
+        "x": 339.5,
+        "y": -327,
+        "w": 50,
+        "h": 52,
+        "r": 0,
+        "angleDeg": 0,
+        "density": 0.0019,
+        "friction": 0.22,
+        "restitution": 0.015,
+        "isTarget": true,
+        "theme": "jelly",
+        "layers": [
+          "#FECA57"
+        ]
+      },
+      {
+        "id": "ch23",
+        "type": "sliceable",
+        "shape": "rect",
+        "x": 288.5,
+        "y": -380,
+        "w": 50,
+        "h": 52,
+        "r": 0,
+        "angleDeg": 0,
+        "density": 0.0019,
+        "friction": 0.22,
+        "restitution": 0.015,
+        "isTarget": true,
+        "theme": "cake",
+        "layers": [
+          "#48DBFB",
+          "#FFFFFF"
+        ]
+      },
+      {
+        "id": "ch24",
+        "type": "sliceable",
+        "shape": "rect",
+        "x": 339.5,
+        "y": -380,
+        "w": 50,
+        "h": 52,
+        "r": 0,
+        "angleDeg": 0,
+        "density": 0.0019,
+        "friction": 0.22,
+        "restitution": 0.015,
+        "isTarget": true,
+        "theme": "cake",
+        "layers": [
+          "#1DD1A1",
+          "#FFFFFF"
+        ]
+      },
+      {
+        "id": "ch25",
+        "type": "jelly",
+        "shape": "rect",
+        "x": 288.5,
+        "y": -433,
+        "w": 50,
+        "h": 52,
+        "r": 0,
+        "angleDeg": 0,
+        "density": 0.0019,
+        "friction": 0.22,
+        "restitution": 0.015,
+        "isTarget": true,
+        "theme": "jelly",
+        "layers": [
+          "#FF6B6B"
+        ]
+      },
+      {
+        "id": "ch26",
+        "type": "jelly",
+        "shape": "rect",
+        "x": 339.5,
+        "y": -433,
+        "w": 50,
+        "h": 52,
+        "r": 0,
+        "angleDeg": 0,
+        "density": 0.0019,
+        "friction": 0.22,
+        "restitution": 0.015,
+        "isTarget": true,
+        "theme": "jelly",
+        "layers": [
+          "#FF9FF3"
+        ]
+      },
+      {
+        "id": "ch27",
+        "type": "sliceable",
+        "shape": "rect",
+        "x": 288.5,
+        "y": -486,
+        "w": 50,
+        "h": 52,
+        "r": 0,
+        "angleDeg": 0,
+        "density": 0.0019,
+        "friction": 0.22,
+        "restitution": 0.015,
+        "isTarget": true,
+        "theme": "macaron",
+        "layers": [
+          "#FECA57"
+        ]
+      },
+      {
+        "id": "ch28",
+        "type": "sliceable",
+        "shape": "rect",
+        "x": 339.5,
+        "y": -486,
+        "w": 50,
+        "h": 52,
+        "r": 0,
+        "angleDeg": 0,
+        "density": 0.0019,
+        "friction": 0.22,
+        "restitution": 0.015,
+        "isTarget": true,
+        "theme": "macaron",
+        "layers": [
+          "#48DBFB"
+        ]
+      }
+    ],
+    "nameEn": "Iron Ball & Hydraulic Boss",
+    "hintTextEn": "Angle past the steel plate to drop the iron ball & smash the glass!",
+    "tutorialGuide": {
+      "from": {
+        "x": 38,
+        "y": 132
+      },
+      "to": {
+        "x": 122,
+        "y": 192
+      },
+      "calloutTextEn": "Avoid the steel plate! Drop the iron ball!",
+      "calloutTextZh": "绕开铁板斜切西瓜，释放铁球破玻璃！",
+      "calloutPos": {
+        "x": 210,
+        "y": 82
+      }
+    },
+    "isBenchmark": true
+  },
+  {
+    "id": 20,
+    "name": "派对蛋糕狂切夜",
+    "nameEn": "Party Cake 8-Layer Frenzy",
+    "difficulty": "bonus",
+    "archetype": "asmr_carve",
+    "maxCuts": 7,
+    "winPercent": 90,
+    "hopperHeight": 0,
+    "hintText": "章节终极派对奖励关！8层巨型彩虹蛋糕，7刀尽情空中连斩！",
+    "hintTextEn": "CHAPTER FINALE BONUS! 8 huge rainbow cake layers & 7 wild cuts!",
+    "staticWalls": [
+      {
+        "x": 210,
+        "y": 555,
+        "w": 52,
+        "h": 16,
+        "angleDeg": 0,
+        "friction": 0.03,
+        "role": "pedestal"
+      },
+      {
+        "x": 26,
+        "y": 630,
+        "w": 80,
+        "h": 14,
+        "angleDeg": 32,
+        "friction": 0.03,
+        "role": "funnel"
+      },
+      {
+        "x": 394,
+        "y": 630,
+        "w": 80,
+        "h": 14,
+        "angleDeg": -32,
+        "friction": 0.03,
+        "role": "funnel"
+      }
+    ],
+    "steelPlates": [],
+    "glassWalls": [],
+    "pegs": [],
+    "seesaws": [],
+    "squeezeWalls": [],
+    "objects": [
+      {
+        "id": "party_0",
+        "type": "multi_layer",
+        "shape": "rect",
+        "x": 210,
+        "y": 524,
+        "w": 270,
+        "h": 44,
+        "r": 0,
+        "angleDeg": 0,
+        "density": 0.002,
+        "friction": 0.26,
+        "restitution": 0.025,
+        "isTarget": true,
+        "theme": "cake",
+        "layers": [
+          "#FF9FF3",
+          "#FFFFFF"
+        ]
+      },
+      {
+        "id": "party_1",
+        "type": "jelly",
+        "shape": "rect",
+        "x": 210,
+        "y": 479,
+        "w": 260,
+        "h": 44,
+        "r": 0,
+        "angleDeg": 0,
+        "density": 0.002,
+        "friction": 0.26,
+        "restitution": 0.025,
+        "isTarget": true,
+        "theme": "cake",
+        "layers": [
+          "#FECA57"
+        ]
+      },
+      {
+        "id": "party_2",
+        "type": "multi_layer",
+        "shape": "rect",
+        "x": 210,
+        "y": 434,
+        "w": 250,
+        "h": 44,
+        "r": 0,
+        "angleDeg": 0,
+        "density": 0.002,
+        "friction": 0.26,
+        "restitution": 0.025,
+        "isTarget": true,
+        "theme": "cake",
+        "layers": [
+          "#48DBFB",
+          "#FFFFFF"
+        ]
+      },
+      {
+        "id": "party_3",
+        "type": "jelly",
+        "shape": "rect",
+        "x": 210,
+        "y": 389,
+        "w": 240,
+        "h": 44,
+        "r": 0,
+        "angleDeg": 0,
+        "density": 0.002,
+        "friction": 0.26,
+        "restitution": 0.025,
+        "isTarget": true,
+        "theme": "cake",
+        "layers": [
+          "#1DD1A1"
+        ]
+      },
+      {
+        "id": "party_4",
+        "type": "multi_layer",
+        "shape": "rect",
+        "x": 210,
+        "y": 344,
+        "w": 230,
+        "h": 44,
+        "r": 0,
+        "angleDeg": 0,
+        "density": 0.002,
+        "friction": 0.26,
+        "restitution": 0.025,
+        "isTarget": true,
+        "theme": "cake",
+        "layers": [
+          "#FF9FF3",
+          "#FFFFFF"
+        ]
+      },
+      {
+        "id": "party_5",
+        "type": "jelly",
+        "shape": "rect",
+        "x": 210,
+        "y": 299,
+        "w": 220,
+        "h": 44,
+        "r": 0,
+        "angleDeg": 0,
+        "density": 0.002,
+        "friction": 0.26,
+        "restitution": 0.025,
+        "isTarget": true,
+        "theme": "cake",
+        "layers": [
+          "#FECA57"
+        ]
+      },
+      {
+        "id": "party_6",
+        "type": "multi_layer",
+        "shape": "rect",
+        "x": 210,
+        "y": 254,
+        "w": 210,
+        "h": 44,
+        "r": 0,
+        "angleDeg": 0,
+        "density": 0.002,
+        "friction": 0.26,
+        "restitution": 0.025,
+        "isTarget": true,
+        "theme": "cake",
+        "layers": [
+          "#48DBFB",
+          "#FFFFFF"
+        ]
+      },
+      {
+        "id": "party_7",
+        "type": "jelly",
+        "shape": "rect",
+        "x": 210,
+        "y": 209,
+        "w": 200,
+        "h": 44,
+        "r": 0,
+        "angleDeg": 0,
+        "density": 0.002,
+        "friction": 0.26,
+        "restitution": 0.025,
+        "isTarget": true,
+        "theme": "cake",
+        "layers": [
+          "#1DD1A1"
+        ]
+      }
+    ]
+  }
+]

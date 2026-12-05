@@ -1,0 +1,1044 @@
+import { i18n } from '../i18n';
+import { KNIFE_SKINS } from '../theme';
+import type { LevelConfig, ToolType } from '../types';
+import type { GameEngine, HudSnapshot } from '../core/GameEngine';
+import { StabilityValidator } from '../core/StabilityValidator';
+import type { AdSdkAdapter } from '../monetization/AdSdkAdapter';
+import { ECONOMY_CONFIG, type EconomyManager } from '../monetization/EconomyManager';
+
+export class UIController {
+  private levels: LevelConfig[];
+  private engine: GameEngine;
+  private economy: EconomyManager;
+  private ads: AdSdkAdapter;
+
+  private qaUnlockAll = false;
+  private lastHud: HudSnapshot | null = null;
+  private activeModal: string | null = null;
+  private streakToastTimeout = 0;
+
+  // Cached DOM references
+  private elHome = document.getElementById('home-overlay')!;
+  private elModal = document.getElementById('modal-backdrop')!;
+  private elProgressStrip = document.getElementById('progress-strip')!;
+  private elTooldock = document.getElementById('tooldock')!;
+
+  private elLevelNum = document.getElementById('hud-level-num')!;
+  private elDiffTag = document.getElementById('hud-diff-tag')!;
+  private elHearts = document.getElementById('hud-hearts')!;
+  private elCoins = document.getElementById('hud-coins')!;
+  private elMute = document.getElementById('btn-mute')!;
+  private elProgressFill = document.getElementById('hud-progress-fill')!;
+  private elProgressGoal = document.getElementById('hud-progress-goal')!;
+  private elPct = document.getElementById('hud-pct')!;
+  private elHint = document.getElementById('hud-hint')!;
+  private elCuts = document.getElementById('hud-cuts')!;
+  private elCutsNum = document.getElementById('hud-cuts-num')!;
+  private elStreakBanner = document.getElementById('streak-banner')!;
+  private elGameToast = document.getElementById('game-toast')!;
+
+  private btnUndo = document.getElementById('tool-undo') as HTMLButtonElement;
+  private btnBlower = document.getElementById('tool-blower') as HTMLButtonElement;
+  private btnLaser = document.getElementById('tool-laser') as HTMLButtonElement;
+  private btnRetry = document.getElementById('tool-retry') as HTMLButtonElement;
+
+  constructor(
+    levels: LevelConfig[],
+    engine: GameEngine,
+    economy: EconomyManager,
+    ads: AdSdkAdapter
+  ) {
+    this.levels = levels;
+    this.engine = engine;
+    this.economy = economy;
+    this.ads = ads;
+
+    this.bindEvents();
+    this.economy.onChange(() => this.refreshResourcesAndHome());
+    i18n.onChange(() => {
+      this.refreshStaticLabels();
+      this.refreshResourcesAndHome();
+      if (this.lastHud) this.updateHud(this.lastHud);
+    });
+
+    this.refreshStaticLabels();
+    this.refreshResourcesAndHome();
+  }
+
+  private bindEvents(): void {
+    document.getElementById('btn-home')?.addEventListener('click', () => {
+      this.engine.sound.playClick();
+      this.showHome();
+    });
+
+    document.getElementById('btn-play-main')?.addEventListener('click', () => {
+      this.engine.sound.unlock();
+      this.engine.sound.playClick();
+      const lvl = this.economy.getState().currentLevel;
+      this.startLevelWithGuards(lvl);
+    });
+
+    document.getElementById('btn-hearts')?.addEventListener('click', () => {
+      this.engine.sound.playClick();
+      this.openHeartsModal();
+    });
+
+    document.getElementById('btn-coins')?.addEventListener('click', () => {
+      this.engine.sound.playClick();
+      this.openShopModal();
+    });
+
+    this.elMute.addEventListener('click', () => {
+      this.engine.sound.unlock();
+      const next = !this.engine.sound.isUserMuted();
+      this.engine.sound.setUserMuted(next);
+      this.refreshMuteIcon();
+      if (!next) this.engine.sound.playClick();
+    });
+
+    document.getElementById('btn-settings')?.addEventListener('click', () => {
+      this.engine.sound.playClick();
+      this.openSettingsModal();
+    });
+
+    document.getElementById('btn-lang-home')?.addEventListener('click', () => {
+      this.engine.sound.playClick();
+      i18n.toggle();
+    });
+
+    document.getElementById('btn-open-levels')?.addEventListener('click', () => {
+      this.engine.sound.playClick();
+      this.openLevelsModal();
+    });
+
+    document.getElementById('btn-open-skins')?.addEventListener('click', () => {
+      this.engine.sound.playClick();
+      this.openSkinsModal();
+    });
+
+    document.getElementById('btn-open-shop')?.addEventListener('click', () => {
+      this.engine.sound.playClick();
+      this.openShopModal();
+    });
+
+    // Bottom 4 gameplay tools
+    this.btnUndo.addEventListener('click', () => this.handleToolClick('undo'));
+    this.btnBlower.addEventListener('click', () => this.handleToolClick('blower'));
+    this.btnLaser.addEventListener('click', () => this.handleToolClick('laser'));
+    this.btnRetry.addEventListener('click', () => {
+      this.engine.sound.playClick();
+      if (!this.lastHud) return;
+      this.startLevelWithGuards(this.lastHud.levelId, true);
+    });
+
+    this.elModal.addEventListener('click', (e) => {
+      if (e.target === this.elModal && this.activeModal !== 'victory' && this.activeModal !== 'near_miss') {
+        this.closeModal();
+      }
+    });
+  }
+
+  public showHome(): void {
+    this.closeModal();
+    this.ads.gameplayStop();
+    this.elHome.classList.remove('hidden');
+    this.elProgressStrip.classList.add('hidden');
+    this.elTooldock.classList.add('hidden');
+
+    const lvl = this.findLevel(this.economy.getState().currentLevel);
+    const dda = this.economy.getDDAParameters(lvl.id, lvl.winPercent);
+    const buff = this.economy.getWinStreakBuff(lvl.id);
+    this.engine.setSkin(this.economy.getState().equippedSkinId);
+    this.engine.loadLevel(lvl, dda, buff, false);
+    this.refreshResourcesAndHome();
+  }
+
+  public startLevelWithGuards(levelId: number, skipHardOffer = false): void {
+    const level = this.findLevel(levelId);
+    if (!this.economy.canPlayLevel()) {
+      this.openHeartsModal();
+      return;
+    }
+
+    // Hard / Super Hard pre-level starter offer (non-intrusive, once per hard gate if low tools)
+    const st = this.economy.getState();
+    if (
+      !skipHardOffer &&
+      (level.difficulty === 'hard' || level.difficulty === 'super_hard') &&
+      st.inventory.laser === 0 &&
+      st.inventory.blower === 0 &&
+      (st.consecutiveFails[level.id] ?? 0) === 1
+    ) {
+      this.openHardStarterOffer(level.id);
+      return;
+    }
+
+    this.launchLevelNow(level);
+  }
+
+  private launchLevelNow(level: LevelConfig): void {
+    this.closeModal();
+    this.elHome.classList.add('hidden');
+    this.elProgressStrip.classList.remove('hidden');
+    this.elTooldock.classList.remove('hidden');
+
+    this.economy.setCurrentLevel(level.id);
+    const dda = this.economy.getDDAParameters(level.id, level.winPercent);
+    const buff = this.economy.getWinStreakBuff(level.id);
+
+    // Grant streak buff free tools for this run
+    if (buff.freeBlower > 0) this.economy.addTool('blower', buff.freeBlower);
+    if (buff.freeLaser > 0) this.economy.addTool('laser', buff.freeLaser);
+
+    this.engine.setSkin(this.economy.getState().equippedSkinId);
+    this.engine.loadLevel(level, dda, buff, true);
+    this.ads.gameplayStart();
+
+    if (buff.tier > 0) {
+      const desc =
+        buff.tier === 1
+          ? i18n.t('streakTier1')
+          : buff.tier === 2
+          ? i18n.t('streakTier2')
+          : i18n.t('streakTier3');
+      this.showStreakBanner(`🔥 ${i18n.t('streakActive')} (T${buff.tier}): ${desc}`);
+    } else if (dda.showGuideHint) {
+      this.engine.showToast(i18n.t('ddaHint'), 2.4);
+    }
+
+    this.refreshToolDock();
+  }
+
+  private showStreakBanner(text: string): void {
+    this.elStreakBanner.textContent = text;
+    this.elStreakBanner.classList.remove('hidden');
+    window.clearTimeout(this.streakToastTimeout);
+    this.streakToastTimeout = window.setTimeout(() => {
+      this.elStreakBanner.classList.add('hidden');
+    }, 2400);
+  }
+
+  public updateHud(hud: HudSnapshot): void {
+    this.lastHud = hud;
+
+    this.elLevelNum.textContent = `LV.${hud.levelId}`;
+    this.elDiffTag.textContent =
+      hud.difficulty === 'super_hard'
+        ? i18n.getLang() === 'zh'
+          ? '极难'
+          : 'BOSS'
+        : this.diffLabel(hud.difficulty);
+    this.elDiffTag.className = `sc-diff-tag diff-${hud.difficulty}`;
+
+    const pct = Math.min(100, Math.floor(hud.progressPercent));
+    this.elProgressFill.style.width = `${hud.progressPercent.toFixed(1)}%`;
+    this.elProgressFill.classList.toggle('near-win', hud.progressPercent >= hud.winPercent - 5);
+    this.elProgressGoal.style.left = `${hud.winPercent}%`;
+    this.elPct.textContent = `${pct}%`;
+
+    const lvl = this.findLevel(hud.levelId);
+    this.elHint.textContent =
+      i18n.getLang() === 'zh' ? lvl.hintText : lvl.hintTextEn ?? lvl.hintText;
+
+    this.elCutsNum.textContent = String(hud.cutsRemaining);
+    this.elCuts.classList.toggle('low', hud.cutsRemaining <= 1);
+
+    if (hud.toastText) {
+      this.elGameToast.textContent = hud.toastText;
+      this.elGameToast.classList.remove('hidden');
+    } else {
+      this.elGameToast.classList.add('hidden');
+    }
+
+    this.btnLaser.classList.toggle('armed', hud.laserArmed);
+    this.btnUndo.disabled = !hud.canUndo;
+    this.refreshToolDock();
+  }
+
+  private async handleToolClick(tool: ToolType): Promise<void> {
+    this.engine.sound.unlock();
+    if (!this.lastHud) return;
+    if (tool === 'undo' && !this.lastHud.canUndo) return;
+
+    // If Laser is already armed, let player toggle it off freely
+    if (tool === 'laser' && this.lastHud.laserArmed) {
+      this.engine.toggleLaserArm();
+      return;
+    }
+
+    const st = this.economy.getState();
+    const owned = st.inventory[tool] ?? 0;
+    const price = ECONOMY_CONFIG.toolPrices[tool];
+
+    const executeTool = () => {
+      if (tool === 'undo') this.engine.useUndo();
+      else if (tool === 'blower') this.engine.useBlower();
+      else if (tool === 'laser') {
+        this.engine.toggleLaserArm();
+        this.engine.showToast(`⚡ ${i18n.t('laserArmed')}!`, 1.6);
+      }
+    };
+
+    if (owned > 0) {
+      this.economy.consumeOwnedTool(tool);
+      executeTool();
+      return;
+    }
+
+    // Empty inventory -> Offer free RV trial (up to 2/day) OR coin purchase
+    if (this.economy.canWatchToolRv(tool)) {
+      const res = await this.ads.showRewarded(`Free ${tool.toUpperCase()} Tool`);
+      if (res.completed) {
+        this.economy.recordToolRvWatched(tool);
+        executeTool();
+      }
+      return;
+    }
+
+    if (this.economy.spendCoins(price)) {
+      executeTool();
+    } else {
+      this.openShopModal();
+    }
+  }
+
+  public async handleLevelWon(
+    level: LevelConfig,
+    cutsRemaining: number,
+    progressPercent: number
+  ): Promise<void> {
+    this.ads.gameplayStop();
+    this.ads.happytime();
+
+    const reward = this.economy.recordWin(
+      level.id,
+      level.difficulty,
+      cutsRemaining,
+      this.levels.length
+    );
+
+    const isBonus = level.difficulty === 'bonus';
+    let doubled = false;
+
+    this.openModal(
+      'victory',
+      `
+      <div class="sc-modal-header">
+        <h2 class="sc-modal-title">${isBonus ? '🎉 ' + i18n.t('bonusClear') : '🏆 ' + i18n.t('levelClear')}</h2>
+      </div>
+      <div class="sc-hero-stat">
+        <div class="sc-hero-big">⭐⭐⭐</div>
+        <div class="sc-hero-sub">LV.${level.id} · ${Math.round(progressPercent)}% CLEARED</div>
+      </div>
+      <div class="sc-reward-rows">
+        <div class="sc-reward-row">
+          <span>${i18n.t('baseReward')}</span>
+          <span>+${reward.baseCoins} 🪙</span>
+        </div>
+        <div class="sc-reward-row">
+          <span>${i18n.t('cutBonus')} (${cutsRemaining} 🔪)</span>
+          <span>+${reward.cutBonus} 🪙</span>
+        </div>
+        ${
+          level.id >= ECONOMY_CONFIG.winStreakUnlockLevel - 1
+            ? `<div class="sc-reward-row">
+                <span>🔥 ${i18n.t('winStreak')}</span>
+                <span>Tier ${Math.min(3, reward.newStreak)} / 3</span>
+              </div>`
+            : ''
+        }
+      </div>
+      <div class="sc-stack">
+        <button class="sc-btn sc-btn-ad" id="btn-vic-2x">
+          🎬 ${i18n.t('claim2x')} (+${reward.totalCoins} 🪙)
+        </button>
+        <button class="sc-btn sc-btn-primary" id="btn-vic-next">
+          ${i18n.t('nextLevel')} →
+        </button>
+      </div>
+    `
+    );
+
+    const btn2x = document.getElementById('btn-vic-2x') as HTMLButtonElement | null;
+    btn2x?.addEventListener('click', async () => {
+      if (doubled) return;
+      const res = await this.ads.showRewarded(`2x Coins (+${reward.totalCoins})`);
+      if (res.completed) {
+        doubled = true;
+        this.economy.addCoins(reward.totalCoins);
+        this.economy.recordRewardedVideoWatched();
+        this.engine.sound.playCoin();
+        if (btn2x) {
+          btn2x.disabled = true;
+          btn2x.textContent = `✅ +${reward.totalCoins * 2} 🪙 CLAIMED!`;
+        }
+      }
+    });
+
+    document.getElementById('btn-vic-next')?.addEventListener('click', async () => {
+      this.engine.sound.playClick();
+      const nextId = Math.min(this.levels.length, level.id + 1);
+
+      // Interstitial guardrail: Lv.8+, 120s base cooldown, 150s post-RV protection
+      if (!doubled && this.economy.shouldShowInterstitial(level.id)) {
+        await this.ads.showInterstitial();
+        this.economy.recordInterstitialShown();
+
+        // Right after first interstitial at Lv.8 / Lv.10 -> show $3.99 No-Ads Starter Bundle!
+        const st = this.economy.getState();
+        if (!st.noAdsOwned && (!st.seenNoAdsOffer || level.id === 10)) {
+          this.economy.markNoAdsOfferSeen();
+          this.openNoAdsOffer(nextId);
+          return;
+        }
+      }
+
+      this.startLevelWithGuards(nextId);
+    });
+  }
+
+  public handleNearMiss(
+    level: LevelConfig,
+    progressPercent: number,
+    reviveUsedCount: number,
+    freeRvReviveUsed: boolean
+  ): void {
+    this.ads.gameplayStop();
+
+    const pct = Math.floor(progressPercent);
+    const isNear = pct >= 70;
+    const st = this.economy.getState();
+    const buff = this.economy.getWinStreakBuff(level.id);
+    const reviveCost = this.economy.getRevivePrice(reviveUsedCount);
+    const reviveLabel =
+      reviveUsedCount === 0
+        ? i18n.t('reviveCoins1')
+        : reviveUsedCount === 1
+        ? i18n.t('reviveCoins2')
+        : i18n.t('reviveCoins3');
+
+    this.openModal(
+      'near_miss',
+      `
+      <div class="sc-modal-header">
+        <h2 class="sc-modal-title">${isNear ? '😱 ' + i18n.t('soClose') : '🔪 ' + i18n.t('outOfCuts')}</h2>
+      </div>
+      <div class="sc-hero-stat">
+        <div class="sc-hero-big">${pct}% <span style="font-size:16px;color:#687282">/ ${this.lastHud?.winPercent ?? 90}%</span></div>
+        <div class="sc-hero-sub">LV.${level.id} · ${i18n.getLang() === 'zh' ? level.name : level.nameEn ?? level.name}</div>
+      </div>
+      ${
+        buff.tier > 0
+          ? `<div class="sc-warning-box">⚠️ ${i18n.t('streakWarning', { tier: buff.tier })}</div>`
+          : ''
+      }
+      <div class="sc-stack">
+        ${
+          !freeRvReviveUsed
+            ? `<button class="sc-btn sc-btn-ad" id="btn-rev-rv">
+                🎬 ${i18n.t('reviveFreeAd')} (${i18n.t('watchAd')})
+              </button>`
+            : ''
+        }
+        <button class="sc-btn sc-btn-gold" id="btn-rev-coins">
+          🪙 ${reviveCost.toLocaleString()} · ${reviveLabel}
+        </button>
+        <button class="sc-btn sc-btn-ghost" id="btn-rev-giveup">
+          ${i18n.t('giveUp')}
+        </button>
+      </div>
+    `
+    );
+
+    document.getElementById('btn-rev-rv')?.addEventListener('click', async () => {
+      const res = await this.ads.showRewarded('+2 Extra Cuts Revive');
+      if (res.completed) {
+        this.economy.recordRewardedVideoWatched();
+        this.closeModal();
+        this.ads.gameplayStart();
+        this.engine.addExtraCuts(2, 'rv');
+      }
+    });
+
+    document.getElementById('btn-rev-coins')?.addEventListener('click', () => {
+      if (this.economy.spendCoins(reviveCost)) {
+        this.engine.sound.playCoin();
+        if (reviveUsedCount === 1) this.economy.addTool('blower', 1);
+        if (reviveUsedCount >= 2) this.economy.addTool('laser', 1);
+        this.closeModal();
+        this.ads.gameplayStart();
+        this.engine.addExtraCuts(3, 'coins');
+      } else {
+        // Currency Pinch! Direct to Rescue Pack ($0.99) if <900 coins or Shop
+        if (st.coins < 900) {
+          this.openRescuePackOffer(level.id, true);
+        } else {
+          this.openShopModal();
+        }
+      }
+    });
+
+    document.getElementById('btn-rev-giveup')?.addEventListener('click', () => {
+      this.engine.sound.playClick();
+      const res = this.economy.recordFail(level.id);
+      if (res.shouldOfferRescuePack) {
+        this.openRescuePackOffer(level.id, false);
+        return;
+      }
+      if (!this.economy.canPlayLevel()) {
+        this.openHeartsModal();
+      } else {
+        this.startLevelWithGuards(level.id, true);
+      }
+    });
+  }
+
+  private openRescuePackOffer(levelId: number, resumeAfterBuy: boolean): void {
+    this.openModal(
+      'rescue',
+      `
+      <div class="sc-modal-header">
+        <h2 class="sc-modal-title">🛟 ${i18n.t('rescueTitle')}</h2>
+        <button class="sc-close-x" id="btn-close-offer">✕</button>
+      </div>
+      <div class="sc-hero-stat">
+        <div class="sc-hero-big">$0.99</div>
+        <div class="sc-hero-sub">${i18n.t('rescueDesc')}</div>
+      </div>
+      <div class="sc-stack">
+        <button class="sc-btn sc-btn-primary" id="btn-buy-rescue">BUY RESCUE PACK · $0.99</button>
+        <button class="sc-btn sc-btn-ghost" id="btn-skip-rescue">${i18n.t('noThanks')}</button>
+      </div>
+    `
+    );
+
+    const dismiss = () => {
+      this.closeModal();
+      if (resumeAfterBuy && this.lastHud) {
+        this.handleNearMiss(
+          this.findLevel(levelId),
+          this.lastHud.progressPercent,
+          this.lastHud.reviveUsedCount,
+          this.lastHud.freeRvReviveUsed
+        );
+      } else if (this.economy.canPlayLevel()) {
+        this.startLevelWithGuards(levelId, true);
+      } else {
+        this.openHeartsModal();
+      }
+    };
+
+    document.getElementById('btn-close-offer')?.addEventListener('click', dismiss);
+    document.getElementById('btn-skip-rescue')?.addEventListener('click', dismiss);
+    document.getElementById('btn-buy-rescue')?.addEventListener('click', async () => {
+      const ok = await this.ads.simulatePurchase('Rescue Pack (1,000 Coins + Blower + Undo)', '$0.99');
+      if (ok) {
+        this.economy.applyIAPBundle('rescue_099');
+        this.engine.sound.playCoin();
+        if (resumeAfterBuy) {
+          this.economy.spendCoins(900);
+          this.closeModal();
+          this.ads.gameplayStart();
+          this.engine.addExtraCuts(3, 'coins');
+        } else {
+          this.startLevelWithGuards(levelId, true);
+        }
+      }
+    });
+  }
+
+  private openNoAdsOffer(nextLevelId: number): void {
+    this.openModal(
+      'no_ads',
+      `
+      <div class="sc-modal-header">
+        <h2 class="sc-modal-title">🚫 ${i18n.t('noAdsTitle')}</h2>
+        <button class="sc-close-x" id="btn-close-noads">✕</button>
+      </div>
+      <div class="sc-hero-stat">
+        <div class="sc-hero-big">$3.99</div>
+        <div class="sc-hero-sub">${i18n.t('noAdsDesc')}</div>
+      </div>
+      <div class="sc-stack">
+        <button class="sc-btn sc-btn-magenta" id="btn-buy-noads">REMOVE ADS · $3.99</button>
+        <button class="sc-btn sc-btn-ghost" id="btn-skip-noads">${i18n.t('noThanks')}</button>
+      </div>
+    `
+    );
+
+    const goNext = () => this.startLevelWithGuards(nextLevelId);
+    document.getElementById('btn-close-noads')?.addEventListener('click', goNext);
+    document.getElementById('btn-skip-noads')?.addEventListener('click', goNext);
+    document.getElementById('btn-buy-noads')?.addEventListener('click', async () => {
+      const ok = await this.ads.simulatePurchase('No-Ads Starter Bundle', '$3.99');
+      if (ok) {
+        this.economy.applyIAPBundle('no_ads_399');
+        this.engine.sound.playCoin();
+        goNext();
+      }
+    });
+  }
+
+  private openHardStarterOffer(levelId: number): void {
+    this.openModal(
+      'hard_starter',
+      `
+      <div class="sc-modal-header">
+        <h2 class="sc-modal-title">🔥 ${i18n.t('hardStarterTitle')}</h2>
+        <button class="sc-close-x" id="btn-close-hard">✕</button>
+      </div>
+      <div class="sc-hero-stat">
+        <div class="sc-hero-big">$2.99</div>
+        <div class="sc-hero-sub">${i18n.t('hardStarterDesc')}</div>
+      </div>
+      <div class="sc-stack">
+        <button class="sc-btn sc-btn-primary" id="btn-buy-hard">BOOST NOW · $2.99</button>
+        <button class="sc-btn sc-btn-ghost" id="btn-skip-hard">${i18n.t('noThanks')}</button>
+      </div>
+    `
+    );
+
+    const go = () => this.startLevelWithGuards(levelId, true);
+    document.getElementById('btn-close-hard')?.addEventListener('click', go);
+    document.getElementById('btn-skip-hard')?.addEventListener('click', go);
+    document.getElementById('btn-buy-hard')?.addEventListener('click', async () => {
+      const ok = await this.ads.simulatePurchase('Hard Level Starter Pack', '$2.99');
+      if (ok) {
+        this.economy.applyIAPBundle('hard_starter_299');
+        this.engine.sound.playCoin();
+        go();
+      }
+    });
+  }
+
+  private openHeartsModal(): void {
+    const st = this.economy.getState();
+    const regenSec = this.economy.getNextHeartRegenSec();
+    const min = Math.floor(regenSec / 60);
+    const sec = String(regenSec % 60).padStart(2, '0');
+    const canRv = this.economy.canWatchHeartRv();
+    const rvLeft = ECONOMY_CONFIG.dailyHeartRvLimit - st.dailyHeartRvUsed;
+
+    this.openModal(
+      'hearts',
+      `
+      <div class="sc-modal-header">
+        <h2 class="sc-modal-title">❤️ ${i18n.t('noLivesTitle')}</h2>
+        <button class="sc-close-x" id="btn-close-modal">✕</button>
+      </div>
+      <div class="sc-hero-stat">
+        <div class="sc-hero-big">${this.economy.hasInfiniteHearts() ? '♾️' : `${st.lives} / 5`} ❤️</div>
+        <div class="sc-hero-sub">
+          ${regenSec > 0 ? `Next heart in ${min}:${sec}` : i18n.t('noLivesDesc')}
+        </div>
+      </div>
+      <div class="sc-stack">
+        <button class="sc-btn sc-btn-ad" id="btn-heart-rv" ${!canRv || st.lives >= 5 ? 'disabled' : ''}>
+          🎬 ${i18n.t('refillOneAd')} (${rvLeft}/${ECONOMY_CONFIG.dailyHeartRvLimit})
+        </button>
+        <button class="sc-btn sc-btn-gold" id="btn-heart-coins" ${st.lives >= 5 ? 'disabled' : ''}>
+          🪙 ${ECONOMY_CONFIG.refillHeartsCoins} · ${i18n.t('refillFull')}
+        </button>
+      </div>
+    `
+    );
+
+    document.getElementById('btn-close-modal')?.addEventListener('click', () => this.closeModal());
+    document.getElementById('btn-heart-rv')?.addEventListener('click', async () => {
+      const res = await this.ads.showRewarded('+1 Heart Refill');
+      if (res.completed) {
+        this.economy.refillOneHeartByRv();
+        this.engine.sound.playCoin();
+        this.closeModal();
+      }
+    });
+    document.getElementById('btn-heart-coins')?.addEventListener('click', () => {
+      if (this.economy.refillFullHeartsByCoins()) {
+        this.engine.sound.playCoin();
+        this.closeModal();
+      } else {
+        this.openShopModal();
+      }
+    });
+  }
+
+  private openLevelsModal(): void {
+    const st = this.economy.getState();
+    const cells = this.levels
+      .map((lv) => {
+        const unlocked = this.qaUnlockAll || lv.id <= st.highestUnlocked;
+        const cleared = st.clearedLevels.includes(lv.id);
+        const isCurrent = lv.id === st.currentLevel;
+        return `
+          <button
+            class="sc-lvl-cell diff-${lv.difficulty} ${unlocked ? '' : 'locked'} ${cleared ? 'cleared' : ''} ${isCurrent ? 'current' : ''}"
+            data-lvl="${lv.id}"
+            ${unlocked ? '' : 'disabled'}
+            title="${lv.nameEn ?? lv.name}"
+          >
+            ${lv.isBenchmark ? '<span class="sc-lvl-star">⭐</span>' : ''}
+            <span class="sc-lvl-n">${lv.id}</span>
+            <span class="sc-lvl-tag">${this.shortDiffTag(lv.difficulty)}</span>
+          </button>
+        `;
+      })
+      .join('');
+
+    this.openModal(
+      'levels',
+      `
+      <div class="sc-modal-header">
+        <h2 class="sc-modal-title">🗺️ ${i18n.t('chapter1')}</h2>
+        <button class="sc-close-x" id="btn-close-modal">✕</button>
+      </div>
+      <div class="sc-level-grid">${cells}</div>
+      <div class="sc-setting-row">
+        <span>⭐ = ${i18n.t('benchmarkBadge')} (Lv.1/4/7/10/14/19)</span>
+        <button class="sc-mini-btn" id="btn-qa-unlock">
+          ${this.qaUnlockAll ? 'QA: ALL OPEN' : 'QA Unlock All'}
+        </button>
+      </div>
+    `
+    );
+
+    document.getElementById('btn-close-modal')?.addEventListener('click', () => this.closeModal());
+    document.getElementById('btn-qa-unlock')?.addEventListener('click', () => {
+      this.qaUnlockAll = !this.qaUnlockAll;
+      this.openLevelsModal();
+    });
+
+    this.elModal.querySelectorAll('[data-lvl]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const id = Number((btn as HTMLElement).dataset.lvl);
+        this.engine.sound.playClick();
+        this.startLevelWithGuards(id, true);
+      });
+    });
+  }
+
+  private openSkinsModal(): void {
+    const st = this.economy.getState();
+    const cards = KNIFE_SKINS.map((skin) => {
+      const owned = st.ownedSkins.includes(skin.id);
+      const equipped = st.equippedSkinId === skin.id;
+      const name = i18n.getLang() === 'zh' ? skin.nameZh : skin.nameEn;
+      return `
+        <div class="sc-item-card">
+          <div class="sc-skin-swatch" style="background: linear-gradient(135deg, #fff 15%, ${skin.glowColor} 85%);"></div>
+          <div class="sc-item-info">
+            <div class="sc-item-name">${name}</div>
+            <div class="sc-item-desc">${owned ? i18n.t('purchased') : `${skin.unlockCost} 🪙`}</div>
+          </div>
+          <button class="sc-mini-btn ${equipped ? 'equipped' : ''}" data-skin="${skin.id}" data-cost="${skin.unlockCost}">
+            ${equipped ? i18n.t('equipped') : owned ? i18n.t('equip') : `${skin.unlockCost} 🪙`}
+          </button>
+        </div>
+      `;
+    }).join('');
+
+    this.openModal(
+      'skins',
+      `
+      <div class="sc-modal-header">
+        <h2 class="sc-modal-title">⚔️ ${i18n.t('skins')}</h2>
+        <button class="sc-close-x" id="btn-close-modal">✕</button>
+      </div>
+      <div class="sc-card-list">${cards}</div>
+    `
+    );
+
+    document.getElementById('btn-close-modal')?.addEventListener('click', () => this.closeModal());
+    this.elModal.querySelectorAll('[data-skin]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const skinId = (btn as HTMLElement).dataset.skin!;
+        const cost = Number((btn as HTMLElement).dataset.cost);
+        if (this.economy.unlockOrEquipSkin(skinId, cost)) {
+          this.engine.setSkin(skinId);
+          this.engine.sound.playCoin();
+          this.openSkinsModal();
+        } else {
+          this.engine.sound.playFail();
+        }
+      });
+    });
+  }
+
+  private openShopModal(): void {
+    const st = this.economy.getState();
+    this.openModal(
+      'shop',
+      `
+      <div class="sc-modal-header">
+        <h2 class="sc-modal-title">🛒 ${i18n.t('shop')}</h2>
+        <button class="sc-close-x" id="btn-close-modal">✕</button>
+      </div>
+      <div class="sc-card-list">
+        <div class="sc-item-card">
+          <div class="sc-item-info">
+            <div class="sc-item-name">🚫 ${i18n.t('noAdsTitle')}</div>
+            <div class="sc-item-desc">No Interstitials + 1,000🪙 + 30m ♾️❤️ + Tools×1</div>
+          </div>
+          <button class="sc-mini-btn ${st.noAdsOwned ? 'equipped' : ''}" data-sku="no_ads_399" ${st.noAdsOwned ? 'disabled' : ''}>
+            ${st.noAdsOwned ? i18n.t('purchased') : '$3.99'}
+          </button>
+        </div>
+        <div class="sc-item-card">
+          <div class="sc-item-info">
+            <div class="sc-item-name">🛟 Rescue Pack</div>
+            <div class="sc-item-desc">1,000🪙 + Blower×1 + Undo×1</div>
+          </div>
+          <button class="sc-mini-btn" data-sku="rescue_099">$0.99</button>
+        </div>
+        <div class="sc-item-card">
+          <div class="sc-item-info">
+            <div class="sc-item-name">🔥 Hard Starter Pack</div>
+            <div class="sc-item-desc">1,500🪙 + Laser×2 + Blower×2 + 30m ♾️❤️</div>
+          </div>
+          <button class="sc-mini-btn" data-sku="hard_starter_299">$2.99</button>
+        </div>
+        <div class="sc-item-card">
+          <div class="sc-item-info">
+            <div class="sc-item-name">🐷 ${i18n.t('piggyBank')} (${st.piggyCoins}/${ECONOMY_CONFIG.piggyBankCap}🪙)</div>
+            <div class="sc-item-desc">Break bank to claim saved coins (min 1,000🪙)</div>
+          </div>
+          <button class="sc-mini-btn" data-sku="piggy_299">$2.99</button>
+        </div>
+        <div class="sc-item-card">
+          <div class="sc-item-info">
+            <div class="sc-item-name">💎 Pro Craft Bundle</div>
+            <div class="sc-item-desc">6,000🪙 + All Tools×3 + 60m ♾️❤️</div>
+          </div>
+          <button class="sc-mini-btn" data-sku="pro_999">$9.99</button>
+        </div>
+      </div>
+    `
+    );
+
+    document.getElementById('btn-close-modal')?.addEventListener('click', () => this.closeModal());
+    this.elModal.querySelectorAll('[data-sku]').forEach((btn) => {
+      btn.addEventListener('click', async () => {
+        const sku = (btn as HTMLElement).dataset.sku as
+          | 'rescue_099'
+          | 'hard_starter_299'
+          | 'no_ads_399'
+          | 'pro_999'
+          | 'piggy_299';
+        const price = btn.textContent?.trim() || '$2.99';
+        const ok = await this.ads.simulatePurchase(`Slice Craft · ${sku}`, price);
+        if (ok) {
+          this.economy.applyIAPBundle(sku);
+          this.engine.sound.playCoin();
+          this.openShopModal();
+        }
+      });
+    });
+  }
+
+  private openSettingsModal(): void {
+    this.openModal(
+      'settings',
+      `
+      <div class="sc-modal-header">
+        <h2 class="sc-modal-title">⚙️ ${i18n.t('settings')} & ${i18n.t('qaTools')}</h2>
+        <button class="sc-close-x" id="btn-close-modal">✕</button>
+      </div>
+      <div class="sc-stack">
+        <div class="sc-setting-row">
+          <span>🔊 ${i18n.t('sound')}</span>
+          <button class="sc-mini-btn" id="set-sound">${this.engine.sound.isUserMuted() ? 'OFF' : 'ON'}</button>
+        </div>
+        <div class="sc-setting-row">
+          <span>📳 ${i18n.t('shake')}</span>
+          <button class="sc-mini-btn" id="set-shake">${this.engine.shakeEnabled ? 'ON' : 'OFF'}</button>
+        </div>
+        <div class="sc-setting-row">
+          <span>🌐 ${i18n.t('language')}</span>
+          <button class="sc-mini-btn" id="set-lang">${i18n.getLang().toUpperCase()}</button>
+        </div>
+        <div class="sc-setting-row">
+          <span>🧪 ${i18n.t('debugOverlay')}</span>
+          <button class="sc-mini-btn" id="set-debug">${this.engine.debugMode ? 'ON' : 'OFF'}</button>
+        </div>
+        <div class="sc-setting-row">
+          <span>📡 ${i18n.t('sdkMode')}</span>
+          <span style="font-size:12px;color:#0098bd">${this.ads.getMode().toUpperCase()}</span>
+        </div>
+        <button class="sc-btn sc-btn-cyan" id="btn-run-qa">
+          🛡️ ${i18n.t('runValidator')}
+        </button>
+        <div class="sc-qa-list hidden" id="qa-output"></div>
+      </div>
+    `
+    );
+
+    document.getElementById('btn-close-modal')?.addEventListener('click', () => this.closeModal());
+    document.getElementById('set-sound')?.addEventListener('click', () => {
+      this.engine.sound.setUserMuted(!this.engine.sound.isUserMuted());
+      this.refreshMuteIcon();
+      this.openSettingsModal();
+    });
+    document.getElementById('set-shake')?.addEventListener('click', () => {
+      this.engine.shakeEnabled = !this.engine.shakeEnabled;
+      this.openSettingsModal();
+    });
+    document.getElementById('set-lang')?.addEventListener('click', () => {
+      i18n.toggle();
+      this.openSettingsModal();
+    });
+    document.getElementById('set-debug')?.addEventListener('click', () => {
+      this.engine.debugMode = !this.engine.debugMode;
+      this.openSettingsModal();
+    });
+    document.getElementById('btn-run-qa')?.addEventListener('click', () => {
+      const out = document.getElementById('qa-output')!;
+      out.classList.remove('hidden');
+      out.textContent = i18n.t('validating');
+      window.setTimeout(() => {
+        const res = StabilityValidator.validateAll(this.levels);
+        const passed = res.filter((r) => r.passed).length;
+        const lines = [
+          `=== STABILITY GATE: ${passed}/${res.length} PASSED ===`,
+          ...res.map(
+            (r) =>
+              `${r.passed ? 'PASS' : 'FAIL'} Lv.${String(r.levelId).padStart(2, '0')} spd=${r.maxInitialSpeed} disp=${r.maxDisplacement}px shred=${r.earlyShredCount}`
+          ),
+        ];
+        out.textContent = lines.join('\n');
+      }, 30);
+    });
+  }
+
+  private openModal(id: string, html: string): void {
+    this.activeModal = id;
+    this.elModal.innerHTML = `<div class="sc-modal">${html}</div>`;
+    this.elModal.classList.remove('hidden');
+  }
+
+  private closeModal(): void {
+    this.activeModal = null;
+    this.elModal.classList.add('hidden');
+    this.elModal.innerHTML = '';
+  }
+
+  private refreshResourcesAndHome(): void {
+    const st = this.economy.getState();
+    this.elCoins.textContent = st.coins.toLocaleString();
+    this.elHearts.textContent = this.economy.hasInfiniteHearts()
+      ? i18n.t('infiniteHearts')
+      : String(st.lives);
+
+    this.refreshMuteIcon();
+    this.refreshToolDock();
+
+    // Update Home Play CTA
+    const lvl = this.findLevel(st.currentLevel);
+    const playBtn = document.getElementById('btn-play-main')!;
+    playBtn.className = `sc-play-cta diff-${lvl.difficulty}`;
+    document.getElementById('home-play-diff')!.textContent = this.diffLabel(lvl.difficulty);
+    document.getElementById('home-play-label')!.textContent =
+      i18n.getLang() === 'zh'
+        ? `${i18n.t('play')} · 第 ${lvl.id} 关`
+        : `${i18n.t('play')} · LEVEL ${lvl.id}`;
+    document.getElementById('home-play-name')!.textContent =
+      i18n.getLang() === 'zh' ? lvl.name : lvl.nameEn ?? lvl.name;
+
+    // Win Streak 3-tier UI
+    const unlocked = st.highestUnlocked >= ECONOMY_CONFIG.winStreakUnlockLevel;
+    const activeTier = unlocked ? Math.min(3, st.winStreak) : 0;
+    document.getElementById('home-streak-status')!.textContent = unlocked
+      ? `Tier ${activeTier} / 3`
+      : i18n.t('streakUnlock');
+    document.querySelectorAll('#home-streak-card .sc-tier').forEach((el) => {
+      const t = Number((el as HTMLElement).dataset.tier);
+      el.classList.toggle('active', unlocked && t <= activeTier);
+    });
+
+    // LiveOps event chips
+    const liveOps: string[] = [];
+    if (st.highestUnlocked >= 12) {
+      liveOps.push(`<span class="sc-event-pill race">🏁 ${i18n.t('sliceRace')}</span>`);
+    }
+    if (st.highestUnlocked >= 18) {
+      liveOps.push(`<span class="sc-event-pill lava">🌋 ${i18n.t('lavaQuest')}</span>`);
+    }
+    if (st.piggyCoins > 0) {
+      liveOps.push(
+        `<span class="sc-event-pill piggy">🐷 ${st.piggyCoins}/${ECONOMY_CONFIG.piggyBankCap}🪙</span>`
+      );
+    }
+    document.getElementById('home-liveops')!.innerHTML = liveOps.join('');
+  }
+
+  private refreshToolDock(): void {
+    const st = this.economy.getState();
+    const updateBadge = (tool: ToolType, badgeId: string) => {
+      const el = document.getElementById(badgeId);
+      if (!el) return;
+      const qty = st.inventory[tool] ?? 0;
+      el.className = 'sc-tool-badge';
+      if (qty > 0) {
+        el.textContent = String(qty);
+      } else if (this.economy.canWatchToolRv(tool)) {
+        el.textContent = i18n.t('freeAd');
+        el.classList.add('ad-badge');
+      } else {
+        el.textContent = `${ECONOMY_CONFIG.toolPrices[tool]}`;
+        el.classList.add('coin-badge');
+      }
+    };
+    updateBadge('undo', 'badge-undo');
+    updateBadge('blower', 'badge-blower');
+    updateBadge('laser', 'badge-laser');
+  }
+
+  private refreshMuteIcon(): void {
+    this.elMute.textContent = this.engine.sound.isMuted() ? '🔇' : '🔊';
+  }
+
+  private refreshStaticLabels(): void {
+    document.getElementById('home-title')!.textContent = i18n.t('title');
+    document.getElementById('home-subtitle')!.textContent = i18n.t('subtitle');
+    document.getElementById('home-chapter-chip')!.textContent = i18n.t('chapter1');
+    document.getElementById('home-streak-label')!.textContent = `🔥 ${i18n.t('winStreak')}`;
+    document.getElementById('tier1-desc')!.textContent = i18n.t('streakTier1');
+    document.getElementById('tier2-desc')!.textContent = i18n.t('streakTier2');
+    document.getElementById('tier3-desc')!.textContent = i18n.t('streakTier3');
+    document.getElementById('nav-levels-txt')!.textContent = i18n.t('levels');
+    document.getElementById('nav-skins-txt')!.textContent = i18n.t('skins');
+    document.getElementById('nav-shop-txt')!.textContent = i18n.t('shop');
+    document.getElementById('lbl-undo')!.textContent = i18n.t('undo');
+    document.getElementById('lbl-blower')!.textContent = i18n.t('blower');
+    document.getElementById('lbl-laser')!.textContent = i18n.t('laser');
+    document.getElementById('lbl-retry')!.textContent = i18n.t('retry');
+  }
+
+  private diffLabel(diff: LevelConfig['difficulty']): string {
+    switch (diff) {
+      case 'hard':
+        return i18n.t('hardBadge');
+      case 'super_hard':
+        return i18n.t('superHardBadge');
+      case 'bonus':
+        return i18n.t('bonusBadge');
+      default:
+        return i18n.t('normalBadge');
+    }
+  }
+
+  private shortDiffTag(diff: LevelConfig['difficulty']): string {
+    switch (diff) {
+      case 'hard':
+        return 'HARD';
+      case 'super_hard':
+        return 'BOSS';
+      case 'bonus':
+        return 'BONUS';
+      default:
+        return 'LV';
+    }
+  }
+
+  private findLevel(id: number): LevelConfig {
+    return this.levels.find((l) => l.id === id) ?? this.levels[0];
+  }
+}

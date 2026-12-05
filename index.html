@@ -1,0 +1,165 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover"
+    />
+    <meta name="theme-color" content="#F7F6F2" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <title>Slice Craft · 切落工坊</title>
+    <!-- CrazyGames HTML5 SDK v3 (gracefully falls back to built-in Mock SDK outside CrazyGames) -->
+    <script src="https://sdk.crazygames.com/crazygames-sdk-v3.js" async></script>
+  </head>
+  <body>
+    <div id="app" class="sc-shell">
+      <div class="sc-device">
+        <!-- Top In-Game Compact Header -->
+        <header class="sc-topbar" id="topbar">
+          <div class="sc-topbar-left">
+            <button class="sc-icon-btn" id="btn-home" aria-label="Home" title="Home">
+              <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V20a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V9.5"/></svg>
+            </button>
+            <div class="sc-level-pill" id="hud-level-pill">
+              <span class="sc-level-num" id="hud-level-num">LV.1</span>
+              <span class="sc-diff-tag" id="hud-diff-tag">NORMAL</span>
+            </div>
+          </div>
+
+          <div class="sc-topbar-right">
+            <button class="sc-res-pill sc-res-hearts" id="btn-hearts">
+              <span class="sc-res-icon">❤️</span>
+              <span id="hud-hearts">5</span>
+            </button>
+            <button class="sc-res-pill sc-res-coins" id="btn-coins">
+              <span class="sc-res-icon">🪙</span>
+              <span id="hud-coins">0</span>
+            </button>
+            <button class="sc-icon-btn" id="btn-mute" aria-label="Sound" title="Sound">🔊</button>
+            <button class="sc-icon-btn" id="btn-settings" aria-label="Settings" title="Settings">⚙️</button>
+          </div>
+        </header>
+
+        <!-- Voodoo Minimal Progress Bar & Cut Counter -->
+        <section class="sc-progress-strip" id="progress-strip">
+          <div class="sc-progress-track">
+            <div class="sc-progress-fill" id="hud-progress-fill" style="width: 0%"></div>
+            <div class="sc-progress-goal" id="hud-progress-goal" style="left: 90%"></div>
+          </div>
+          <div class="sc-progress-meta">
+            <div class="sc-pct-readout" id="hud-pct">0%</div>
+            <div class="sc-hint-pill" id="hud-hint">Slice Craft</div>
+            <div class="sc-cuts-readout" id="hud-cuts">
+              <span id="hud-cuts-num">2</span>
+              <span class="sc-blade-glyph">🔪</span>
+            </div>
+          </div>
+        </section>
+
+        <!-- Physics Viewport Stage (420x740 logical) -->
+        <main class="sc-stage-wrap">
+          <canvas id="game-canvas" class="sc-canvas"></canvas>
+
+          <!-- Streak Active Chip Overlay -->
+          <div class="sc-streak-toast hidden" id="streak-banner"></div>
+          <!-- Gameplay Feedback Toast Overlay -->
+          <div class="sc-game-toast hidden" id="game-toast"></div>
+
+          <!-- Home / Title Overlay -->
+          <div class="sc-home-overlay" id="home-overlay">
+            <div class="sc-home-top-chips">
+              <div class="sc-chapter-chip" id="home-chapter-chip">Chapter 1 · Sweet Atelier</div>
+              <button class="sc-lang-chip" id="btn-lang-home">EN / 中</button>
+            </div>
+
+            <div class="sc-logo-block">
+              <div class="sc-logo-slash"></div>
+              <h1 class="sc-logo-title" id="home-title">SLICE CRAFT</h1>
+              <div class="sc-logo-sub" id="home-subtitle">HYBRID PHYSICS SLICER</div>
+            </div>
+
+            <!-- LiveOps Event Strip -->
+            <div class="sc-liveops-strip" id="home-liveops"></div>
+
+            <!-- 3-Tier Win Streak Meter -->
+            <div class="sc-streak-card" id="home-streak-card">
+              <div class="sc-streak-header">
+                <span class="sc-streak-title" id="home-streak-label">🔥 WIN STREAK</span>
+                <span class="sc-streak-status" id="home-streak-status">Unlocks at Lv.6</span>
+              </div>
+              <div class="sc-streak-tiers">
+                <div class="sc-tier" data-tier="1">
+                  <div class="sc-tier-dot">1</div>
+                  <div class="sc-tier-desc" id="tier1-desc">+1 Cut</div>
+                </div>
+                <div class="sc-tier-line"></div>
+                <div class="sc-tier" data-tier="2">
+                  <div class="sc-tier-dot">2</div>
+                  <div class="sc-tier-desc" id="tier2-desc">+1 Cut & 💨</div>
+                </div>
+                <div class="sc-tier-line"></div>
+                <div class="sc-tier" data-tier="3">
+                  <div class="sc-tier-dot">3</div>
+                  <div class="sc-tier-desc" id="tier3-desc">+2 Cuts & ⚡</div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Big Chunky 3D Play Button -->
+            <button class="sc-play-cta" id="btn-play-main">
+              <span class="sc-play-badge" id="home-play-diff">NORMAL</span>
+              <span class="sc-play-label" id="home-play-label">PLAY · LEVEL 1</span>
+              <span class="sc-play-sub" id="home-play-name">Sweet Tower Collapse</span>
+            </button>
+
+            <!-- Bottom Atelier Navigation -->
+            <div class="sc-home-nav">
+              <button class="sc-nav-btn" id="btn-open-levels">
+                <span class="sc-nav-ico">🗺️</span>
+                <span id="nav-levels-txt">LEVELS</span>
+              </button>
+              <button class="sc-nav-btn" id="btn-open-skins">
+                <span class="sc-nav-ico">⚔️</span>
+                <span id="nav-skins-txt">BLADES</span>
+              </button>
+              <button class="sc-nav-btn" id="btn-open-shop">
+                <span class="sc-nav-ico">🛒</span>
+                <span id="nav-shop-txt">SHOP</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Dynamic Modal Root (Victory, Near-Miss Revive, Levels, Skins, Shop, Settings/QA) -->
+          <div class="sc-modal-backdrop hidden" id="modal-backdrop"></div>
+        </main>
+
+        <!-- Bottom Tactile Tool Dock (Never overlaps playfield/shredder!) -->
+        <footer class="sc-tooldock" id="tooldock">
+          <button class="sc-tool-btn" id="tool-undo">
+            <span class="sc-tool-badge" id="badge-undo">1</span>
+            <span class="sc-tool-ico">↩️</span>
+            <span class="sc-tool-name" id="lbl-undo">Undo</span>
+          </button>
+          <button class="sc-tool-btn" id="tool-blower">
+            <span class="sc-tool-badge" id="badge-blower">1</span>
+            <span class="sc-tool-ico">💨</span>
+            <span class="sc-tool-name" id="lbl-blower">Blower</span>
+          </button>
+          <button class="sc-tool-btn sc-tool-laser" id="tool-laser">
+            <span class="sc-tool-badge" id="badge-laser">AD</span>
+            <span class="sc-tool-ico">⚡</span>
+            <span class="sc-tool-name" id="lbl-laser">Laser</span>
+          </button>
+          <button class="sc-tool-btn sc-tool-retry" id="tool-retry">
+            <span class="sc-tool-ico">↻</span>
+            <span class="sc-tool-name" id="lbl-retry">Retry</span>
+          </button>
+        </footer>
+      </div>
+    </div>
+
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>
