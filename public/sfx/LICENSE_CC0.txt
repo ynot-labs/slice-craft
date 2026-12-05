@@ -1,6 +1,11 @@
-Audio Credits & License Compliance
-==================================
-All MP3 sound clips in this directory are derived from:
-- Kenney "Impact Sounds" (https://kenney.nl/assets/impact-sounds)
-- License: CC0 1.0 Universal (Public Domain Dedication)
-- Commercial use, modification, and redistribution permitted without attribution.
+All audio files in this directory are licensed under Creative Commons Zero (CC0 1.0 Public Domain):
+https://creativecommons.org/publicdomain/zero/1.0/
+
+Sources (100% CC0 1.0, commercially safe, zero attribution required):
+1. Kenney RPG Audio (www.kenney.nl) — knife_slice.ogg, draw_knife_1.ogg, draw_knife_2.ogg, metal_click.ogg, book_place_1.ogg
+2. Kenney Interface Sounds (www.kenney.nl) — scratch_001.wav, scratch_002.wav, drop_001.wav, drop_002.wav, drop_003.wav, glass_004.wav, tick_001.wav
+3. Freesound CC0 (via Barty-Bart/motion-graphics verified CC0 catalog):
+   - fs393811 (blade air whoosh, CC0 1.0)
+   - fs447910 "Plop" by Breviceps (ASMR bubble plop, CC0 1.0)
+
+All clips were silence-trimmed, high-pass filtered (>=240Hz to remove all sub-bass thuds), loudness-normalized (-16 LUFS), and encoded to universal 44.1kHz mono 96kbps MP3 for iOS Safari, Android, and CrazyGames compatibility.

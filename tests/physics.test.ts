@@ -114,7 +114,7 @@ describe('Slice Craft Core Physics & 100-Level Campaign Playability', () => {
     const metrics = LevelLoader.loadIntoWorld(lv1, world);
     shredder.reset(metrics.totalTargetArea, 90);
 
-    const cut = simulateHeadlessCut(world, shredder, { x: 120, y: 476 }, { x: 298, y: 546 });
+    const cut = simulateHeadlessCut(world, shredder, { x: 130, y: 455 }, { x: 290, y: 535 });
     expect(cut.slicedCount).toBeGreaterThanOrEqual(1);
 
     for (let i = 0; i < 360; i++) {
@@ -192,13 +192,13 @@ describe('Slice Craft Core Physics & 100-Level Campaign Playability', () => {
       world.step(FIXED_DT_SEC);
       shredder.update(world, FIXED_DT_SEC);
     }
-    simulateHeadlessCut(world, shredder, { x: 364, y: 350 }, { x: 56, y: 430 });
-    for (let i = 0; i < 240; i++) {
+    simulateHeadlessCut(world, shredder, { x: 56, y: 370 }, { x: 155, y: 455 });
+    for (let i = 0; i < 260; i++) {
       world.step(FIXED_DT_SEC);
       shredder.update(world, FIXED_DT_SEC);
     }
-    simulateHeadlessCut(world, shredder, { x: 56, y: 390 }, { x: 364, y: 450 });
-    for (let i = 0; i < 240; i++) {
+    simulateHeadlessCut(world, shredder, { x: 364, y: 370 }, { x: 265, y: 455 });
+    for (let i = 0; i < 260; i++) {
       world.step(FIXED_DT_SEC);
       shredder.update(world, FIXED_DT_SEC);
     }
@@ -256,6 +256,27 @@ describe('Slice Craft Core Physics & 100-Level Campaign Playability', () => {
     }
     expect(glassBroken).toBe(true);
     expect(shredder.getProgressPercent()).toBeGreaterThanOrEqual(80);
+  });
+
+  it('Glass Wall Strict Rule: soft target blocks hitting glass NEVER shatter it without iron_core ball', () => {
+    const lv6 = LEVELS.find((l) => l.id === 6)!;
+    let glassBroken = false;
+    const world = new PhysicsWorld({
+      onGlassShatter: () => {
+        glassBroken = true;
+      },
+    });
+    const shredder = new ShredderSystem();
+    const metrics = LevelLoader.loadIntoWorld(lv6, world);
+    shredder.reset(metrics.totalTargetArea, 90);
+
+    // Cut the soft blocks behind the glass (WITHOUT releasing the iron ball!)
+    simulateHeadlessCut(world, shredder, { x: 260, y: 310 }, { x: 370, y: 420 });
+    for (let i = 0; i < 180; i++) {
+      world.step(FIXED_DT_SEC);
+      shredder.update(world, FIXED_DT_SEC);
+    }
+    expect(glassBroken).toBe(false);
   });
 
   it('Lv.99 Ultimate Master Boss & Lv.100 3-Screen Centennial Bonus load and simulate cleanly', () => {

@@ -1,5 +1,5 @@
 import Matter from 'matter-js';
-import { SHREDDER_KILL_Y, SHREDDER_TOP_Y, WORLD_WIDTH } from '../theme';
+import { SHREDDER_TOP_Y, WORLD_WIDTH } from '../theme';
 import type { PhysicsWorld } from '../core/PhysicsWorld';
 import type { Vec2 } from '../types';
 
@@ -108,19 +108,13 @@ export class ShredderSystem {
       const py = body.position.y;
       const px = body.position.x;
 
-      // Vortex suction zone near bottom shredder mouth (Y = 615..695)
-      if (py > 615 && py < SHREDDER_KILL_Y + 20) {
-        if (body.isSleeping) Matter.Sleeping.set(body, false);
-        const centerPull = (WORLD_WIDTH * 0.5 - px) * 0.00018 * body.mass;
-        const downPull = 0.0024 * body.mass;
-        Matter.Body.applyForce(body, body.position, {
-          x: centerPull,
-          y: downPull,
-        });
+      // Prevent Matter.js from prematurely sleeping blocks mid-slide on bottom 32° funnels (zero artificial pull!)
+      if (py > 590 && body.isSleeping) {
+        Matter.Sleeping.set(body, false);
       }
 
-      // Destroy when center crosses shredder teeth (Y >= 695) or falls far off-screen
-      if (py >= SHREDDER_KILL_Y || px < -140 || px > WORLD_WIDTH + 140 || py > 820) {
+      // Destroy cleanly when falling into shredder teeth (Y >= SHREDDER_TOP_Y + 12) or off-screen
+      if (py >= SHREDDER_TOP_Y + 12 || px < -140 || px > WORLD_WIDTH + 140 || py > 820) {
         meta.shredded = true;
         toRemove.push(body);
 

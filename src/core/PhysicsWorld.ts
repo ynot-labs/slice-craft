@@ -120,8 +120,8 @@ export class PhysicsWorld {
       const meta = this.dynamicMeta.get(hitter.id);
       const speed = Math.hypot(hitter.velocity.x, hitter.velocity.y);
       const threshold = glass.def.breakSpeed * this.dda.glassBreakScale;
-      const isHeavy = meta?.type === 'iron_core' || hitter.mass >= 4.0;
-      if (isHeavy && speed >= threshold) {
+      // Only heavy iron balls (iron_core) may shatter glass walls — soft blocks must NEVER break glass!
+      if (meta?.type === 'iron_core' && speed >= threshold) {
         this.shatterGlassWall(glass, hitter.position, hitter.velocity);
       }
     }

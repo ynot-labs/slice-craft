@@ -137,22 +137,6 @@ export class Renderer {
     ctx.moveTo(chRight, 0);
     ctx.lineTo(chRight, funnelTop);
     ctx.stroke();
-
-    // Subtle suction chevron lines right above shredder
-    const pulse = (state.timeSec * 1.4) % 1;
-    ctx.strokeStyle = 'rgba(50, 58, 70, 0.08)';
-    ctx.lineWidth = 2;
-    ctx.lineCap = 'round';
-    for (let i = 0; i < 3; i++) {
-      const y = 615 + ((pulse + i / 3) % 1) * 52;
-      const alpha = Math.sin(((y - 615) / 52) * Math.PI) * 0.14;
-      ctx.strokeStyle = `rgba(50, 58, 70, ${alpha.toFixed(3)})`;
-      ctx.beginPath();
-      ctx.moveTo(WORLD_WIDTH * 0.5 - 22, y - 5);
-      ctx.lineTo(WORLD_WIDTH * 0.5, y + 4);
-      ctx.lineTo(WORLD_WIDTH * 0.5 + 22, y - 5);
-      ctx.stroke();
-    }
   }
 
   /**
@@ -1031,25 +1015,17 @@ export class Renderer {
 
   private drawDebugOverlay(ctx: CanvasRenderingContext2D, world: PhysicsWorld): void {
     ctx.save();
-    ctx.lineWidth = 1;
+    ctx.lineWidth = 1.2;
     for (const body of world.dynamicBodies) {
       ctx.strokeStyle = body.isSleeping ? 'rgba(0, 170, 80, 0.7)' : 'rgba(255, 59, 48, 0.85)';
       this.traceBodyVertices(ctx, body.vertices);
       ctx.stroke();
-
-      // Centroid + velocity vector
-      ctx.fillStyle = '#000000';
-      ctx.fillRect(body.position.x - 1.5, body.position.y - 1.5, 3, 3);
-      ctx.strokeStyle = '#007AFF';
-      ctx.beginPath();
-      ctx.moveTo(body.position.x, body.position.y);
-      ctx.lineTo(body.position.x + body.velocity.x * 8, body.position.y + body.velocity.y * 8);
-      ctx.stroke();
     }
 
-    // Squeeze wall pressure readout
+    // Clear QA Debug badge + squeeze wall readout
     ctx.font = '700 10px monospace';
     ctx.fillStyle = '#1E2430';
+    ctx.fillText('DEBUG WIREFRAME', 10, 102);
     world.squeezeWalls.forEach((sw, idx) => {
       ctx.fillText(
         `SW${idx} P:${sw.pressure.toFixed(1)}/${sw.def.maxPressure} ${sw.pressurized ? 'HOLD' : 'PUSH'}`,

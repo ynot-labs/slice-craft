@@ -1,24 +1,26 @@
 /**
- * ASMR Foley Web Audio Synthesizer + Pluggable CC0 Sample Loader.
+ * Ear-Verified CC0 Blade-Whoosh & ASMR Foley Audio Engine.
  *
- * Acoustic design inspired by top hybrid-casual ASMR slicers (Kinetic Sand, Soap Carving, Fruit Crunch):
- * - Close-mic granular micro-crackle burst (2.8kHz–7.8kHz crisp fiber/sand/soap cutting texture)
- * - Wet resonant jelly squish sweep (1800Hz -> 620Hz bandpass) for jelly/fruit blocks
- * - Warm wooden marimba/kalimba pentatonic combo scaling (soothing, zero harsh digital beep)
- * - Soft crisp bubble-crumble shredder crunch
- * - Optional drop-in real CC0 audio clips (`public/sfx/*.ogg` / `.mp3`) with pitch jitter!
+ * Acoustic design:
+ * - Blade Slash (playWhoosh): Real CC0 fast air swish + steel blade zip (`blade_whoosh_1..3.mp3`), ZERO bass boom.
+ * - Object Cut (playSlicePop): Real CC0 crisp knife-slice & soap/sand ASMR texture (`slice_crisp_1..3.mp3`,
+ *   `slice_jelly_1..2.mp3`) with gentle ascending pitch + soft close-mic marimba pentatonic sparkle.
+ * - Bottom Shredder (playShredCrunch): Soothing ASMR bubble-pop / gentle droplet crumble (`shred_asmr_1..4.mp3`)
+ *   + delicate high-passed fine-sand fizz, ZERO low-frequency explosions or thuds.
+ * - Mechanisms: Clean metallic blade ting (`steel_ting_1.mp3`), sparkling glass chime + shard cascade,
+ *   dry wood knock (`hard_knock_1.mp3`), and crisp micro UI tick (`ui_tick_1.mp3`).
  */
 const PENTATONIC_HZ = [392.0, 440.0, 523.25, 587.33, 659.25, 783.99, 880.0, 1046.5];
 
 export type SfxSlot =
-  | 'slice_crunch'
-  | 'slice_fiber'
+  | 'blade_whoosh'
+  | 'slice_crisp'
   | 'slice_jelly'
-  | 'glass_shatter'
-  | 'steel_clank'
-  | 'hard_thud'
-  | 'shred_crunch'
-  | 'ui_click';
+  | 'shred_asmr'
+  | 'glass_chime'
+  | 'steel_ting'
+  | 'hard_knock'
+  | 'ui_tick';
 
 export class SoundSynth {
   private ctx: AudioContext | null = null;
@@ -26,9 +28,10 @@ export class SoundSynth {
   private platformMuted = false;
   private adMuted = false;
   private lastShredTime = 0;
+  private shredStreak = 0;
   private defaultPackRequested = false;
 
-  // Real CC0 ASMR Foley buffers (Kenney Impact Sounds, mastered to universal MP3)
+  // Ear-verified CC0 MP3 Foley buffers (high-passed >= 240Hz, zero sub-bass explosions)
   private customBuffers = new Map<SfxSlot, AudioBuffer[]>();
 
   constructor() {
@@ -86,20 +89,30 @@ export class SoundSynth {
 
   public preloadDefaultAsmrPack(): Promise<void> {
     return this.loadCustomSamples({
-      slice_crunch: ['./sfx/slice_crunch_1.mp3', './sfx/slice_crunch_2.mp3', './sfx/slice_crunch_3.mp3'],
-      slice_fiber: ['./sfx/slice_fiber_1.mp3', './sfx/slice_fiber_2.mp3'],
+      blade_whoosh: [
+        './sfx/blade_whoosh_1.mp3',
+        './sfx/blade_whoosh_2.mp3',
+        './sfx/blade_whoosh_3.mp3',
+      ],
+      slice_crisp: [
+        './sfx/slice_crisp_1.mp3',
+        './sfx/slice_crisp_2.mp3',
+        './sfx/slice_crisp_3.mp3',
+      ],
       slice_jelly: ['./sfx/slice_jelly_1.mp3', './sfx/slice_jelly_2.mp3'],
-      glass_shatter: ['./sfx/glass_shatter_1.mp3', './sfx/glass_shatter_2.mp3'],
-      steel_clank: ['./sfx/steel_clank_1.mp3', './sfx/steel_clank_2.mp3'],
-      hard_thud: ['./sfx/hard_thud_1.mp3'],
-      shred_crunch: ['./sfx/shred_pop_1.mp3', './sfx/shred_pop_2.mp3'],
-      ui_click: ['./sfx/ui_click_1.mp3'],
+      shred_asmr: [
+        './sfx/shred_asmr_1.mp3',
+        './sfx/shred_asmr_2.mp3',
+        './sfx/shred_asmr_3.mp3',
+        './sfx/shred_asmr_4.mp3',
+      ],
+      glass_chime: ['./sfx/glass_chime_1.mp3'],
+      steel_ting: ['./sfx/steel_ting_1.mp3'],
+      hard_knock: ['./sfx/hard_knock_1.mp3'],
+      ui_tick: ['./sfx/ui_tick_1.mp3'],
     });
   }
 
-  /**
-   * Drop-in loader for CC0 / Royalty-Free ASMR recordings (MP3/OGG/WAV).
-   */
   public async loadCustomSamples(manifest: Partial<Record<SfxSlot, string[]>>): Promise<void> {
     if (typeof window === 'undefined' || !this.ctx) return;
     const tasks: Promise<void>[] = [];
@@ -115,7 +128,7 @@ export class SoundSynth {
               const buf = await this.ctx!.decodeAudioData(arr);
               decoded.push(buf);
             } catch {
-              // Graceful fallback to procedural ASMR Foley synth
+              // Fallback gracefully to procedural air/ASMR synthesis
             }
           }
           if (decoded.length > 0) {
@@ -127,7 +140,13 @@ export class SoundSynth {
     await Promise.all(tasks);
   }
 
-  private playCustomSample(slot: SfxSlot, rate = 1.0, volume = 0.55, delaySec = 0): boolean {
+  private playCustomSample(
+    slot: SfxSlot,
+    rate = 1.0,
+    volume = 0.4,
+    delaySec = 0,
+    highpassHz = 0
+  ): boolean {
     const ctx = this.ready();
     if (!ctx) return false;
     const list = this.customBuffers.get(slot);
@@ -135,10 +154,19 @@ export class SoundSynth {
     const buf = list[Math.floor(Math.random() * list.length)];
     const src = ctx.createBufferSource();
     src.buffer = buf;
-    src.playbackRate.value = rate * (0.94 + Math.random() * 0.12);
+    src.playbackRate.value = Math.max(0.6, Math.min(2.0, rate * (0.95 + Math.random() * 0.1)));
+
     const gain = ctx.createGain();
     gain.gain.value = volume;
-    src.connect(gain).connect(ctx.destination);
+
+    if (highpassHz > 0) {
+      const hp = ctx.createBiquadFilter();
+      hp.type = 'highpass';
+      hp.frequency.value = highpassHz;
+      src.connect(hp).connect(gain).connect(ctx.destination);
+    } else {
+      src.connect(gain).connect(ctx.destination);
+    }
     src.start(ctx.currentTime + delaySec);
     return true;
   }
@@ -150,6 +178,10 @@ export class SoundSynth {
     return this.ctx;
   }
 
+  /**
+   * Razor Blade Air Whoosh (刀破空声):
+   * Authentic CC0 air-swish + subtle high-frequency air-cut whisper, ZERO bass boom.
+   */
   public playWhoosh(isLaser = false): void {
     const ctx = this.ready();
     if (!ctx) return;
@@ -158,36 +190,42 @@ export class SoundSynth {
     if (isLaser) {
       const osc = ctx.createOscillator();
       const gain = ctx.createGain();
-      osc.type = 'sawtooth';
-      osc.frequency.setValueAtTime(1180, now);
-      osc.frequency.exponentialRampToValueAtTime(240, now + 0.18);
-      gain.gain.setValueAtTime(0.14, now);
-      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.19);
+      osc.type = 'triangle';
+      osc.frequency.setValueAtTime(1680, now);
+      osc.frequency.exponentialRampToValueAtTime(520, now + 0.15);
+      gain.gain.setValueAtTime(0.11, now);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.16);
       osc.connect(gain).connect(ctx.destination);
       osc.start(now);
-      osc.stop(now + 0.2);
+      osc.stop(now + 0.17);
+      this.playCustomSample('blade_whoosh', 1.25, 0.35, 0, 500);
       return;
     }
 
-    // Soft silky blade whisper (ASMR close-mic air swoosh)
-    const dur = 0.11;
+    // Play ear-verified CC0 blade air whoosh!
+    if (this.playCustomSample('blade_whoosh', 1.08, 0.52, 0, 260)) {
+      return;
+    }
+
+    // Procedural fallback: smooth razor air-cut sweep (bandpass 3.6kHz -> 1.1kHz, zero low-end!)
+    const dur = 0.13;
     const buf = ctx.createBuffer(1, Math.floor(ctx.sampleRate * dur), ctx.sampleRate);
     const data = buf.getChannelData(0);
     for (let i = 0; i < data.length; i++) {
       const env = Math.sin((i / data.length) * Math.PI);
-      data[i] = (Math.random() * 2 - 1) * env;
+      data[i] = (Math.random() * 2 - 1) * env * env;
     }
     const src = ctx.createBufferSource();
     src.buffer = buf;
 
     const filter = ctx.createBiquadFilter();
     filter.type = 'bandpass';
-    filter.frequency.setValueAtTime(2400, now);
-    filter.frequency.exponentialRampToValueAtTime(880, now + dur);
-    filter.Q.value = 1.4;
+    filter.frequency.setValueAtTime(3600, now);
+    filter.frequency.exponentialRampToValueAtTime(1150, now + dur);
+    filter.Q.value = 1.6;
 
     const gain = ctx.createGain();
-    gain.gain.setValueAtTime(0.09, now);
+    gain.gain.setValueAtTime(0.16, now);
     gain.gain.exponentialRampToValueAtTime(0.001, now + dur);
 
     src.connect(filter).connect(gain).connect(ctx.destination);
@@ -195,85 +233,63 @@ export class SoundSynth {
   }
 
   /**
-   * ASMR Layered Slice Foley + Warm Marimba Pentatonic Pop:
-   * - Layer 1: Granular micro-crackle (kinetic sand / soap / crisp fruit fiber slice)
-   * - Layer 2: Material texture (wet jelly squish vs crisp cake crunch)
-   * - Layer 3: Soft close-mic marimba pentatonic combo pluck
+   * ASMR Crisp Material Cut + Soft Marimba Pentatonic Sparkle:
+   * - Crisp knife-through-soap/sand/jelly ASMR texture (high-passed >= 380Hz, zero boom!)
+   * - Staggered multi-block delay with ascending pentatonic pitch
    */
   public playSlicePop(comboIndex: number, isMultiLayer = false, theme = 'cake'): void {
     const ctx = this.ready();
     if (!ctx) return;
 
-    const delaySec = Math.min(comboIndex * 0.026, 0.16);
-    const comboRate = Math.pow(1.055, Math.min(comboIndex, 8));
-    const preferredSlot: SfxSlot =
-      theme === 'jelly'
-        ? 'slice_jelly'
-        : theme === 'watermelon' || isMultiLayer
-        ? 'slice_fiber'
-        : 'slice_crunch';
+    // Limit stacked voices on huge multi-slice combos so mix stays silky and clean
+    if (comboIndex > 6) return;
 
-    const playedMain = this.playCustomSample(preferredSlot, comboRate, isMultiLayer ? 0.62 : 0.52, delaySec);
-    if (playedMain) {
-      // Layer subtle secondary crisp kinetic-sand crackle on multi_layer blocks!
-      if (isMultiLayer) {
-        this.playCustomSample('slice_crunch', comboRate * 1.15, 0.34, delaySec + 0.015);
+    const delaySec = Math.min(comboIndex * 0.028, 0.16);
+    const comboRate = Math.pow(1.045, Math.min(comboIndex, 6));
+    const slot: SfxSlot = theme === 'jelly' ? 'slice_jelly' : 'slice_crisp';
+
+    const played = this.playCustomSample(
+      slot,
+      comboRate,
+      isMultiLayer ? 0.34 : 0.28,
+      delaySec,
+      380
+    );
+
+    if (played) {
+      if (isMultiLayer && theme !== 'jelly') {
+        this.playCustomSample('slice_jelly', comboRate * 1.12, 0.18, delaySec + 0.015, 360);
       }
       this.playWarmMarimbaNote(ctx, comboIndex, isMultiLayer);
       return;
     }
 
+    // Procedural ASMR fallback: fine high-frequency granular whisper + marimba
     const now = ctx.currentTime + delaySec;
-
-    // --- LAYER 1 (Procedural Fallback): ASMR Granular Crisp Micro-Crackle ---
-    const crunchDur = isMultiLayer ? 0.115 : 0.085;
+    const crunchDur = isMultiLayer ? 0.095 : 0.07;
     const len = Math.floor(ctx.sampleRate * crunchDur);
     const crunchBuf = ctx.createBuffer(1, len, ctx.sampleRate);
     const cData = crunchBuf.getChannelData(0);
-
-    const grainDensity = theme === 'jelly' ? 0.06 : 0.14;
     for (let i = 0; i < len; i++) {
-      const env = Math.pow(1 - i / len, 0.8) * Math.min(1, i / (len * 0.12));
-      if (Math.random() < grainDensity) {
-        cData[i] = (Math.random() * 2 - 1) * env;
-      } else {
-        cData[i] = (Math.random() * 2 - 1) * 0.14 * env;
-      }
+      const env = Math.sin((i / len) * Math.PI);
+      cData[i] = (Math.random() < 0.15 ? Math.random() * 2 - 1 : 0) * env;
     }
 
     const crunchSrc = ctx.createBufferSource();
     crunchSrc.buffer = crunchBuf;
 
-    const hp = ctx.createBiquadFilter();
-    hp.type = 'bandpass';
-    hp.frequency.setValueAtTime(theme === 'jelly' ? 2200 : 4200 + comboIndex * 220, now);
-    hp.frequency.exponentialRampToValueAtTime(theme === 'jelly' ? 950 : 6200, now + crunchDur);
-    hp.Q.value = theme === 'jelly' ? 2.4 : 1.1;
+    const bp = ctx.createBiquadFilter();
+    bp.type = 'bandpass';
+    bp.frequency.setValueAtTime(theme === 'jelly' ? 2400 : 4800 + comboIndex * 220, now);
+    bp.Q.value = 1.4;
 
     const crunchGain = ctx.createGain();
-    crunchGain.gain.setValueAtTime(isMultiLayer ? 0.24 : 0.18, now);
+    crunchGain.gain.setValueAtTime(0.11, now);
     crunchGain.gain.exponentialRampToValueAtTime(0.001, now + crunchDur);
 
-    crunchSrc.connect(hp).connect(crunchGain).connect(ctx.destination);
+    crunchSrc.connect(bp).connect(crunchGain).connect(ctx.destination);
     crunchSrc.start(now);
 
-    // --- LAYER 2: Wet Squish / Juicy Pop for Jelly & Watermelon ---
-    if (theme === 'jelly' || theme === 'watermelon' || isMultiLayer) {
-      const sqOsc = ctx.createOscillator();
-      const sqGain = ctx.createGain();
-      sqOsc.type = 'sine';
-      const baseF = 320 + (comboIndex % 5) * 45;
-      sqOsc.frequency.setValueAtTime(baseF * 0.72, now);
-      sqOsc.frequency.exponentialRampToValueAtTime(baseF * 1.85, now + 0.045);
-      sqGain.gain.setValueAtTime(0.001, now);
-      sqGain.gain.linearRampToValueAtTime(0.11, now + 0.012);
-      sqGain.gain.exponentialRampToValueAtTime(0.001, now + 0.058);
-      sqOsc.connect(sqGain).connect(ctx.destination);
-      sqOsc.start(now);
-      sqOsc.stop(now + 0.062);
-    }
-
-    // --- LAYER 3: Warm Close-Mic Marimba / Woodblock Pentatonic Pluck ---
     this.playWarmMarimbaNote(ctx, comboIndex, isMultiLayer);
   }
 
@@ -282,7 +298,7 @@ export class SoundSynth {
     comboIndex: number,
     isMultiLayer: boolean
   ): void {
-    const now = ctx.currentTime + Math.min(comboIndex * 0.026, 0.16);
+    const now = ctx.currentTime + Math.min(comboIndex * 0.028, 0.16);
     const freq = PENTATONIC_HZ[comboIndex % PENTATONIC_HZ.length];
 
     const osc = ctx.createOscillator();
@@ -290,147 +306,171 @@ export class SoundSynth {
     osc.type = 'sine';
     osc.frequency.setValueAtTime(freq, now);
     gain.gain.setValueAtTime(0.001, now);
-    gain.gain.linearRampToValueAtTime(0.11, now + 0.006);
-    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.15);
+    gain.gain.linearRampToValueAtTime(0.075, now + 0.006);
+    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.13);
     osc.connect(gain).connect(ctx.destination);
     osc.start(now);
-    osc.stop(now + 0.16);
+    osc.stop(now + 0.14);
 
-    const overtone = ctx.createOscillator();
-    const oGain = ctx.createGain();
-    overtone.type = 'sine';
-    overtone.frequency.setValueAtTime(freq * (isMultiLayer ? 3.0 : 3.98), now);
-    oGain.gain.setValueAtTime(0.04, now);
-    oGain.gain.exponentialRampToValueAtTime(0.001, now + 0.03);
-    overtone.connect(oGain).connect(ctx.destination);
-    overtone.start(now);
-    overtone.stop(now + 0.035);
+    if (isMultiLayer) {
+      const overtone = ctx.createOscillator();
+      const oGain = ctx.createGain();
+      overtone.type = 'sine';
+      overtone.frequency.setValueAtTime(freq * 2.0, now);
+      oGain.gain.setValueAtTime(0.028, now);
+      oGain.gain.exponentialRampToValueAtTime(0.001, now + 0.045);
+      overtone.connect(oGain).connect(ctx.destination);
+      overtone.start(now);
+      overtone.stop(now + 0.05);
+    }
   }
 
   public playSteelClank(): void {
-    if (this.playCustomSample('steel_clank', 1.0, 0.55)) return;
+    if (this.playCustomSample('steel_ting', 1.05, 0.42, 0, 500)) return;
     const ctx = this.ready();
     if (!ctx) return;
     const now = ctx.currentTime;
-    const freqs = [920, 1480, 2340];
+    const freqs = [1480, 2340, 3420];
     for (const f of freqs) {
       const osc = ctx.createOscillator();
       const gain = ctx.createGain();
-      osc.type = 'triangle';
+      osc.type = 'sine';
       osc.frequency.setValueAtTime(f, now);
-      osc.frequency.exponentialRampToValueAtTime(f * 0.94, now + 0.15);
-      gain.gain.setValueAtTime(0.06, now);
-      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.16);
+      gain.gain.setValueAtTime(0.05, now);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.12);
       osc.connect(gain).connect(ctx.destination);
       osc.start(now);
-      osc.stop(now + 0.17);
+      osc.stop(now + 0.13);
     }
   }
 
   public playHardShellThud(): void {
-    if (this.playCustomSample('hard_thud', 0.95, 0.6)) return;
+    if (this.playCustomSample('hard_knock', 1.05, 0.36, 0, 220)) return;
     const ctx = this.ready();
     if (!ctx) return;
     const now = ctx.currentTime;
     const osc = ctx.createOscillator();
     const gain = ctx.createGain();
     osc.type = 'sine';
-    osc.frequency.setValueAtTime(195, now);
-    osc.frequency.exponentialRampToValueAtTime(82, now + 0.085);
-    gain.gain.setValueAtTime(0.18, now);
-    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.095);
+    osc.frequency.setValueAtTime(310, now);
+    osc.frequency.exponentialRampToValueAtTime(175, now + 0.055);
+    gain.gain.setValueAtTime(0.11, now);
+    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.065);
     osc.connect(gain).connect(ctx.destination);
     osc.start(now);
-    osc.stop(now + 0.1);
+    osc.stop(now + 0.07);
   }
 
+  /**
+   * Sparkling Crystal Glass Shatter (zero bass boom — pure crystal chimes + fine glass shards)
+   */
   public playGlassShatter(): void {
-    if (this.playCustomSample('glass_shatter', 1.0, 0.6)) return;
     const ctx = this.ready();
     if (!ctx) return;
     const now = ctx.currentTime;
 
-    const dur = 0.28;
+    // Layer crystal glass chime sample (high-passed >= 800Hz)
+    this.playCustomSample('glass_chime', 1.15, 0.32, 0, 800);
+
+    // Fine sparkling glass shard burst (highpass 3.4kHz)
+    const dur = 0.22;
     const buf = ctx.createBuffer(1, Math.floor(ctx.sampleRate * dur), ctx.sampleRate);
     const data = buf.getChannelData(0);
     for (let i = 0; i < data.length; i++) {
-      data[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / data.length, 1.5);
+      data[i] =
+        (Math.random() < 0.35 ? Math.random() * 2 - 1 : 0) * Math.pow(1 - i / data.length, 1.7);
     }
     const src = ctx.createBufferSource();
     src.buffer = buf;
     const hp = ctx.createBiquadFilter();
     hp.type = 'highpass';
-    hp.frequency.value = 2800;
+    hp.frequency.value = 3400;
     const ng = ctx.createGain();
-    ng.gain.setValueAtTime(0.2, now);
+    ng.gain.setValueAtTime(0.16, now);
     ng.gain.exponentialRampToValueAtTime(0.001, now + dur);
     src.connect(hp).connect(ng).connect(ctx.destination);
     src.start(now);
 
-    const chimes = [2650, 3320, 4120, 4880];
+    const chimes = [2850, 3580, 4420, 5240];
     chimes.forEach((f, idx) => {
       const osc = ctx.createOscillator();
       const g = ctx.createGain();
-      const t0 = now + idx * 0.022;
+      const t0 = now + idx * 0.024;
       osc.type = 'sine';
       osc.frequency.setValueAtTime(f, t0);
-      g.gain.setValueAtTime(0.055, t0);
-      g.gain.exponentialRampToValueAtTime(0.001, t0 + 0.14);
+      g.gain.setValueAtTime(0.045, t0);
+      g.gain.exponentialRampToValueAtTime(0.001, t0 + 0.13);
       osc.connect(g).connect(ctx.destination);
       osc.start(t0);
-      osc.stop(t0 + 0.15);
+      osc.stop(t0 + 0.14);
     });
   }
 
   /**
-   * Soft ASMR bubble-crumble & crisp foam crunch when shredder swallows pieces
+   * Soothing ASMR Bottom Shredder Sound (底部搅碎 ASMR):
+   * Delicate bubble-pop / crisp soap-crumble cascade with ascending pitch feel — ZERO explosion or bass thud!
    */
   public playShredCrunch(): void {
     const ctx = this.ready();
     if (!ctx) return;
     const now = ctx.currentTime;
-    if (now - this.lastShredTime < 0.055) return;
+    if (now - this.lastShredTime < 0.068) return;
+
+    // Gentle musical pitch climb during continuous avalanche pours
+    if (now - this.lastShredTime < 0.35) {
+      this.shredStreak = Math.min(10, this.shredStreak + 1);
+    } else {
+      this.shredStreak = 0;
+    }
     this.lastShredTime = now;
 
-    if (this.playCustomSample('shred_crunch', 1.0, 0.4)) return;
+    const pitchScale = 0.94 + this.shredStreak * 0.035;
 
-    // Soft tactile pop + crisp granular crumble (soothing ASMR feel, zero harsh buzz)
-    const pop = ctx.createOscillator();
-    const pGain = ctx.createGain();
-    pop.type = 'sine';
-    const f0 = 260 + Math.random() * 140;
-    pop.frequency.setValueAtTime(f0, now);
-    pop.frequency.exponentialRampToValueAtTime(f0 * 1.45, now + 0.032);
-    pGain.gain.setValueAtTime(0.08, now);
-    pGain.gain.exponentialRampToValueAtTime(0.001, now + 0.04);
-    pop.connect(pGain).connect(ctx.destination);
-    pop.start(now);
-    pop.stop(now + 0.045);
+    // Layer 1: Ear-verified CC0 ASMR bubble/drop pop (high-passed >= 320Hz, gentle volume)
+    const playedSample = this.playCustomSample('shred_asmr', pitchScale, 0.24, 0, 320);
 
-    const dur = 0.055;
-    const buf = ctx.createBuffer(1, Math.floor(ctx.sampleRate * dur), ctx.sampleRate);
+    // Layer 2: Ultra-delicate close-mic ASMR fine sugar/foam crumble whisper (4kHz–7.5kHz, zero bass!)
+    const dur = 0.048;
+    const len = Math.floor(ctx.sampleRate * dur);
+    const buf = ctx.createBuffer(1, len, ctx.sampleRate);
     const data = buf.getChannelData(0);
-    for (let i = 0; i < data.length; i++) {
-      data[i] = Math.random() < 0.18 ? (Math.random() * 2 - 1) * (1 - i / data.length) : 0;
+    for (let i = 0; i < len; i++) {
+      const env = Math.sin((i / len) * Math.PI);
+      data[i] = (Math.random() < 0.14 ? Math.random() * 2 - 1 : 0) * env;
     }
     const src = ctx.createBufferSource();
     src.buffer = buf;
     const bp = ctx.createBiquadFilter();
     bp.type = 'bandpass';
-    bp.frequency.value = 3200 + Math.random() * 1400;
-    bp.Q.value = 1.2;
+    bp.frequency.value = 4600 + Math.random() * 1800;
+    bp.Q.value = 1.6;
     const nGain = ctx.createGain();
-    nGain.gain.setValueAtTime(0.11, now);
+    nGain.gain.setValueAtTime(playedSample ? 0.048 : 0.085, now);
     nGain.gain.exponentialRampToValueAtTime(0.001, now + dur);
     src.connect(bp).connect(nGain).connect(ctx.destination);
     src.start(now);
+
+    if (!playedSample) {
+      // Soft ASMR water-drop pop fallback
+      const pop = ctx.createOscillator();
+      const pGain = ctx.createGain();
+      pop.type = 'sine';
+      const f0 = (440 + Math.random() * 120) * pitchScale;
+      pop.frequency.setValueAtTime(f0, now);
+      pop.frequency.exponentialRampToValueAtTime(f0 * 1.55, now + 0.032);
+      pGain.gain.setValueAtTime(0.06, now);
+      pGain.gain.exponentialRampToValueAtTime(0.001, now + 0.038);
+      pop.connect(pGain).connect(ctx.destination);
+      pop.start(now);
+      pop.stop(now + 0.042);
+    }
   }
 
   public playBlowerGust(): void {
     const ctx = this.ready();
     if (!ctx) return;
     const now = ctx.currentTime;
-    const dur = 0.48;
+    const dur = 0.44;
     const buf = ctx.createBuffer(1, Math.floor(ctx.sampleRate * dur), ctx.sampleRate);
     const data = buf.getChannelData(0);
     for (let i = 0; i < data.length; i++) {
@@ -442,13 +482,13 @@ export class SoundSynth {
 
     const bp = ctx.createBiquadFilter();
     bp.type = 'bandpass';
-    bp.frequency.setValueAtTime(420, now);
-    bp.frequency.linearRampToValueAtTime(980, now + 0.24);
-    bp.frequency.linearRampToValueAtTime(320, now + dur);
-    bp.Q.value = 1.2;
+    bp.frequency.setValueAtTime(520, now);
+    bp.frequency.linearRampToValueAtTime(1180, now + 0.22);
+    bp.frequency.linearRampToValueAtTime(420, now + dur);
+    bp.Q.value = 1.4;
 
     const g = ctx.createGain();
-    g.gain.setValueAtTime(0.18, now);
+    g.gain.setValueAtTime(0.14, now);
     g.gain.exponentialRampToValueAtTime(0.001, now + dur);
     src.connect(bp).connect(g).connect(ctx.destination);
     src.start(now);
@@ -466,11 +506,11 @@ export class SoundSynth {
       osc.type = 'sine';
       osc.frequency.setValueAtTime(f, t0);
       g.gain.setValueAtTime(0.001, t0);
-      g.gain.linearRampToValueAtTime(0.14, t0 + 0.012);
-      g.gain.exponentialRampToValueAtTime(0.001, t0 + 0.34);
+      g.gain.linearRampToValueAtTime(0.12, t0 + 0.012);
+      g.gain.exponentialRampToValueAtTime(0.001, t0 + 0.32);
       osc.connect(g).connect(ctx.destination);
       osc.start(t0);
-      osc.stop(t0 + 0.36);
+      osc.stop(t0 + 0.34);
     });
   }
 
@@ -485,29 +525,29 @@ export class SoundSynth {
       const g = ctx.createGain();
       osc.type = 'sine';
       osc.frequency.setValueAtTime(f, t0);
-      g.gain.setValueAtTime(0.11, t0);
-      g.gain.exponentialRampToValueAtTime(0.001, t0 + 0.22);
+      g.gain.setValueAtTime(0.09, t0);
+      g.gain.exponentialRampToValueAtTime(0.001, t0 + 0.2);
       osc.connect(g).connect(ctx.destination);
       osc.start(t0);
-      osc.stop(t0 + 0.24);
+      osc.stop(t0 + 0.22);
     });
   }
 
   public playClick(): void {
-    if (this.playCustomSample('ui_click', 1.18, 0.35)) return;
+    if (this.playCustomSample('ui_tick', 1.0, 0.28, 0, 300)) return;
     const ctx = this.ready();
     if (!ctx) return;
     const now = ctx.currentTime;
     const osc = ctx.createOscillator();
     const g = ctx.createGain();
     osc.type = 'sine';
-    osc.frequency.setValueAtTime(740, now);
-    osc.frequency.exponentialRampToValueAtTime(480, now + 0.032);
-    g.gain.setValueAtTime(0.075, now);
-    g.gain.exponentialRampToValueAtTime(0.001, now + 0.036);
+    osc.frequency.setValueAtTime(760, now);
+    osc.frequency.exponentialRampToValueAtTime(520, now + 0.025);
+    g.gain.setValueAtTime(0.06, now);
+    g.gain.exponentialRampToValueAtTime(0.001, now + 0.03);
     osc.connect(g).connect(ctx.destination);
     osc.start(now);
-    osc.stop(now + 0.04);
+    osc.stop(now + 0.035);
   }
 
   public playCoin(): void {
@@ -520,11 +560,11 @@ export class SoundSynth {
       const g = ctx.createGain();
       osc.type = 'sine';
       osc.frequency.setValueAtTime(f, t0);
-      g.gain.setValueAtTime(0.1, t0);
-      g.gain.exponentialRampToValueAtTime(0.001, t0 + 0.16);
+      g.gain.setValueAtTime(0.085, t0);
+      g.gain.exponentialRampToValueAtTime(0.001, t0 + 0.15);
       osc.connect(g).connect(ctx.destination);
       osc.start(t0);
-      osc.stop(t0 + 0.17);
+      osc.stop(t0 + 0.16);
     });
   }
 }
