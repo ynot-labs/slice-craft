@@ -197,9 +197,10 @@ export class UIController {
       return;
     }
 
-    // Hard / Super Hard pre-level starter offer (non-intrusive, once per hard gate if low tools)
+    // Hard / Super Hard pre-level starter offer (standalone preview only; omitted on CrazyGames)
     const st = this.economy.getState();
     if (
+      !this.isCrazyGamesBuild() &&
       !skipHardOffer &&
       (level.difficulty === 'hard' || level.difficulty === 'super_hard') &&
       st.inventory.laser === 0 &&
@@ -463,9 +464,9 @@ export class UIController {
         await this.ads.showInterstitial();
         this.economy.recordInterstitialShown();
 
-        // Right after first interstitial at Lv.8 / Lv.10 -> show $3.99 No-Ads Starter Bundle!
+        // Right after first interstitial at Lv.8 / Lv.10 -> show $3.99 No-Ads Starter Bundle (standalone only)
         const st = this.economy.getState();
-        if (!st.noAdsOwned && (!st.seenNoAdsOffer || level.id === 10)) {
+        if (!this.isCrazyGamesBuild() && !st.noAdsOwned && (!st.seenNoAdsOffer || level.id === 10)) {
           this.economy.markNoAdsOfferSeen();
           this.openNoAdsOffer(nextId);
           return;
@@ -587,8 +588,8 @@ export class UIController {
         this.ads.gameplayStart();
         this.engine.addExtraCuts(3, 'coins');
       } else {
-        // Currency Pinch! Direct to Rescue Pack ($0.99) if <900 coins or Shop
-        if (st.coins < 900) {
+        // Currency Pinch! On CrazyGames open Coin/Rewarded Shop; standalone offers Rescue Pack
+        if (!this.isCrazyGamesBuild() && st.coins < 900) {
           this.openRescuePackOffer(level.id, true);
         } else {
           this.openShopModal();
@@ -599,7 +600,7 @@ export class UIController {
     document.getElementById('btn-rev-giveup')?.addEventListener('click', () => {
       this.engine.sound.playClick();
       const res = this.economy.recordFail(level.id);
-      if (res.shouldOfferRescuePack) {
+      if (!this.isCrazyGamesBuild() && res.shouldOfferRescuePack) {
         this.openRescuePackOffer(level.id, false);
         return;
       }
@@ -893,9 +894,13 @@ export class UIController {
       <div class="sc-level-grid">${cells}</div>
       <div class="sc-setting-row">
         <span class="sc-ico-inline">${iconSvg('map', 15)} ${totalChapters} Chapters · ${this.levels.length} Levels</span>
-        <button class="sc-mini-btn" id="btn-qa-unlock">
-          ${this.qaUnlockAll ? `QA: ALL ${this.levels.length} OPEN` : `QA Unlock All ${this.levels.length}`}
-        </button>
+        ${
+          this.isCrazyGamesBuild()
+            ? ''
+            : `<button class="sc-mini-btn" id="btn-qa-unlock">
+                ${this.qaUnlockAll ? `QA: ALL ${this.levels.length} OPEN` : `QA Unlock All ${this.levels.length}`}
+              </button>`
+        }
       </div>
     `
     );
@@ -907,10 +912,12 @@ export class UIController {
         this.openLevelsModal(this.selectedChapterTab);
       }
     });
-    document.getElementById('btn-qa-unlock')?.addEventListener('click', () => {
-      this.qaUnlockAll = !this.qaUnlockAll;
-      this.openLevelsModal(this.selectedChapterTab);
-    });
+    if (!this.isCrazyGamesBuild()) {
+      document.getElementById('btn-qa-unlock')?.addEventListener('click', () => {
+        this.qaUnlockAll = !this.qaUnlockAll;
+        this.openLevelsModal(this.selectedChapterTab);
+      });
+    }
 
     this.elModal.querySelectorAll('[data-ch]').forEach((btn) => {
       btn.addEventListener('click', () => {
@@ -1166,8 +1173,105 @@ export class UIController {
     this.previewRafId = requestAnimationFrame(tick);
   }
 
+  private isCrazyGamesBuild(): boolean {
+    return (typeof __CRAZYGAMES_BUILD__ !== 'undefined' && __CRAZYGAMES_BUILD__) || this.ads.isCrazyGamesRelease();
+  }
+
   private openShopModal(): void {
     const st = this.economy.getState();
+
+    // CrazyGames release: 100% functional Rewarded Ad & In-Game Coin Store (zero fake USD / Remove Ads buttons)
+    if (this.isCrazyGamesBuild()) {
+      const zh = i18n.getLang() === 'zh';
+      this.openModal(
+        'shop',
+        `
+        <div class="sc-modal-header">
+          <h2 class="sc-modal-title">${iconSvg('shop', 22)} ${i18n.t('shop')}</h2>
+          <button class="sc-close-x" id="btn-close-modal">${iconSvg('close', 16)}</button>
+        </div>
+        <div class="sc-card-list">
+          <div class="sc-item-card">
+            <div class="sc-shop-ico-badge">${iconSvg('coin', 26)}</div>
+            <div class="sc-item-info">
+              <div class="sc-item-name">${zh ? '免费金币补给' : 'Free Coin Stash'}</div>
+              <div class="sc-item-desc sc-ico-inline">+300 ${iconSvg('coin', 13)} · ${zh ? '观看激励视频领取' : 'Watch Rewarded Ad'}</div>
+            </div>
+            <button class="sc-mini-btn sc-chest-claim" data-cg-shop="rv_coins">${zh ? '免费领' : 'WATCH AD'}</button>
+          </div>
+          <div class="sc-item-card">
+            <div class="sc-shop-ico-badge">${iconSvg('laser', 26)}</div>
+            <div class="sc-item-info">
+              <div class="sc-item-name">${zh ? '超级激光刀 ×1' : 'Super Laser ×1'}</div>
+              <div class="sc-item-desc">${zh ? '全屏穿透铁板与玻璃' : 'Pierces steel plates & glass'}</div>
+            </div>
+            <button class="sc-mini-btn sc-chest-claim" data-cg-shop="rv_laser">${zh ? '免费领' : 'WATCH AD'}</button>
+          </div>
+          <div class="sc-item-card">
+            <div class="sc-shop-ico-badge">${iconSvg('lifebuoy', 26)}</div>
+            <div class="sc-item-info">
+              <div class="sc-item-name">${zh ? '工坊应急包' : 'Atelier Tool Kit'}</div>
+              <div class="sc-item-desc">${zh ? '撤回 ×1 · 吹风机 ×1' : 'Undo ×1 · Blower ×1'}</div>
+            </div>
+            <button class="sc-mini-btn" data-cg-shop="coin_toolkit" ${st.coins < 450 ? 'disabled' : ''}>450 ${iconSvg('coin', 12)}</button>
+          </div>
+          <div class="sc-item-card">
+            <div class="sc-shop-ico-badge">${iconSvg('flame', 26)}</div>
+            <div class="sc-item-info">
+              <div class="sc-item-name">${zh ? '双倍激光补给' : 'Twin Laser Pack'}</div>
+              <div class="sc-item-desc">${zh ? '超级激光刀 ×2' : 'Super Laser ×2'}</div>
+            </div>
+            <button class="sc-mini-btn" data-cg-shop="coin_laser2" ${st.coins < 700 ? 'disabled' : ''}>700 ${iconSvg('coin', 12)}</button>
+          </div>
+          <div class="sc-item-card">
+            <div class="sc-shop-ico-badge">${iconSvg('heart', 26)}</div>
+            <div class="sc-item-info">
+              <div class="sc-item-name">${zh ? '30分钟无限红心' : '30m Infinite Hearts'}</div>
+              <div class="sc-item-desc">${zh ? '畅玩所有关卡不扣体力' : 'Unlimited attempts for 30 minutes'}</div>
+            </div>
+            <button class="sc-mini-btn" data-cg-shop="coin_inf_hearts" ${st.coins < 1200 ? 'disabled' : ''}>1,200 ${iconSvg('coin', 12)}</button>
+          </div>
+        </div>
+      `
+      );
+
+      document.getElementById('btn-close-modal')?.addEventListener('click', () => this.closeModal());
+      this.elModal.querySelectorAll('[data-cg-shop]').forEach((btn) => {
+        btn.addEventListener('click', async () => {
+          const act = (btn as HTMLElement).dataset.cgShop;
+          if (act === 'rv_coins') {
+            const res = await this.ads.showRewarded('Shop Free +300 Coins');
+            if (res.completed) {
+              this.economy.addCoins(300);
+              this.engine.sound.playCoin();
+              this.openShopModal();
+            }
+          } else if (act === 'rv_laser') {
+            const res = await this.ads.showRewarded('Shop Free Super Laser');
+            if (res.completed) {
+              this.economy.addTool('laser', 1);
+              this.engine.sound.playCoin();
+              this.openShopModal();
+            }
+          } else if (act === 'coin_toolkit' && this.economy.spendCoins(450)) {
+            this.economy.addTool('undo', 1);
+            this.economy.addTool('blower', 1);
+            this.engine.sound.playCoin();
+            this.openShopModal();
+          } else if (act === 'coin_laser2' && this.economy.spendCoins(700)) {
+            this.economy.addTool('laser', 2);
+            this.engine.sound.playCoin();
+            this.openShopModal();
+          } else if (act === 'coin_inf_hearts' && this.economy.spendCoins(1200)) {
+            this.economy.grantInfiniteHearts(30);
+            this.engine.sound.playCoin();
+            this.openShopModal();
+          }
+        });
+      });
+      return;
+    }
+
     this.openModal(
       'shop',
       `
@@ -1243,11 +1347,12 @@ export class UIController {
   }
 
   private openSettingsModal(): void {
+    const cgBuild = this.isCrazyGamesBuild();
     this.openModal(
       'settings',
       `
       <div class="sc-modal-header">
-        <h2 class="sc-modal-title">${iconSvg('settings', 22)} ${i18n.t('settings')} & ${i18n.t('qaTools')}</h2>
+        <h2 class="sc-modal-title">${iconSvg('settings', 22)} ${cgBuild ? i18n.t('settings') : `${i18n.t('settings')} & ${i18n.t('qaTools')}`}</h2>
         <button class="sc-close-x" id="btn-close-modal">${iconSvg('close', 16)}</button>
       </div>
       <div class="sc-stack">
@@ -1263,6 +1368,10 @@ export class UIController {
           <span class="sc-ico-inline">${iconSvg('globe', 18)} ${i18n.t('language')}</span>
           <button class="sc-mini-btn" id="set-lang">${i18n.getLang().toUpperCase()}</button>
         </div>
+        ${
+          cgBuild
+            ? ''
+            : `
         <div class="sc-setting-row">
           <span class="sc-ico-inline">${iconSvg('debug', 18)} ${i18n.t('debugOverlay')}</span>
           <button class="sc-mini-btn" id="set-debug">${this.engine.debugMode ? 'ON' : 'OFF'}</button>
@@ -1275,6 +1384,8 @@ export class UIController {
           ${iconSvg('shield', 18)} ${i18n.t('runValidator')}
         </button>
         <div class="sc-qa-list hidden" id="qa-output"></div>
+        `
+        }
       </div>
     `
     );
@@ -1293,31 +1404,34 @@ export class UIController {
       i18n.toggle();
       this.openSettingsModal();
     });
-    document.getElementById('set-debug')?.addEventListener('click', () => {
-      this.engine.debugMode = !this.engine.debugMode;
-      this.openSettingsModal();
-    });
-    document.getElementById('btn-run-qa')?.addEventListener('click', () => {
-      const out = document.getElementById('qa-output')!;
-      out.classList.remove('hidden');
-      out.textContent = i18n.t('validating');
-      window.setTimeout(() => {
-        const res = StabilityValidator.validateAll(this.levels);
-        const passed = res.filter((r) => r.passed).length;
-        const lines = [
-          `=== STABILITY GATE: ${passed}/${res.length} PASSED ===`,
-          ...res.map(
-            (r) =>
-              `${r.passed ? 'PASS' : 'FAIL'} Lv.${String(r.levelId).padStart(2, '0')} spd=${r.maxInitialSpeed} disp=${r.maxDisplacement}px shred=${r.earlyShredCount}`
-          ),
-        ];
-        out.textContent = lines.join('\n');
-      }, 30);
-    });
+    if (!cgBuild) {
+      document.getElementById('set-debug')?.addEventListener('click', () => {
+        this.engine.debugMode = !this.engine.debugMode;
+        this.openSettingsModal();
+      });
+      document.getElementById('btn-run-qa')?.addEventListener('click', () => {
+        const out = document.getElementById('qa-output')!;
+        out.classList.remove('hidden');
+        out.textContent = i18n.t('validating');
+        window.setTimeout(() => {
+          const res = StabilityValidator.validateAll(this.levels);
+          const passed = res.filter((r) => r.passed).length;
+          const lines = [
+            `=== STABILITY GATE: ${passed}/${res.length} PASSED ===`,
+            ...res.map(
+              (r) =>
+                `${r.passed ? 'PASS' : 'FAIL'} Lv.${String(r.levelId).padStart(2, '0')} spd=${r.maxInitialSpeed} disp=${r.maxDisplacement}px shred=${r.earlyShredCount}`
+            ),
+          ];
+          out.textContent = lines.join('\n');
+        }, 30);
+      });
+    }
   }
 
   private openModal(id: string, html: string): void {
     this.stopSkinPreviewLoop();
+    this.ads.gameplayStop();
     this.activeModal = id;
     this.elModal.innerHTML = `<div class="sc-modal">${html}</div>`;
     this.elModal.classList.remove('hidden');
@@ -1325,9 +1439,13 @@ export class UIController {
 
   private closeModal(): void {
     this.stopSkinPreviewLoop();
+    const wasModal = this.activeModal !== null;
     this.activeModal = null;
     this.elModal.classList.add('hidden');
     this.elModal.innerHTML = '';
+    if (wasModal && this.elHome.classList.contains('hidden')) {
+      this.ads.gameplayStart();
+    }
   }
 
   private refreshResourcesAndHome(): void {

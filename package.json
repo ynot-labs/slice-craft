@@ -6,6 +6,7 @@
   "scripts": {
     "dev": "vite --host",
     "build": "tsc && vite build",
+    "build:crazygames": "node scripts/pack-crazygames.mjs",
     "preview": "vite preview --host",
     "validate:levels": "tsx scripts/validate-levels.ts",
     "test": "vitest run"

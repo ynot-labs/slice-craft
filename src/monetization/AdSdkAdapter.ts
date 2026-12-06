@@ -72,12 +72,39 @@ export class AdSdkAdapter {
     return this.mode;
   }
 
+  public isCrazyGamesRelease(): boolean {
+    if (typeof __CRAZYGAMES_BUILD__ !== 'undefined' && __CRAZYGAMES_BUILD__) {
+      return true;
+    }
+    return this.mode === 'crazygames';
+  }
+
   public isPlatformAudioMuted(): boolean {
     return this.platformMuted;
   }
 
+  private waitForCrazyGamesScript(timeoutMs = 1500): Promise<void> {
+    if (typeof window === 'undefined' || window.CrazyGames?.SDK) return Promise.resolve();
+    const script = document.querySelector<HTMLScriptElement>('script[src*="crazygames-sdk"]');
+    if (!script) return Promise.resolve();
+    return new Promise((resolve) => {
+      let settled = false;
+      const done = () => {
+        if (settled) return;
+        settled = true;
+        resolve();
+      };
+      script.addEventListener('load', done, { once: true });
+      script.addEventListener('error', done, { once: true });
+      window.setTimeout(done, timeoutMs);
+    });
+  }
+
   public async init(): Promise<void> {
     if (typeof window === 'undefined') return;
+    if (!window.CrazyGames?.SDK) {
+      await this.waitForCrazyGamesScript(1500);
+    }
     const cg = window.CrazyGames?.SDK;
     if (!cg) {
       this.mode = 'mock';
@@ -225,6 +252,9 @@ export class AdSdkAdapter {
   }
 
   public simulatePurchase(title: string, price: string): Promise<boolean> {
+    if (typeof __CRAZYGAMES_BUILD__ !== 'undefined' && __CRAZYGAMES_BUILD__) {
+      return Promise.resolve(false);
+    }
     if (typeof document === 'undefined') return Promise.resolve(true);
 
     return new Promise((resolve) => {
