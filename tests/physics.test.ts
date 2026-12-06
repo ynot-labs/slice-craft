@@ -298,15 +298,77 @@ const ALL_50_SOLUTIONS: Record<number, CutAction[]> = {
     { a: { x: 40, y: 258 }, b: { x: 40, y: 326 } },
   ],
   60: [{ a: { x: 20, y: 140 }, b: { x: 400, y: 140 } }],
+  61: [
+    { a: { x: 60, y: 108 }, b: { x: 298, y: 408 }, waitAfter: 30 },
+    { a: { x: 360, y: 108 }, b: { x: 122, y: 408 }, waitAfter: 30 },
+    { a: { x: 210, y: 95 }, b: { x: 210, y: 200 }, waitAfter: 20 },
+    { a: { x: 86, y: 250 }, b: { x: 86, y: 355 }, waitAfter: 20 },
+    { a: { x: 334, y: 250 }, b: { x: 334, y: 355 }, waitAfter: 95 },
+    { a: { x: 4, y: 161 }, b: { x: 206, y: 443 }, waitAfter: 90 },
+    { a: { x: 65, y: 102 }, b: { x: 65, y: 502 }, waitAfter: 90 },
+    { a: { x: 155, y: 303 }, b: { x: 416, y: 303 }, waitAfter: 90 },
+    { a: { x: 356, y: 15 }, b: { x: 356, y: 357 }, waitAfter: 90 },
+    { a: { x: 416, y: 322 }, b: { x: 207, y: 604 }, waitAfter: 90 },
+  ],
+  62: [
+    { a: { x: 15, y: 255 }, b: { x: 405, y: 255 }, waitAfter: 50 },
+    { a: { x: 104, y: 120 }, b: { x: 104, y: 400 }, waitAfter: 60 },
+    { a: { x: 318, y: 140 }, b: { x: 318, y: 400 }, waitAfter: 75 },
+    { a: { x: 4, y: 423 }, b: { x: 276, y: 423 }, waitAfter: 90 },
+    { a: { x: 210, y: 474 }, b: { x: 210, y: 640 }, waitAfter: 90 },
+    { a: { x: 299, y: 348 }, b: { x: 17, y: 630 }, waitAfter: 90 },
+  ],
+  63: [
+    { a: { x: 20, y: 152 }, b: { x: 400, y: 152 }, waitAfter: 15 },
+    { a: { x: 20, y: 204 }, b: { x: 400, y: 204 }, waitAfter: 15 },
+    { a: { x: 100, y: 85 }, b: { x: 100, y: 270 }, waitAfter: 15 },
+    { a: { x: 148, y: 85 }, b: { x: 148, y: 270 }, waitAfter: 15 },
+    { a: { x: 272, y: 85 }, b: { x: 272, y: 270 }, waitAfter: 15 },
+    { a: { x: 320, y: 85 }, b: { x: 320, y: 270 }, waitAfter: 110 },
+    { a: { x: 132, y: 104 }, b: { x: 414, y: 386 }, waitAfter: 90 },
+    { a: { x: 155, y: 64 }, b: { x: 155, y: 464 }, waitAfter: 90 },
+    { a: { x: 414, y: 370 }, b: { x: 132, y: 640 }, waitAfter: 90 },
+    { a: { x: 4, y: 415 }, b: { x: 398, y: 415 }, waitAfter: 90 },
+    { a: { x: 341, y: 63 }, b: { x: 341, y: 463 }, waitAfter: 90 },
+    { a: { x: 416, y: 112 }, b: { x: 218, y: 394 }, waitAfter: 90 },
+  ],
+  64: [
+    { a: { x: 185, y: 148 }, b: { x: 395, y: 242 }, waitAfter: 15 },
+    { a: { x: 255, y: 100 }, b: { x: 235, y: 280 }, waitAfter: 15 },
+    { a: { x: 325, y: 115 }, b: { x: 305, y: 295 }, waitAfter: 15 },
+    { a: { x: 28, y: 455 }, b: { x: 220, y: 365 }, waitAfter: 15 },
+    { a: { x: 95, y: 320 }, b: { x: 115, y: 500 }, waitAfter: 15 },
+    { a: { x: 155, y: 310 }, b: { x: 175, y: 485 }, waitAfter: 110 },
+    { a: { x: 80, y: 338 }, b: { x: 416, y: 338 }, waitAfter: 90 },
+    { a: { x: 22, y: 395 }, b: { x: 304, y: 640 }, waitAfter: 90 },
+    { a: { x: 267, y: 147 }, b: { x: 267, y: 547 }, waitAfter: 90 },
+    { a: { x: 260, y: 348 }, b: { x: 4, y: 630 }, waitAfter: 90 },
+    { a: { x: 4, y: 526 }, b: { x: 303, y: 526 }, waitAfter: 90 },
+    { a: { x: 4, y: 376 }, b: { x: 237, y: 640 }, waitAfter: 90 },
+  ],
+  65: [
+    { a: { x: 68, y: 95 }, b: { x: 68, y: 385 }, waitAfter: 35 },
+    { a: { x: 352, y: 95 }, b: { x: 352, y: 385 }, waitAfter: 35 },
+    { a: { x: 135, y: 174 }, b: { x: 285, y: 174 }, waitAfter: 20 },
+    { a: { x: 185, y: 90 }, b: { x: 185, y: 265 }, waitAfter: 20 },
+    { a: { x: 235, y: 90 }, b: { x: 235, y: 265 }, waitAfter: 90 },
+    { a: { x: 69, y: 83 }, b: { x: 351, y: 365 }, waitAfter: 90 },
+    { a: { x: 187, y: 39 }, b: { x: 187, y: 439 }, waitAfter: 90 },
+    { a: { x: 348, y: 130 }, b: { x: 66, y: 412 }, waitAfter: 90 },
+    { a: { x: 4, y: 263 }, b: { x: 390, y: 263 }, waitAfter: 90 },
+    { a: { x: 4, y: 351 }, b: { x: 242, y: 633 }, waitAfter: 90 },
+  ],
 };
 
-describe('Slice Craft Core Physics & 60-Level Zero-Duplicate Campaign Playability', () => {
-  it('contains exact 60 handcrafted levels across 6 chapters (10 per chapter) with Sawtooth Juicy, NO BOMB, Golden Crown & Strict-Cut beats', () => {
-    expect(LEVELS.length).toBe(60);
+describe('Slice Craft Core Physics & 65-Level Zero-Duplicate Campaign Playability', () => {
+  it('contains exact 65 handcrafted levels (Ch.1-6 original 60 + Ch.7 5 Precision Sieve levels) with Sawtooth Juicy, NO BOMB, Golden Crown & Strict-Cut beats', () => {
+    expect(LEVELS.length).toBe(65);
     for (let ch = 1; ch <= 6; ch++) {
       const inCh = LEVELS.filter((l) => l.chapter === ch);
       expect(inCh.length, `Chapter ${ch} count`).toBe(10);
     }
+    expect(LEVELS.filter((l) => l.chapter === 7).length, 'Chapter 7 appended count').toBe(5);
+
     const juicyIds = LEVELS.filter((l) => l.juicyRelease).map((l) => l.id);
     expect(juicyIds).toEqual([4, 10, 15, 20, 25, 30, 35, 40, 45, 50, 55, 60]);
 
@@ -323,27 +385,27 @@ describe('Slice Craft Core Physics & 60-Level Zero-Duplicate Campaign Playabilit
     const kingIds = LEVELS.filter((l) => l.winRule === 'golden_core').map((l) => l.id);
     expect(kingIds).toEqual([12, 36, 38, 39, 46]);
 
-    // All 10 Hard/Hell Sawtooth spikes + non-Juicy Ch.6 Master levels enforce strictCuts
+    // All 10 Hard/Hell Sawtooth spikes + non-Juicy Ch.6 Master levels + Ch.7 Precision Sieve levels enforce strictCuts
     const strictIds = LEVELS.filter((l) => l.strictCuts).map((l) => l.id);
-    expect(strictIds).toEqual([14, 19, 24, 29, 34, 39, 44, 49, 51, 52, 53, 54, 56, 57, 58, 59]);
+    expect(strictIds).toEqual([14, 19, 24, 29, 34, 39, 44, 49, 51, 52, 53, 54, 56, 57, 58, 59, 61, 62, 63, 64, 65]);
   });
 
-  it('passes StabilityValidator on ALL 60 levels (180 idle ticks, 0 overlaps, 0 Iron Law violations)', () => {
+  it('passes StabilityValidator on ALL 65 levels (180 idle ticks, 0 overlaps, 0 Iron Law violations)', () => {
     const results = StabilityValidator.validateAll(LEVELS);
-    expect(results.length).toBe(60);
+    expect(results.length).toBe(65);
     for (const r of results) {
       expect(r.ironLawViolations, `Lv.${r.levelId} violations`).toEqual([]);
       expect(r.passed, `Lv.${r.levelId} failed stability`).toBe(true);
     }
   });
 
-  it('passes First-Frame Silhouette Anti-Repetition Gate across ALL 60 levels (0 conflicts)', () => {
+  it('passes First-Frame Silhouette Anti-Repetition Gate across ALL 65 levels (0 conflicts)', () => {
     const conflicts = StabilityValidator.validateCampaignDiversity(LEVELS, 3, 0.72);
     expect(conflicts).toEqual([]);
   });
 
-  it('proves ALL 60/60 levels are 100% solvable with ZERO tools within maxCuts', () => {
-    for (let lid = 1; lid <= 60; lid++) {
+  it('proves ALL 65/65 levels are 100% solvable with ZERO tools within maxCuts', () => {
+    for (let lid = 1; lid <= 65; lid++) {
       const lv = LEVELS.find((l) => l.id === lid)!;
       const cuts = ALL_50_SOLUTIONS[lid];
       expect(cuts, `Missing solution for Lv.${lid}`).toBeDefined();
@@ -351,6 +413,38 @@ describe('Slice Craft Core Physics & 60-Level Zero-Duplicate Campaign Playabilit
       const res = runCampaignSolution(lv, cuts, lid >= 50 || lv.juicyRelease ? 520 : 420);
       expect(res.hazardShredded, `Lv.${lid} shredded hazard`).toBe(false);
       expect(res.won, `Lv.${lid} failed to win (pct=${res.pct.toFixed(1)}%)`).toBe(true);
+    }
+  });
+
+  it('proves Ch.7 Precision Sieve & Giant Fruit Dicing levels (Lv.61-65) ALL FAIL lazy 2-cut attempts (< 40%)', () => {
+    const lazy2Cuts: Record<number, CutAction[]> = {
+      61: [
+        { a: { x: 60, y: 110 }, b: { x: 360, y: 420 }, waitAfter: 50 },
+        { a: { x: 360, y: 110 }, b: { x: 60, y: 420 } },
+      ],
+      62: [
+        { a: { x: 104, y: 120 }, b: { x: 104, y: 390 }, waitAfter: 50 },
+        { a: { x: 318, y: 140 }, b: { x: 318, y: 390 } },
+      ],
+      63: [
+        { a: { x: 122, y: 80 }, b: { x: 122, y: 285 }, waitAfter: 50 },
+        { a: { x: 298, y: 80 }, b: { x: 298, y: 285 } },
+      ],
+      64: [
+        { a: { x: 296, y: 100 }, b: { x: 296, y: 285 }, waitAfter: 50 },
+        { a: { x: 112, y: 325 }, b: { x: 112, y: 505 } },
+      ],
+      65: [
+        { a: { x: 210, y: 80 }, b: { x: 210, y: 275 }, waitAfter: 50 },
+        { a: { x: 120, y: 174 }, b: { x: 300, y: 174 } },
+      ],
+    };
+    for (const [idStr, cuts] of Object.entries(lazy2Cuts)) {
+      const lid = Number(idStr);
+      const lv = LEVELS.find((l) => l.id === lid)!;
+      const res = runCampaignSolution(lv, cuts, 380);
+      expect(res.won, `Lv.${lid} must NOT pass in 2 lazy cuts (got ${res.pct.toFixed(1)}%)`).toBe(false);
+      expect(res.pct, `Lv.${lid} lazy 2-cut pct should stay low`).toBeLessThan(40);
     }
   });
 

@@ -110,7 +110,7 @@ export const DAILY_LOGIN_REWARDS: DailyLoginReward[] = [
   { day: 5, coins: 800, blower: 1, laser: 1, skinId: 'electric_cyan' },
 ];
 
-const MAX_CAMPAIGN_LEVEL = 60;
+const MAX_CAMPAIGN_LEVEL = 65;
 
 export class EconomyManager {
   private state: PlayerSaveData;

@@ -74,11 +74,19 @@ CHAPTER_GUMMY_PALETTES = {
         ["#8338EC", "#E2CFFF"],
         ["#FF006E", "#FFC2DC"],
     ],
+    7: [
+        ["#FF6B2B", "#FFE047"],
+        ["#8CE619", "#E8FFA6"],
+        ["#FF1E8E", "#FFC2E2"],
+        ["#00D4FF", "#C2F5FF"],
+        ["#9B51FF", "#E2CEFF"],
+        ["#FF9F1A", "#FFF0B3"],
+    ],
 }
 
 JUICY_LEVEL_IDS = {4, 10, 15, 20, 25, 30, 35, 40, 45, 50, 55, 60}
-STRICT_CUT_IDS = {14, 19, 24, 29, 34, 39, 44, 49, 51, 52, 53, 54, 56, 57, 58, 59}
-BENCHMARK_IDS = {1, 4, 10, 14, 19, 24, 29, 34, 39, 44, 49, 54, 55, 59, 60}
+STRICT_CUT_IDS = {14, 19, 24, 29, 34, 39, 44, 49, 51, 52, 53, 54, 56, 57, 58, 59, 61, 62, 63, 64, 65}
+BENCHMARK_IDS = {1, 4, 10, 14, 19, 24, 29, 34, 39, 44, 49, 54, 55, 59, 60, 61, 62}
 
 
 # --- Convex Polygon Vertex Helpers ---
@@ -2356,10 +2364,210 @@ def lv_new_60():
     )
 
 
-# 60-Level Hybrid-Casual Sawtooth Pacing Order (Option A):
-# - Ch.1 (1-10): Golden onboarding + Lv.04 & Lv.10 Juicy beats
-# - Ch.2-Ch.6: Every x4 = Mid-Chapter Hard Spike -> x5 = Explosive 24-28 Fruit Juicy Release!
-#              Every x9 = Brutal Hell Trial -> x0 = Explosive 26-34 Fruit Mega Juicy Release!
+# ==============================================================================
+# CHAPTER 7 (Lv.61 - Lv.65): PRECISION SIEVE & GIANT FRUIT DICING (Layout Only)
+# ==============================================================================
+def lv_61():
+    # LV.61 CHECKERBOARD STEPPED SIEVE (隔格阶梯阵 — Image 1 Faithful Blueprint):
+    # Tall containment frame with 10 alternating checkerboard fruits perched on
+    # slim micro-pegs directly above a central horizontal island bar + twin 3-step staircases.
+    walls = [
+        # Tall vertical containment frame
+        {"x": 34, "y": 262, "w": 12, "h": 376, "angleDeg": 0, "friction": 0.02, "role": "hopper_wall"},
+        {"x": 386, "y": 262, "w": 12, "h": 376, "angleDeg": 0, "friction": 0.02, "role": "hopper_wall"},
+        # Central horizontal island bar (Image 1 signature center blocker)
+        {"x": 210, "y": 468, "w": 78, "h": 20, "angleDeg": 0, "friction": 0.02, "role": "pedestal"},
+        # Left 3-step descending staircase (leaves ~62px narrow slot to center bar)
+        {"x": 24, "y": 468, "w": 36, "h": 20, "angleDeg": 0, "friction": 0.02, "role": "pedestal"},
+        {"x": 54, "y": 490, "w": 34, "h": 20, "angleDeg": 0, "friction": 0.02, "role": "pedestal"},
+        {"x": 86, "y": 512, "w": 34, "h": 20, "angleDeg": 0, "friction": 0.02, "role": "pedestal"},
+        # Right 3-step descending staircase (mirrored)
+        {"x": 396, "y": 468, "w": 36, "h": 20, "angleDeg": 0, "friction": 0.02, "role": "pedestal"},
+        {"x": 366, "y": 490, "w": 34, "h": 20, "angleDeg": 0, "friction": 0.02, "role": "pedestal"},
+        {"x": 334, "y": 512, "w": 34, "h": 20, "angleDeg": 0, "friction": 0.02, "role": "pedestal"},
+    ]
+    objs = []
+    # Alternating checkerboard grid (5 cols × 4 rows -> 10 chunky 58px fruits)
+    # Slim 10px micro-ledges keep frame-0 rock-steady while sliced halves immediately tip off!
+    cols_x = [86, 148, 210, 272, 334]
+    rows_y = [176, 254, 332, 410]
+    idx = 0
+    for r, ledge_y in enumerate(rows_y):
+        active_cols = (0, 2, 4) if r % 2 == 0 else (1, 3)
+        for c in active_cols:
+            cx = cols_x[c]
+            walls.append({
+                "x": cx, "y": ledge_y, "w": 10, "h": 8,
+                "angleDeg": 0, "friction": 0.05, "role": "pedestal",
+            })
+            objs.append(
+                make_fruit(f"cb61_{r}_{c}", cx, ledge_y - 34.5, d=58, color_idx=idx, friction=0.03)
+            )
+            idx += 1
+
+    return make_level_shell(
+        61, "隔格阶梯阵", "Checkerboard Stepped Sieve", "hard", "precision_trim", 12,
+        "隔格水果与阶梯窄缝相扣，分层切碎再疏导",
+        "Dice the alternating fruit grid to clear the stepped slots.",
+        strict_cuts=True,
+        static_walls=walls,
+        objects=objs,
+    )
+
+
+def lv_62():
+    # LV.62 GIANT FRUIT CHEVRON FUNNEL (巨果尖顶漏斗 — Image 2 Good Slice Blueprint):
+    # Colossal 168x184 fruit cradled left-of-apex + 128x128 companion right-of-apex,
+    # wedged above a central chevron (^) blocker and thick angled V-funnel with ~78px throat.
+    walls = [
+        # Clean outer containment walls
+        {"x": 8, "y": 292, "w": 16, "h": 480, "angleDeg": 0, "friction": 0.02, "role": "hopper_wall"},
+        {"x": 412, "y": 292, "w": 16, "h": 480, "angleDeg": 0, "friction": 0.02, "role": "hopper_wall"},
+        # Central chevron (^) blocker arms (Image 2 signature chevron)
+        {"x": 168, "y": 356, "w": 108, "h": 22, "angleDeg": -42, "friction": 0.02, "role": "ramp"},
+        {"x": 252, "y": 356, "w": 108, "h": 22, "angleDeg": 42, "friction": 0.02, "role": "ramp"},
+        # Thick angled lower V-funnel walls leaving ~76px channels & ~82px center mouth
+        {"x": 64, "y": 488, "w": 236, "h": 26, "angleDeg": 42, "friction": 0.02, "role": "funnel"},
+        {"x": 356, "y": 488, "w": 236, "h": 26, "angleDeg": -42, "friction": 0.02, "role": "funnel"},
+    ]
+    objs = [
+        # Giant left fruit (168x184 convex 12-gon)
+        make_obj(
+            "giant62_L", 104, 248, 168, 184, otype="sliceable", shape="polygon",
+            vertices=poly_round(168, 184, 12), color_idx=0, friction=0.04,
+        ),
+        # Companion right large fruit (128x128)
+        make_fruit("giant62_R", 318, 274, d=128, color_idx=1, friction=0.04),
+    ]
+    return make_level_shell(
+        62, "巨果尖顶漏斗", "Giant Fruit Chevron Funnel", "hard", "precision_trim", 12,
+        "巨型大果卡在尖顶与窄口上方，切得够碎才能落下",
+        "Dice the giant fruits fine enough to pass the chevron & narrow mouth.",
+        strict_cuts=True,
+        static_walls=walls,
+        pegs=[{"x": 210, "y": 320, "r": 12}],
+        objects=objs,
+    )
+
+
+def lv_63():
+    # LV.63 TWIN MEGA-FRUITS & STAGGERED PEG SIEVE (双巨果钉网筛 — Good Slice Classic):
+    # Two 144px mega-fruits stacked above a 3-tier staggered peg & diamond-splitter sieve.
+    walls = [
+        {"x": 12, "y": 322, "w": 16, "h": 520, "angleDeg": 0, "friction": 0.02, "role": "hopper_wall"},
+        {"x": 408, "y": 322, "w": 16, "h": 520, "angleDeg": 0, "friction": 0.02, "role": "hopper_wall"},
+        # Upper corner bevels so outer chunks bounce cleanly inward into the peg sieve
+        {"x": 28, "y": 276, "w": 42, "h": 16, "angleDeg": 42, "friction": 0.02, "role": "ramp"},
+        {"x": 392, "y": 276, "w": 42, "h": 16, "angleDeg": -42, "friction": 0.02, "role": "ramp"},
+        # Mid-tier outer deflectors
+        {"x": 32, "y": 384, "w": 48, "h": 16, "angleDeg": 38, "friction": 0.02, "role": "ramp"},
+        {"x": 388, "y": 384, "w": 48, "h": 16, "angleDeg": -38, "friction": 0.02, "role": "ramp"},
+        # Tier 3 central splitter chevron
+        {"x": 196, "y": 490, "w": 40, "h": 16, "angleDeg": -44, "friction": 0.02, "role": "ramp"},
+        {"x": 224, "y": 490, "w": 40, "h": 16, "angleDeg": 44, "friction": 0.02, "role": "ramp"},
+        # Tier 3 outer chute walls (~88px twin lower exits)
+        {"x": 46, "y": 512, "w": 112, "h": 18, "angleDeg": 38, "friction": 0.02, "role": "funnel"},
+        {"x": 374, "y": 512, "w": 112, "h": 18, "angleDeg": -38, "friction": 0.02, "role": "funnel"},
+    ]
+    pegs = [
+        # Tier 1 peg bar (3 pegs -> ~84px gaps vs 144px mega-fruits)
+        {"x": 110, "y": 276, "r": 11},
+        {"x": 210, "y": 276, "r": 11},
+        {"x": 310, "y": 276, "r": 11},
+        # Tier 2 offset peg bar (2 pegs)
+        {"x": 152, "y": 384, "r": 11},
+        {"x": 268, "y": 384, "r": 11},
+        # Tier 3 splitter cap
+        {"x": 210, "y": 474, "r": 8},
+    ]
+    objs = [
+        make_fruit("mega63_L", 122, 178, d=144, color_idx=2, friction=0.03),
+        make_fruit("mega63_R", 298, 178, d=144, color_idx=3, friction=0.03),
+    ]
+    return make_level_shell(
+        63, "双巨果钉网筛", "Twin Mega-Fruit Peg Sieve", "hard", "precision_trim", 12,
+        "三层错位钉网层层拦截，切细果块逐级过筛",
+        "Dice twin mega-fruits through three staggered peg sieves.",
+        strict_cuts=True,
+        static_walls=walls,
+        pegs=pegs,
+        objects=objs,
+    )
+
+
+def lv_64():
+    # LV.64 ZIGZAG STAGGERED-SLOT MONOLITH (错层蛇形切块 — Slice Shapes Classic):
+    # Three steep 24° zigzag ramps with 112px right/left slots vs 188px & 172px oversized monoliths.
+    walls = [
+        {"x": 16, "y": 324, "w": 16, "h": 540, "angleDeg": 0, "friction": 0.02, "role": "hopper_wall"},
+        {"x": 404, "y": 324, "w": 16, "h": 540, "angleDeg": 0, "friction": 0.02, "role": "hopper_wall"},
+        # Floor 1: 24° ramp sloping right, tip at (284, 240) -> 112px right slot & generous vertical drop!
+        {"x": 156, "y": 182, "w": 280, "h": 18, "angleDeg": 24, "friction": 0.02, "role": "ramp"},
+        # Floor 2: -24° ramp sloping left, tip at (136, 456) -> 112px left slot!
+        {"x": 264, "y": 398, "w": 280, "h": 18, "angleDeg": -24, "friction": 0.02, "role": "ramp"},
+        # Floor 3: twin 28° funnel walls leaving ~94px center mouth
+        {"x": 74, "y": 544, "w": 168, "h": 18, "angleDeg": 28, "friction": 0.02, "role": "funnel"},
+        {"x": 346, "y": 544, "w": 168, "h": 18, "angleDeg": -28, "friction": 0.02, "role": "funnel"},
+    ]
+    objs = [
+        # Giant monolith wedged squarely across Floor 1 right end & right wall (188x88 > 112px slot!)
+        make_slab("mono64_top", 295.5, 186, 188, 88, angle_deg=24, color_idx=0, friction=0.03, otype="sliceable"),
+        # Second giant monolith wedged on Floor 2 left end & left wall (172x84 > 112px slot!)
+        make_slab("mono64_mid", 112, 416, 172, 84, angle_deg=-24, color_idx=2, friction=0.03, otype="sliceable"),
+    ]
+    return make_level_shell(
+        64, "错层蛇形切块", "Zigzag Slot Monolith", "hard", "precision_trim", 12,
+        "三层蛇形错口卡住大块，斜切拆碎防止搭桥卡死",
+        "Slice diagonally so chunks clear all three zigzag narrow slots.",
+        strict_cuts=True,
+        static_walls=walls,
+        objects=objs,
+    )
+
+
+def lv_65():
+    # LV.65 MILLSTONE & ALTERNATING FRUIT SIEVE (磨盘窄口果阵):
+    # Giant 148px center fruit + 4 alternating flanking fruits above a rotating millstone
+    # and twin narrow 72px lower exits split by a central peg.
+    walls = [
+        {"x": 14, "y": 318, "w": 16, "h": 510, "angleDeg": 0, "friction": 0.02, "role": "hopper_wall"},
+        {"x": 406, "y": 318, "w": 16, "h": 510, "angleDeg": 0, "friction": 0.02, "role": "hopper_wall"},
+        # Upper hourglass shoulders leaving ~78px center throat (148px giant fruit cannot pass!)
+        {"x": 92, "y": 248, "w": 152, "h": 20, "angleDeg": 24, "friction": 0.02, "role": "ramp"},
+        {"x": 328, "y": 248, "w": 152, "h": 20, "angleDeg": -24, "friction": 0.02, "role": "ramp"},
+        # Slim 10px micro-ledges for the 4 alternating flanking fruits
+        {"x": 68, "y": 176, "w": 10, "h": 8, "angleDeg": 0, "friction": 0.05, "role": "pedestal"},
+        {"x": 352, "y": 176, "w": 10, "h": 8, "angleDeg": 0, "friction": 0.05, "role": "pedestal"},
+        {"x": 68, "y": 382, "w": 10, "h": 8, "angleDeg": 0, "friction": 0.05, "role": "pedestal"},
+        {"x": 352, "y": 382, "w": 10, "h": 8, "angleDeg": 0, "friction": 0.05, "role": "pedestal"},
+        # Lower steep V-chute walls (~72px twin exits around central peg)
+        {"x": 62, "y": 512, "w": 138, "h": 20, "angleDeg": 36, "friction": 0.02, "role": "funnel"},
+        {"x": 358, "y": 512, "w": 138, "h": 20, "angleDeg": -36, "friction": 0.02, "role": "funnel"},
+    ]
+    objs = [
+        make_fruit("mill65_giant", 210, 174, d=148, color_idx=0, friction=0.03),
+        make_fruit("mill65_UL", 68, 141, d=56, color_idx=1, friction=0.03),
+        make_fruit("mill65_UR", 352, 141, d=56, color_idx=2, friction=0.03),
+        make_fruit("mill65_ML", 68, 347, d=56, color_idx=3, friction=0.03),
+        make_fruit("mill65_MR", 352, 347, d=56, color_idx=4, friction=0.03),
+    ]
+    return make_level_shell(
+        65, "磨盘窄口果阵", "Millstone Fruit Sieve", "hard", "precision_trim", 12,
+        "巨果与侧翼果阵居于磨盘之上，细切分流过双窄口",
+        "Dice the giant & flanking fruits through the millstone & twin exits.",
+        strict_cuts=True,
+        static_walls=walls,
+        pegs=[{"x": 210, "y": 506, "r": 12}],
+        windmills=[
+            {"id": "wm65_C", "x": 210, "y": 378, "bladeLength": 134, "bladeWidth": 14, "angularSpeed": 1.35, "initialAngleDeg": 12},
+        ],
+        objects=objs,
+    )
+
+
+# 65-Level Campaign Order:
+# - Ch.1-Ch.6 (1-60): Original 60-Level Hybrid-Casual Sawtooth Curve (100% preserved!)
+# - Ch.7 (61-65): Appended Precision Sieve & Giant Fruit Dicing levels (layout-only!)
 BUILDERS = [
     # Chapter 1 (1-10)
     lv_01, lv_02, lv_03, lv_04, lv_05, lv_06, lv_07, lv_08, lv_09, lv_10,
@@ -2373,6 +2581,8 @@ BUILDERS = [
     lv_41, lv_18, lv_28, lv_59, lv_45, lv_46, lv_47, lv_44, lv_54, lv_50,
     # Chapter 6 (51-60): Lv.54 Hard #5 -> Lv.55 Juicy(28) | Lv.59 Hell #5 -> Lv.60 Finale Juicy(34)
     lv_29, lv_39, lv_48, lv_60, lv_new_55, lv_42, lv_49, lv_34, lv_55, lv_new_60,
+    # Chapter 7 (61-65): Appended Good Slice / Slice Shapes Precision Dicing Layouts
+    lv_61, lv_62, lv_63, lv_64, lv_65,
 ]
 
 # Non-spoiler concise hints (<= 18 Zh chars) for Lv.16-60 non-Juicy levels so nothing spoils or ellipsizes
@@ -2522,7 +2732,7 @@ def upgrade_all_levels_to_fruits_and_jellies(lv: dict) -> dict:
 
 
 if __name__ == "__main__":
-    assert len(BUILDERS) == 60
+    assert len(BUILDERS) == 65
     all_levels = [
         upgrade_all_levels_to_fruits_and_jellies(rebind_level(fn(), idx))
         for idx, fn in enumerate(BUILDERS, 1)
@@ -2553,4 +2763,4 @@ if __name__ == "__main__":
     print(f"Strict Cuts ({len(strict_ids)}): {strict_ids}")
     with open("src/levels/levels.json", "w", encoding="utf-8") as f:
         json.dump(all_levels, f, ensure_ascii=False, indent=2)
-    print("Saved 60 zero-duplicate Sawtooth-Curve levels to src/levels/levels.json!")
+    print("Saved 65 zero-duplicate levels (60 Sawtooth + 5 Precision Sieve) to src/levels/levels.json!")

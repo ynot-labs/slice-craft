@@ -72396,5 +72396,2123 @@
     ],
     "juicyRelease": true,
     "benchmark": true
+  },
+  {
+    "id": 61,
+    "chapter": 7,
+    "name": "隔格阶梯阵",
+    "nameEn": "Checkerboard Stepped Sieve",
+    "difficulty": "hard",
+    "archetype": "precision_trim",
+    "maxCuts": 12,
+    "winPercent": 90,
+    "winRule": "percent",
+    "hopperHeight": 0,
+    "isBenchmark": true,
+    "hintText": "隔格水果与阶梯窄缝相扣，分层切碎再疏导",
+    "hintTextEn": "Dice the alternating fruit grid to clear the stepped slots.",
+    "staticWalls": [
+      {
+        "x": 34,
+        "y": 262,
+        "w": 12,
+        "h": 376,
+        "angleDeg": 0,
+        "friction": 0.02,
+        "role": "hopper_wall"
+      },
+      {
+        "x": 386,
+        "y": 262,
+        "w": 12,
+        "h": 376,
+        "angleDeg": 0,
+        "friction": 0.02,
+        "role": "hopper_wall"
+      },
+      {
+        "x": 210,
+        "y": 468,
+        "w": 78,
+        "h": 20,
+        "angleDeg": 0,
+        "friction": 0.02,
+        "role": "pedestal"
+      },
+      {
+        "x": 24,
+        "y": 468,
+        "w": 36,
+        "h": 20,
+        "angleDeg": 0,
+        "friction": 0.02,
+        "role": "pedestal"
+      },
+      {
+        "x": 54,
+        "y": 490,
+        "w": 34,
+        "h": 20,
+        "angleDeg": 0,
+        "friction": 0.02,
+        "role": "pedestal"
+      },
+      {
+        "x": 86,
+        "y": 512,
+        "w": 34,
+        "h": 20,
+        "angleDeg": 0,
+        "friction": 0.02,
+        "role": "pedestal"
+      },
+      {
+        "x": 396,
+        "y": 468,
+        "w": 36,
+        "h": 20,
+        "angleDeg": 0,
+        "friction": 0.02,
+        "role": "pedestal"
+      },
+      {
+        "x": 366,
+        "y": 490,
+        "w": 34,
+        "h": 20,
+        "angleDeg": 0,
+        "friction": 0.02,
+        "role": "pedestal"
+      },
+      {
+        "x": 334,
+        "y": 512,
+        "w": 34,
+        "h": 20,
+        "angleDeg": 0,
+        "friction": 0.02,
+        "role": "pedestal"
+      },
+      {
+        "x": 86,
+        "y": 176,
+        "w": 10,
+        "h": 8,
+        "angleDeg": 0,
+        "friction": 0.05,
+        "role": "pedestal"
+      },
+      {
+        "x": 210,
+        "y": 176,
+        "w": 10,
+        "h": 8,
+        "angleDeg": 0,
+        "friction": 0.05,
+        "role": "pedestal"
+      },
+      {
+        "x": 334,
+        "y": 176,
+        "w": 10,
+        "h": 8,
+        "angleDeg": 0,
+        "friction": 0.05,
+        "role": "pedestal"
+      },
+      {
+        "x": 148,
+        "y": 254,
+        "w": 10,
+        "h": 8,
+        "angleDeg": 0,
+        "friction": 0.05,
+        "role": "pedestal"
+      },
+      {
+        "x": 272,
+        "y": 254,
+        "w": 10,
+        "h": 8,
+        "angleDeg": 0,
+        "friction": 0.05,
+        "role": "pedestal"
+      },
+      {
+        "x": 86,
+        "y": 332,
+        "w": 10,
+        "h": 8,
+        "angleDeg": 0,
+        "friction": 0.05,
+        "role": "pedestal"
+      },
+      {
+        "x": 210,
+        "y": 332,
+        "w": 10,
+        "h": 8,
+        "angleDeg": 0,
+        "friction": 0.05,
+        "role": "pedestal"
+      },
+      {
+        "x": 334,
+        "y": 332,
+        "w": 10,
+        "h": 8,
+        "angleDeg": 0,
+        "friction": 0.05,
+        "role": "pedestal"
+      },
+      {
+        "x": 148,
+        "y": 410,
+        "w": 10,
+        "h": 8,
+        "angleDeg": 0,
+        "friction": 0.05,
+        "role": "pedestal"
+      },
+      {
+        "x": 272,
+        "y": 410,
+        "w": 10,
+        "h": 8,
+        "angleDeg": 0,
+        "friction": 0.05,
+        "role": "pedestal"
+      }
+    ],
+    "steelPlates": [],
+    "glassWalls": [],
+    "pegs": [],
+    "seesaws": [],
+    "windmills": [],
+    "squeezeWalls": [],
+    "ropes": [],
+    "buttons": [],
+    "gates": [],
+    "objects": [
+      {
+        "id": "cb61_0_0",
+        "type": "sliceable",
+        "shape": "polygon",
+        "x": 86,
+        "y": 141.5,
+        "w": 58,
+        "h": 58,
+        "r": null,
+        "angleDeg": 0.0,
+        "density": 0.0022,
+        "friction": 0.03,
+        "restitution": 0.015,
+        "isTarget": true,
+        "theme": "jelly",
+        "layers": [
+          "#00D4FF",
+          "#C2F5FF"
+        ],
+        "vertices": [
+          {
+            "x": 7.51,
+            "y": -29.0
+          },
+          {
+            "x": 20.51,
+            "y": -21.23
+          },
+          {
+            "x": 28.01,
+            "y": -7.77
+          },
+          {
+            "x": 28.01,
+            "y": 7.77
+          },
+          {
+            "x": 20.51,
+            "y": 21.23
+          },
+          {
+            "x": 7.51,
+            "y": 29.0
+          },
+          {
+            "x": -7.51,
+            "y": 29.0
+          },
+          {
+            "x": -20.51,
+            "y": 21.23
+          },
+          {
+            "x": -28.01,
+            "y": 7.77
+          },
+          {
+            "x": -28.01,
+            "y": -7.77
+          },
+          {
+            "x": -20.51,
+            "y": -21.23
+          },
+          {
+            "x": -7.51,
+            "y": -29.0
+          }
+        ],
+        "fruitKind": "jelly"
+      },
+      {
+        "id": "cb61_0_2",
+        "type": "sliceable",
+        "shape": "polygon",
+        "x": 210,
+        "y": 141.5,
+        "w": 58,
+        "h": 58,
+        "r": null,
+        "angleDeg": 0.0,
+        "density": 0.0022,
+        "friction": 0.03,
+        "restitution": 0.015,
+        "isTarget": true,
+        "theme": "watermelon",
+        "layers": [
+          "#FF3B5C",
+          "#22C55E"
+        ],
+        "vertices": [
+          {
+            "x": 7.51,
+            "y": -29.0
+          },
+          {
+            "x": 20.51,
+            "y": -21.23
+          },
+          {
+            "x": 28.01,
+            "y": -7.77
+          },
+          {
+            "x": 28.01,
+            "y": 7.77
+          },
+          {
+            "x": 20.51,
+            "y": 21.23
+          },
+          {
+            "x": 7.51,
+            "y": 29.0
+          },
+          {
+            "x": -7.51,
+            "y": 29.0
+          },
+          {
+            "x": -20.51,
+            "y": 21.23
+          },
+          {
+            "x": -28.01,
+            "y": 7.77
+          },
+          {
+            "x": -28.01,
+            "y": -7.77
+          },
+          {
+            "x": -20.51,
+            "y": -21.23
+          },
+          {
+            "x": -7.51,
+            "y": -29.0
+          }
+        ],
+        "fruitKind": "watermelon"
+      },
+      {
+        "id": "cb61_0_4",
+        "type": "sliceable",
+        "shape": "polygon",
+        "x": 334,
+        "y": 141.5,
+        "w": 58,
+        "h": 58,
+        "r": null,
+        "angleDeg": 0.0,
+        "density": 0.0022,
+        "friction": 0.03,
+        "restitution": 0.015,
+        "isTarget": true,
+        "theme": "macaron",
+        "layers": [
+          "#FF8800",
+          "#FFD480"
+        ],
+        "vertices": [
+          {
+            "x": 7.51,
+            "y": -29.0
+          },
+          {
+            "x": 20.51,
+            "y": -21.23
+          },
+          {
+            "x": 28.01,
+            "y": -7.77
+          },
+          {
+            "x": 28.01,
+            "y": 7.77
+          },
+          {
+            "x": 20.51,
+            "y": 21.23
+          },
+          {
+            "x": 7.51,
+            "y": 29.0
+          },
+          {
+            "x": -7.51,
+            "y": 29.0
+          },
+          {
+            "x": -20.51,
+            "y": 21.23
+          },
+          {
+            "x": -28.01,
+            "y": 7.77
+          },
+          {
+            "x": -28.01,
+            "y": -7.77
+          },
+          {
+            "x": -20.51,
+            "y": -21.23
+          },
+          {
+            "x": -7.51,
+            "y": -29.0
+          }
+        ],
+        "fruitKind": "orange"
+      },
+      {
+        "id": "cb61_1_1",
+        "type": "sliceable",
+        "shape": "polygon",
+        "x": 148,
+        "y": 219.5,
+        "w": 58,
+        "h": 58,
+        "r": null,
+        "angleDeg": 0.0,
+        "density": 0.0022,
+        "friction": 0.03,
+        "restitution": 0.015,
+        "isTarget": true,
+        "theme": "macaron",
+        "layers": [
+          "#FFE047",
+          "#FFF6B8"
+        ],
+        "vertices": [
+          {
+            "x": 7.51,
+            "y": -29.0
+          },
+          {
+            "x": 20.51,
+            "y": -21.23
+          },
+          {
+            "x": 28.01,
+            "y": -7.77
+          },
+          {
+            "x": 28.01,
+            "y": 7.77
+          },
+          {
+            "x": 20.51,
+            "y": 21.23
+          },
+          {
+            "x": 7.51,
+            "y": 29.0
+          },
+          {
+            "x": -7.51,
+            "y": 29.0
+          },
+          {
+            "x": -20.51,
+            "y": 21.23
+          },
+          {
+            "x": -28.01,
+            "y": 7.77
+          },
+          {
+            "x": -28.01,
+            "y": -7.77
+          },
+          {
+            "x": -20.51,
+            "y": -21.23
+          },
+          {
+            "x": -7.51,
+            "y": -29.0
+          }
+        ],
+        "fruitKind": "lemon"
+      },
+      {
+        "id": "cb61_1_3",
+        "type": "sliceable",
+        "shape": "polygon",
+        "x": 272,
+        "y": 219.5,
+        "w": 58,
+        "h": 58,
+        "r": null,
+        "angleDeg": 0.0,
+        "density": 0.0022,
+        "friction": 0.03,
+        "restitution": 0.015,
+        "isTarget": true,
+        "theme": "macaron",
+        "layers": [
+          "#8CE619",
+          "#65A30D"
+        ],
+        "vertices": [
+          {
+            "x": 7.51,
+            "y": -29.0
+          },
+          {
+            "x": 20.51,
+            "y": -21.23
+          },
+          {
+            "x": 28.01,
+            "y": -7.77
+          },
+          {
+            "x": 28.01,
+            "y": 7.77
+          },
+          {
+            "x": 20.51,
+            "y": 21.23
+          },
+          {
+            "x": 7.51,
+            "y": 29.0
+          },
+          {
+            "x": -7.51,
+            "y": 29.0
+          },
+          {
+            "x": -20.51,
+            "y": 21.23
+          },
+          {
+            "x": -28.01,
+            "y": 7.77
+          },
+          {
+            "x": -28.01,
+            "y": -7.77
+          },
+          {
+            "x": -20.51,
+            "y": -21.23
+          },
+          {
+            "x": -7.51,
+            "y": -29.0
+          }
+        ],
+        "fruitKind": "kiwi"
+      },
+      {
+        "id": "cb61_2_0",
+        "type": "sliceable",
+        "shape": "polygon",
+        "x": 86,
+        "y": 297.5,
+        "w": 58,
+        "h": 58,
+        "r": null,
+        "angleDeg": 0.0,
+        "density": 0.0022,
+        "friction": 0.03,
+        "restitution": 0.015,
+        "isTarget": true,
+        "theme": "macaron",
+        "layers": [
+          "#FF1E8E",
+          "#FFF5FA"
+        ],
+        "vertices": [
+          {
+            "x": 7.51,
+            "y": -29.0
+          },
+          {
+            "x": 20.51,
+            "y": -21.23
+          },
+          {
+            "x": 28.01,
+            "y": -7.77
+          },
+          {
+            "x": 28.01,
+            "y": 7.77
+          },
+          {
+            "x": 20.51,
+            "y": 21.23
+          },
+          {
+            "x": 7.51,
+            "y": 29.0
+          },
+          {
+            "x": -7.51,
+            "y": 29.0
+          },
+          {
+            "x": -20.51,
+            "y": 21.23
+          },
+          {
+            "x": -28.01,
+            "y": 7.77
+          },
+          {
+            "x": -28.01,
+            "y": -7.77
+          },
+          {
+            "x": -20.51,
+            "y": -21.23
+          },
+          {
+            "x": -7.51,
+            "y": -29.0
+          }
+        ],
+        "fruitKind": "dragonfruit"
+      },
+      {
+        "id": "cb61_2_2",
+        "type": "sliceable",
+        "shape": "polygon",
+        "x": 210,
+        "y": 297.5,
+        "w": 58,
+        "h": 58,
+        "r": null,
+        "angleDeg": 0.0,
+        "density": 0.0022,
+        "friction": 0.03,
+        "restitution": 0.015,
+        "isTarget": true,
+        "theme": "jelly",
+        "layers": [
+          "#8CE619",
+          "#E8FFA6"
+        ],
+        "vertices": [
+          {
+            "x": 7.51,
+            "y": -29.0
+          },
+          {
+            "x": 20.51,
+            "y": -21.23
+          },
+          {
+            "x": 28.01,
+            "y": -7.77
+          },
+          {
+            "x": 28.01,
+            "y": 7.77
+          },
+          {
+            "x": 20.51,
+            "y": 21.23
+          },
+          {
+            "x": 7.51,
+            "y": 29.0
+          },
+          {
+            "x": -7.51,
+            "y": 29.0
+          },
+          {
+            "x": -20.51,
+            "y": 21.23
+          },
+          {
+            "x": -28.01,
+            "y": 7.77
+          },
+          {
+            "x": -28.01,
+            "y": -7.77
+          },
+          {
+            "x": -20.51,
+            "y": -21.23
+          },
+          {
+            "x": -7.51,
+            "y": -29.0
+          }
+        ],
+        "fruitKind": "berry"
+      },
+      {
+        "id": "cb61_2_4",
+        "type": "sliceable",
+        "shape": "polygon",
+        "x": 334,
+        "y": 297.5,
+        "w": 58,
+        "h": 58,
+        "r": null,
+        "angleDeg": 0.0,
+        "density": 0.0022,
+        "friction": 0.03,
+        "restitution": 0.015,
+        "isTarget": true,
+        "theme": "jelly",
+        "layers": [
+          "#9B51FF",
+          "#E2CEFF"
+        ],
+        "vertices": [
+          {
+            "x": 7.51,
+            "y": -29.0
+          },
+          {
+            "x": 20.51,
+            "y": -21.23
+          },
+          {
+            "x": 28.01,
+            "y": -7.77
+          },
+          {
+            "x": 28.01,
+            "y": 7.77
+          },
+          {
+            "x": 20.51,
+            "y": 21.23
+          },
+          {
+            "x": 7.51,
+            "y": 29.0
+          },
+          {
+            "x": -7.51,
+            "y": 29.0
+          },
+          {
+            "x": -20.51,
+            "y": 21.23
+          },
+          {
+            "x": -28.01,
+            "y": 7.77
+          },
+          {
+            "x": -28.01,
+            "y": -7.77
+          },
+          {
+            "x": -20.51,
+            "y": -21.23
+          },
+          {
+            "x": -7.51,
+            "y": -29.0
+          }
+        ],
+        "fruitKind": "jelly"
+      },
+      {
+        "id": "cb61_3_1",
+        "type": "sliceable",
+        "shape": "polygon",
+        "x": 148,
+        "y": 375.5,
+        "w": 58,
+        "h": 58,
+        "r": null,
+        "angleDeg": 0.0,
+        "density": 0.0022,
+        "friction": 0.03,
+        "restitution": 0.015,
+        "isTarget": true,
+        "theme": "watermelon",
+        "layers": [
+          "#FF3B5C",
+          "#22C55E"
+        ],
+        "vertices": [
+          {
+            "x": 7.51,
+            "y": -29.0
+          },
+          {
+            "x": 20.51,
+            "y": -21.23
+          },
+          {
+            "x": 28.01,
+            "y": -7.77
+          },
+          {
+            "x": 28.01,
+            "y": 7.77
+          },
+          {
+            "x": 20.51,
+            "y": 21.23
+          },
+          {
+            "x": 7.51,
+            "y": 29.0
+          },
+          {
+            "x": -7.51,
+            "y": 29.0
+          },
+          {
+            "x": -20.51,
+            "y": 21.23
+          },
+          {
+            "x": -28.01,
+            "y": 7.77
+          },
+          {
+            "x": -28.01,
+            "y": -7.77
+          },
+          {
+            "x": -20.51,
+            "y": -21.23
+          },
+          {
+            "x": -7.51,
+            "y": -29.0
+          }
+        ],
+        "fruitKind": "watermelon"
+      },
+      {
+        "id": "cb61_3_3",
+        "type": "sliceable",
+        "shape": "polygon",
+        "x": 272,
+        "y": 375.5,
+        "w": 58,
+        "h": 58,
+        "r": null,
+        "angleDeg": 0.0,
+        "density": 0.0022,
+        "friction": 0.03,
+        "restitution": 0.015,
+        "isTarget": true,
+        "theme": "macaron",
+        "layers": [
+          "#FF8800",
+          "#FFD480"
+        ],
+        "vertices": [
+          {
+            "x": 7.51,
+            "y": -29.0
+          },
+          {
+            "x": 20.51,
+            "y": -21.23
+          },
+          {
+            "x": 28.01,
+            "y": -7.77
+          },
+          {
+            "x": 28.01,
+            "y": 7.77
+          },
+          {
+            "x": 20.51,
+            "y": 21.23
+          },
+          {
+            "x": 7.51,
+            "y": 29.0
+          },
+          {
+            "x": -7.51,
+            "y": 29.0
+          },
+          {
+            "x": -20.51,
+            "y": 21.23
+          },
+          {
+            "x": -28.01,
+            "y": 7.77
+          },
+          {
+            "x": -28.01,
+            "y": -7.77
+          },
+          {
+            "x": -20.51,
+            "y": -21.23
+          },
+          {
+            "x": -7.51,
+            "y": -29.0
+          }
+        ],
+        "fruitKind": "orange"
+      }
+    ],
+    "strictCuts": true,
+    "benchmark": true
+  },
+  {
+    "id": 62,
+    "chapter": 7,
+    "name": "巨果尖顶漏斗",
+    "nameEn": "Giant Fruit Chevron Funnel",
+    "difficulty": "hard",
+    "archetype": "precision_trim",
+    "maxCuts": 12,
+    "winPercent": 90,
+    "winRule": "percent",
+    "hopperHeight": 0,
+    "isBenchmark": true,
+    "hintText": "巨型大果卡在尖顶与窄口上方，切得够碎才能落下",
+    "hintTextEn": "Dice the giant fruits fine enough to pass the chevron & narrow mouth.",
+    "staticWalls": [
+      {
+        "x": 8,
+        "y": 292,
+        "w": 16,
+        "h": 480,
+        "angleDeg": 0,
+        "friction": 0.02,
+        "role": "hopper_wall"
+      },
+      {
+        "x": 412,
+        "y": 292,
+        "w": 16,
+        "h": 480,
+        "angleDeg": 0,
+        "friction": 0.02,
+        "role": "hopper_wall"
+      },
+      {
+        "x": 168,
+        "y": 356,
+        "w": 108,
+        "h": 22,
+        "angleDeg": -42,
+        "friction": 0.02,
+        "role": "ramp"
+      },
+      {
+        "x": 252,
+        "y": 356,
+        "w": 108,
+        "h": 22,
+        "angleDeg": 42,
+        "friction": 0.02,
+        "role": "ramp"
+      },
+      {
+        "x": 64,
+        "y": 488,
+        "w": 236,
+        "h": 26,
+        "angleDeg": 42,
+        "friction": 0.02,
+        "role": "funnel"
+      },
+      {
+        "x": 356,
+        "y": 488,
+        "w": 236,
+        "h": 26,
+        "angleDeg": -42,
+        "friction": 0.02,
+        "role": "funnel"
+      }
+    ],
+    "steelPlates": [],
+    "glassWalls": [],
+    "pegs": [
+      {
+        "x": 210,
+        "y": 320,
+        "r": 12
+      }
+    ],
+    "seesaws": [],
+    "windmills": [],
+    "squeezeWalls": [],
+    "ropes": [],
+    "buttons": [],
+    "gates": [],
+    "objects": [
+      {
+        "id": "giant62_L",
+        "type": "sliceable",
+        "shape": "polygon",
+        "x": 104,
+        "y": 248,
+        "w": 168,
+        "h": 184,
+        "r": null,
+        "angleDeg": 0.0,
+        "density": 0.0022,
+        "friction": 0.04,
+        "restitution": 0.015,
+        "isTarget": true,
+        "theme": "macaron",
+        "layers": [
+          "#FFE047",
+          "#FFF6B8"
+        ],
+        "vertices": [
+          {
+            "x": 21.74,
+            "y": -92.0
+          },
+          {
+            "x": 59.4,
+            "y": -67.35
+          },
+          {
+            "x": 81.14,
+            "y": -24.65
+          },
+          {
+            "x": 81.14,
+            "y": 24.65
+          },
+          {
+            "x": 59.4,
+            "y": 67.35
+          },
+          {
+            "x": 21.74,
+            "y": 92.0
+          },
+          {
+            "x": -21.74,
+            "y": 92.0
+          },
+          {
+            "x": -59.4,
+            "y": 67.35
+          },
+          {
+            "x": -81.14,
+            "y": 24.65
+          },
+          {
+            "x": -81.14,
+            "y": -24.65
+          },
+          {
+            "x": -59.4,
+            "y": -67.35
+          },
+          {
+            "x": -21.74,
+            "y": -92.0
+          }
+        ],
+        "fruitKind": "lemon"
+      },
+      {
+        "id": "giant62_R",
+        "type": "sliceable",
+        "shape": "polygon",
+        "x": 318,
+        "y": 274,
+        "w": 128,
+        "h": 128,
+        "r": null,
+        "angleDeg": 0.0,
+        "density": 0.0022,
+        "friction": 0.04,
+        "restitution": 0.015,
+        "isTarget": true,
+        "theme": "macaron",
+        "layers": [
+          "#8CE619",
+          "#65A30D"
+        ],
+        "vertices": [
+          {
+            "x": 16.56,
+            "y": -64.0
+          },
+          {
+            "x": 45.25,
+            "y": -46.85
+          },
+          {
+            "x": 61.82,
+            "y": -17.15
+          },
+          {
+            "x": 61.82,
+            "y": 17.15
+          },
+          {
+            "x": 45.25,
+            "y": 46.85
+          },
+          {
+            "x": 16.56,
+            "y": 64.0
+          },
+          {
+            "x": -16.56,
+            "y": 64.0
+          },
+          {
+            "x": -45.25,
+            "y": 46.85
+          },
+          {
+            "x": -61.82,
+            "y": 17.15
+          },
+          {
+            "x": -61.82,
+            "y": -17.15
+          },
+          {
+            "x": -45.25,
+            "y": -46.85
+          },
+          {
+            "x": -16.56,
+            "y": -64.0
+          }
+        ],
+        "fruitKind": "kiwi"
+      }
+    ],
+    "strictCuts": true,
+    "benchmark": true
+  },
+  {
+    "id": 63,
+    "chapter": 7,
+    "name": "双巨果钉网筛",
+    "nameEn": "Twin Mega-Fruit Peg Sieve",
+    "difficulty": "hard",
+    "archetype": "precision_trim",
+    "maxCuts": 12,
+    "winPercent": 90,
+    "winRule": "percent",
+    "hopperHeight": 0,
+    "isBenchmark": false,
+    "hintText": "三层错位钉网层层拦截，切细果块逐级过筛",
+    "hintTextEn": "Dice twin mega-fruits through three staggered peg sieves.",
+    "staticWalls": [
+      {
+        "x": 12,
+        "y": 322,
+        "w": 16,
+        "h": 520,
+        "angleDeg": 0,
+        "friction": 0.02,
+        "role": "hopper_wall"
+      },
+      {
+        "x": 408,
+        "y": 322,
+        "w": 16,
+        "h": 520,
+        "angleDeg": 0,
+        "friction": 0.02,
+        "role": "hopper_wall"
+      },
+      {
+        "x": 28,
+        "y": 276,
+        "w": 42,
+        "h": 16,
+        "angleDeg": 42,
+        "friction": 0.02,
+        "role": "ramp"
+      },
+      {
+        "x": 392,
+        "y": 276,
+        "w": 42,
+        "h": 16,
+        "angleDeg": -42,
+        "friction": 0.02,
+        "role": "ramp"
+      },
+      {
+        "x": 32,
+        "y": 384,
+        "w": 48,
+        "h": 16,
+        "angleDeg": 38,
+        "friction": 0.02,
+        "role": "ramp"
+      },
+      {
+        "x": 388,
+        "y": 384,
+        "w": 48,
+        "h": 16,
+        "angleDeg": -38,
+        "friction": 0.02,
+        "role": "ramp"
+      },
+      {
+        "x": 196,
+        "y": 490,
+        "w": 40,
+        "h": 16,
+        "angleDeg": -44,
+        "friction": 0.02,
+        "role": "ramp"
+      },
+      {
+        "x": 224,
+        "y": 490,
+        "w": 40,
+        "h": 16,
+        "angleDeg": 44,
+        "friction": 0.02,
+        "role": "ramp"
+      },
+      {
+        "x": 46,
+        "y": 512,
+        "w": 112,
+        "h": 18,
+        "angleDeg": 38,
+        "friction": 0.02,
+        "role": "funnel"
+      },
+      {
+        "x": 374,
+        "y": 512,
+        "w": 112,
+        "h": 18,
+        "angleDeg": -38,
+        "friction": 0.02,
+        "role": "funnel"
+      }
+    ],
+    "steelPlates": [],
+    "glassWalls": [],
+    "pegs": [
+      {
+        "x": 110,
+        "y": 276,
+        "r": 11
+      },
+      {
+        "x": 210,
+        "y": 276,
+        "r": 11
+      },
+      {
+        "x": 310,
+        "y": 276,
+        "r": 11
+      },
+      {
+        "x": 152,
+        "y": 384,
+        "r": 11
+      },
+      {
+        "x": 268,
+        "y": 384,
+        "r": 11
+      },
+      {
+        "x": 210,
+        "y": 474,
+        "r": 8
+      }
+    ],
+    "seesaws": [],
+    "windmills": [],
+    "squeezeWalls": [],
+    "ropes": [],
+    "buttons": [],
+    "gates": [],
+    "objects": [
+      {
+        "id": "mega63_L",
+        "type": "sliceable",
+        "shape": "polygon",
+        "x": 122,
+        "y": 178,
+        "w": 144,
+        "h": 144,
+        "r": null,
+        "angleDeg": 0.0,
+        "density": 0.0022,
+        "friction": 0.03,
+        "restitution": 0.015,
+        "isTarget": true,
+        "theme": "jelly",
+        "layers": [
+          "#00D4FF",
+          "#C2F5FF"
+        ],
+        "vertices": [
+          {
+            "x": 18.63,
+            "y": -72.0
+          },
+          {
+            "x": 50.91,
+            "y": -52.71
+          },
+          {
+            "x": 69.55,
+            "y": -19.29
+          },
+          {
+            "x": 69.55,
+            "y": 19.29
+          },
+          {
+            "x": 50.91,
+            "y": 52.71
+          },
+          {
+            "x": 18.63,
+            "y": 72.0
+          },
+          {
+            "x": -18.63,
+            "y": 72.0
+          },
+          {
+            "x": -50.91,
+            "y": 52.71
+          },
+          {
+            "x": -69.55,
+            "y": 19.29
+          },
+          {
+            "x": -69.55,
+            "y": -19.29
+          },
+          {
+            "x": -50.91,
+            "y": -52.71
+          },
+          {
+            "x": -18.63,
+            "y": -72.0
+          }
+        ],
+        "fruitKind": "berry"
+      },
+      {
+        "id": "mega63_R",
+        "type": "sliceable",
+        "shape": "polygon",
+        "x": 298,
+        "y": 178,
+        "w": 144,
+        "h": 144,
+        "r": null,
+        "angleDeg": 0.0,
+        "density": 0.0022,
+        "friction": 0.03,
+        "restitution": 0.015,
+        "isTarget": true,
+        "theme": "jelly",
+        "layers": [
+          "#FF6B2B",
+          "#FFE047"
+        ],
+        "vertices": [
+          {
+            "x": 18.63,
+            "y": -72.0
+          },
+          {
+            "x": 50.91,
+            "y": -52.71
+          },
+          {
+            "x": 69.55,
+            "y": -19.29
+          },
+          {
+            "x": 69.55,
+            "y": 19.29
+          },
+          {
+            "x": 50.91,
+            "y": 52.71
+          },
+          {
+            "x": 18.63,
+            "y": 72.0
+          },
+          {
+            "x": -18.63,
+            "y": 72.0
+          },
+          {
+            "x": -50.91,
+            "y": 52.71
+          },
+          {
+            "x": -69.55,
+            "y": 19.29
+          },
+          {
+            "x": -69.55,
+            "y": -19.29
+          },
+          {
+            "x": -50.91,
+            "y": -52.71
+          },
+          {
+            "x": -18.63,
+            "y": -72.0
+          }
+        ],
+        "fruitKind": "jelly"
+      }
+    ],
+    "strictCuts": true
+  },
+  {
+    "id": 64,
+    "chapter": 7,
+    "name": "错层蛇形切块",
+    "nameEn": "Zigzag Slot Monolith",
+    "difficulty": "hard",
+    "archetype": "precision_trim",
+    "maxCuts": 12,
+    "winPercent": 90,
+    "winRule": "percent",
+    "hopperHeight": 0,
+    "isBenchmark": false,
+    "hintText": "三层蛇形错口卡住大块，斜切拆碎防止搭桥卡死",
+    "hintTextEn": "Slice diagonally so chunks clear all three zigzag narrow slots.",
+    "staticWalls": [
+      {
+        "x": 16,
+        "y": 324,
+        "w": 16,
+        "h": 540,
+        "angleDeg": 0,
+        "friction": 0.02,
+        "role": "hopper_wall"
+      },
+      {
+        "x": 404,
+        "y": 324,
+        "w": 16,
+        "h": 540,
+        "angleDeg": 0,
+        "friction": 0.02,
+        "role": "hopper_wall"
+      },
+      {
+        "x": 156,
+        "y": 182,
+        "w": 280,
+        "h": 18,
+        "angleDeg": 24,
+        "friction": 0.02,
+        "role": "ramp"
+      },
+      {
+        "x": 264,
+        "y": 398,
+        "w": 280,
+        "h": 18,
+        "angleDeg": -24,
+        "friction": 0.02,
+        "role": "ramp"
+      },
+      {
+        "x": 74,
+        "y": 544,
+        "w": 168,
+        "h": 18,
+        "angleDeg": 28,
+        "friction": 0.02,
+        "role": "funnel"
+      },
+      {
+        "x": 346,
+        "y": 544,
+        "w": 168,
+        "h": 18,
+        "angleDeg": -28,
+        "friction": 0.02,
+        "role": "funnel"
+      }
+    ],
+    "steelPlates": [],
+    "glassWalls": [],
+    "pegs": [],
+    "seesaws": [],
+    "windmills": [],
+    "squeezeWalls": [],
+    "ropes": [],
+    "buttons": [],
+    "gates": [],
+    "objects": [
+      {
+        "id": "mono64_top",
+        "type": "sliceable",
+        "shape": "polygon",
+        "x": 295.5,
+        "y": 186,
+        "w": 188,
+        "h": 88,
+        "r": null,
+        "angleDeg": 24,
+        "density": 0.0022,
+        "friction": 0.03,
+        "restitution": 0.015,
+        "isTarget": true,
+        "theme": "cake",
+        "layers": [
+          "#9B51FF",
+          "#E2CEFF"
+        ],
+        "vertices": [
+          {
+            "x": -86.0,
+            "y": -44.0
+          },
+          {
+            "x": 86.0,
+            "y": -44.0
+          },
+          {
+            "x": 94.0,
+            "y": -36.0
+          },
+          {
+            "x": 94.0,
+            "y": 36.0
+          },
+          {
+            "x": 86.0,
+            "y": 44.0
+          },
+          {
+            "x": -86.0,
+            "y": 44.0
+          },
+          {
+            "x": -94.0,
+            "y": 36.0
+          },
+          {
+            "x": -94.0,
+            "y": -36.0
+          }
+        ],
+        "fruitKind": "cake"
+      },
+      {
+        "id": "mono64_mid",
+        "type": "sliceable",
+        "shape": "polygon",
+        "x": 112,
+        "y": 416,
+        "w": 172,
+        "h": 84,
+        "r": null,
+        "angleDeg": -24,
+        "density": 0.0022,
+        "friction": 0.03,
+        "restitution": 0.015,
+        "isTarget": true,
+        "theme": "cake",
+        "layers": [
+          "#FF9F1A",
+          "#FFF0B3"
+        ],
+        "vertices": [
+          {
+            "x": -78.0,
+            "y": -42.0
+          },
+          {
+            "x": 78.0,
+            "y": -42.0
+          },
+          {
+            "x": 86.0,
+            "y": -34.0
+          },
+          {
+            "x": 86.0,
+            "y": 34.0
+          },
+          {
+            "x": 78.0,
+            "y": 42.0
+          },
+          {
+            "x": -78.0,
+            "y": 42.0
+          },
+          {
+            "x": -86.0,
+            "y": 34.0
+          },
+          {
+            "x": -86.0,
+            "y": -34.0
+          }
+        ],
+        "fruitKind": "cake"
+      }
+    ],
+    "strictCuts": true
+  },
+  {
+    "id": 65,
+    "chapter": 7,
+    "name": "磨盘窄口果阵",
+    "nameEn": "Millstone Fruit Sieve",
+    "difficulty": "hard",
+    "archetype": "precision_trim",
+    "maxCuts": 12,
+    "winPercent": 90,
+    "winRule": "percent",
+    "hopperHeight": 0,
+    "isBenchmark": false,
+    "hintText": "巨果与侧翼果阵居于磨盘之上，细切分流过双窄口",
+    "hintTextEn": "Dice the giant & flanking fruits through the millstone & twin exits.",
+    "staticWalls": [
+      {
+        "x": 14,
+        "y": 318,
+        "w": 16,
+        "h": 510,
+        "angleDeg": 0,
+        "friction": 0.02,
+        "role": "hopper_wall"
+      },
+      {
+        "x": 406,
+        "y": 318,
+        "w": 16,
+        "h": 510,
+        "angleDeg": 0,
+        "friction": 0.02,
+        "role": "hopper_wall"
+      },
+      {
+        "x": 92,
+        "y": 248,
+        "w": 152,
+        "h": 20,
+        "angleDeg": 24,
+        "friction": 0.02,
+        "role": "ramp"
+      },
+      {
+        "x": 328,
+        "y": 248,
+        "w": 152,
+        "h": 20,
+        "angleDeg": -24,
+        "friction": 0.02,
+        "role": "ramp"
+      },
+      {
+        "x": 68,
+        "y": 176,
+        "w": 10,
+        "h": 8,
+        "angleDeg": 0,
+        "friction": 0.05,
+        "role": "pedestal"
+      },
+      {
+        "x": 352,
+        "y": 176,
+        "w": 10,
+        "h": 8,
+        "angleDeg": 0,
+        "friction": 0.05,
+        "role": "pedestal"
+      },
+      {
+        "x": 68,
+        "y": 382,
+        "w": 10,
+        "h": 8,
+        "angleDeg": 0,
+        "friction": 0.05,
+        "role": "pedestal"
+      },
+      {
+        "x": 352,
+        "y": 382,
+        "w": 10,
+        "h": 8,
+        "angleDeg": 0,
+        "friction": 0.05,
+        "role": "pedestal"
+      },
+      {
+        "x": 62,
+        "y": 512,
+        "w": 138,
+        "h": 20,
+        "angleDeg": 36,
+        "friction": 0.02,
+        "role": "funnel"
+      },
+      {
+        "x": 358,
+        "y": 512,
+        "w": 138,
+        "h": 20,
+        "angleDeg": -36,
+        "friction": 0.02,
+        "role": "funnel"
+      }
+    ],
+    "steelPlates": [],
+    "glassWalls": [],
+    "pegs": [
+      {
+        "x": 210,
+        "y": 506,
+        "r": 12
+      }
+    ],
+    "seesaws": [],
+    "windmills": [
+      {
+        "id": "wm65_C",
+        "x": 210,
+        "y": 378,
+        "bladeLength": 134,
+        "bladeWidth": 14,
+        "angularSpeed": 1.35,
+        "initialAngleDeg": 12
+      }
+    ],
+    "squeezeWalls": [],
+    "ropes": [],
+    "buttons": [],
+    "gates": [],
+    "objects": [
+      {
+        "id": "mill65_giant",
+        "type": "sliceable",
+        "shape": "polygon",
+        "x": 210,
+        "y": 174,
+        "w": 148,
+        "h": 148,
+        "r": null,
+        "angleDeg": 0.0,
+        "density": 0.0022,
+        "friction": 0.03,
+        "restitution": 0.015,
+        "isTarget": true,
+        "theme": "macaron",
+        "layers": [
+          "#FF1E8E",
+          "#FFF5FA"
+        ],
+        "vertices": [
+          {
+            "x": 19.15,
+            "y": -74.0
+          },
+          {
+            "x": 52.33,
+            "y": -54.17
+          },
+          {
+            "x": 71.48,
+            "y": -19.83
+          },
+          {
+            "x": 71.48,
+            "y": 19.83
+          },
+          {
+            "x": 52.33,
+            "y": 54.17
+          },
+          {
+            "x": 19.15,
+            "y": 74.0
+          },
+          {
+            "x": -19.15,
+            "y": 74.0
+          },
+          {
+            "x": -52.33,
+            "y": 54.17
+          },
+          {
+            "x": -71.48,
+            "y": 19.83
+          },
+          {
+            "x": -71.48,
+            "y": -19.83
+          },
+          {
+            "x": -52.33,
+            "y": -54.17
+          },
+          {
+            "x": -19.15,
+            "y": -74.0
+          }
+        ],
+        "fruitKind": "dragonfruit"
+      },
+      {
+        "id": "mill65_UL",
+        "type": "sliceable",
+        "shape": "polygon",
+        "x": 68,
+        "y": 141,
+        "w": 56,
+        "h": 56,
+        "r": null,
+        "angleDeg": 0.0,
+        "density": 0.0022,
+        "friction": 0.03,
+        "restitution": 0.015,
+        "isTarget": true,
+        "theme": "jelly",
+        "layers": [
+          "#FF6B2B",
+          "#FFE047"
+        ],
+        "vertices": [
+          {
+            "x": 7.25,
+            "y": -28.0
+          },
+          {
+            "x": 19.8,
+            "y": -20.5
+          },
+          {
+            "x": 27.05,
+            "y": -7.5
+          },
+          {
+            "x": 27.05,
+            "y": 7.5
+          },
+          {
+            "x": 19.8,
+            "y": 20.5
+          },
+          {
+            "x": 7.25,
+            "y": 28.0
+          },
+          {
+            "x": -7.25,
+            "y": 28.0
+          },
+          {
+            "x": -19.8,
+            "y": 20.5
+          },
+          {
+            "x": -27.05,
+            "y": 7.5
+          },
+          {
+            "x": -27.05,
+            "y": -7.5
+          },
+          {
+            "x": -19.8,
+            "y": -20.5
+          },
+          {
+            "x": -7.25,
+            "y": -28.0
+          }
+        ],
+        "fruitKind": "berry"
+      },
+      {
+        "id": "mill65_UR",
+        "type": "sliceable",
+        "shape": "polygon",
+        "x": 352,
+        "y": 141,
+        "w": 56,
+        "h": 56,
+        "r": null,
+        "angleDeg": 0.0,
+        "density": 0.0022,
+        "friction": 0.03,
+        "restitution": 0.015,
+        "isTarget": true,
+        "theme": "jelly",
+        "layers": [
+          "#00D4FF",
+          "#C2F5FF"
+        ],
+        "vertices": [
+          {
+            "x": 7.25,
+            "y": -28.0
+          },
+          {
+            "x": 19.8,
+            "y": -20.5
+          },
+          {
+            "x": 27.05,
+            "y": -7.5
+          },
+          {
+            "x": 27.05,
+            "y": 7.5
+          },
+          {
+            "x": 19.8,
+            "y": 20.5
+          },
+          {
+            "x": 7.25,
+            "y": 28.0
+          },
+          {
+            "x": -7.25,
+            "y": 28.0
+          },
+          {
+            "x": -19.8,
+            "y": 20.5
+          },
+          {
+            "x": -27.05,
+            "y": 7.5
+          },
+          {
+            "x": -27.05,
+            "y": -7.5
+          },
+          {
+            "x": -19.8,
+            "y": -20.5
+          },
+          {
+            "x": -7.25,
+            "y": -28.0
+          }
+        ],
+        "fruitKind": "jelly"
+      },
+      {
+        "id": "mill65_ML",
+        "type": "sliceable",
+        "shape": "polygon",
+        "x": 68,
+        "y": 347,
+        "w": 56,
+        "h": 56,
+        "r": null,
+        "angleDeg": 0.0,
+        "density": 0.0022,
+        "friction": 0.03,
+        "restitution": 0.015,
+        "isTarget": true,
+        "theme": "watermelon",
+        "layers": [
+          "#FF3B5C",
+          "#22C55E"
+        ],
+        "vertices": [
+          {
+            "x": 7.25,
+            "y": -28.0
+          },
+          {
+            "x": 19.8,
+            "y": -20.5
+          },
+          {
+            "x": 27.05,
+            "y": -7.5
+          },
+          {
+            "x": 27.05,
+            "y": 7.5
+          },
+          {
+            "x": 19.8,
+            "y": 20.5
+          },
+          {
+            "x": 7.25,
+            "y": 28.0
+          },
+          {
+            "x": -7.25,
+            "y": 28.0
+          },
+          {
+            "x": -19.8,
+            "y": 20.5
+          },
+          {
+            "x": -27.05,
+            "y": 7.5
+          },
+          {
+            "x": -27.05,
+            "y": -7.5
+          },
+          {
+            "x": -19.8,
+            "y": -20.5
+          },
+          {
+            "x": -7.25,
+            "y": -28.0
+          }
+        ],
+        "fruitKind": "watermelon"
+      },
+      {
+        "id": "mill65_MR",
+        "type": "sliceable",
+        "shape": "polygon",
+        "x": 352,
+        "y": 347,
+        "w": 56,
+        "h": 56,
+        "r": null,
+        "angleDeg": 0.0,
+        "density": 0.0022,
+        "friction": 0.03,
+        "restitution": 0.015,
+        "isTarget": true,
+        "theme": "macaron",
+        "layers": [
+          "#FF8800",
+          "#FFD480"
+        ],
+        "vertices": [
+          {
+            "x": 7.25,
+            "y": -28.0
+          },
+          {
+            "x": 19.8,
+            "y": -20.5
+          },
+          {
+            "x": 27.05,
+            "y": -7.5
+          },
+          {
+            "x": 27.05,
+            "y": 7.5
+          },
+          {
+            "x": 19.8,
+            "y": 20.5
+          },
+          {
+            "x": 7.25,
+            "y": 28.0
+          },
+          {
+            "x": -7.25,
+            "y": 28.0
+          },
+          {
+            "x": -19.8,
+            "y": 20.5
+          },
+          {
+            "x": -27.05,
+            "y": 7.5
+          },
+          {
+            "x": -27.05,
+            "y": -7.5
+          },
+          {
+            "x": -19.8,
+            "y": -20.5
+          },
+          {
+            "x": -7.25,
+            "y": -28.0
+          }
+        ],
+        "fruitKind": "orange"
+      }
+    ],
+    "strictCuts": true
   }
 ]

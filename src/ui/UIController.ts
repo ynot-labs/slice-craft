@@ -796,6 +796,8 @@ export class UIController {
         return i18n.t('chapter5');
       case 6:
         return i18n.t('chapter6');
+      case 7:
+        return i18n.t('chapter7');
       default:
         return i18n.t('chapter1');
     }
@@ -812,7 +814,7 @@ export class UIController {
 
     const ch = this.selectedChapterTab;
     const minId = (ch - 1) * 10 + 1;
-    const maxId = ch * 10;
+    const maxId = Math.min(this.levels.length, ch * 10);
     const chapterLevels = this.levels.filter((lv) => lv.id >= minId && lv.id <= maxId);
     const clearedInCh = chapterLevels.filter((lv) => st.clearedLevels.includes(lv.id)).length;
 
@@ -1460,7 +1462,9 @@ export class UIController {
       { id: 45, labelEn: '5-Pipe Organ Cascade!', labelZh: '五管风琴阶梯落果！' },
       { id: 50, labelEn: 'Lv.50 Master 3-Screen Festival!', labelZh: '50关大师三屏爆汁盛典！' },
       { id: 51, labelEn: 'Ch.6 Master Trial Lab!', labelZh: '第6章 · 匠心试炼场开启！' },
-      { id: 60, labelEn: 'Lv.60 Grand Dual-Vault Finale!', labelZh: '60关终极双仓盛典！' },
+      { id: 60, labelEn: 'Lv.60 Grand 34-Fruit Fireworks!', labelZh: '60关终极烟花狂欢！' },
+      { id: 61, labelEn: 'Ch.7 Precision Sieve Atelier!', labelZh: '第7章 · 密阵切筛工坊开启！' },
+      { id: 65, labelEn: 'Lv.65 Millstone Fruit Sieve!', labelZh: '65关磨盘窄口果阵！' },
     ];
     const next = milestones.find((m) => m.id > clearedLevelId);
     if (!next) return null;
