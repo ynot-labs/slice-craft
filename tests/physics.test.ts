@@ -447,7 +447,7 @@ describe('Slice Craft Core Physics & 100-Level Campaign Playability', () => {
     }
   });
 
-  it('Prototype Validation Pack: all 12 new-mechanic showcase levels (Ropes, TNT, Hazards, Buttons/Gates, Golden Core) are 100% zero-tool solvable', () => {
+  it('Prototype Validation Pack: all 12 new-mechanic showcase levels (Ropes, Honest TNT, Entangled Hazards, Buttons/Gates, Golden Core) are 100% zero-tool solvable', () => {
     const scenarios: Array<{
       id: number;
       cuts: Array<[Vec2, Vec2, number]>;
@@ -457,23 +457,49 @@ describe('Slice Craft Core Physics & 100-Level Campaign Playability', () => {
     }> = [
       { id: 11, cuts: [[{ x: 40, y: 272 }, { x: 58, y: 342 }, 540]], expectGlass: 1 },
       { id: 12, cuts: [[{ x: 208, y: 254 }, { x: 212, y: 496 }, 420]] },
-      { id: 14, cuts: [[{ x: 32, y: 200 }, { x: 96, y: 248 }, 600]], expectTnt: 1 },
-      { id: 16, cuts: [[{ x: 236, y: 416 }, { x: 252, y: 496 }, 420]] },
+      { id: 14, cuts: [[{ x: 28, y: 192 }, { x: 92, y: 238 }, 600]], expectTnt: 1 },
+      {
+        id: 16,
+        cuts: [
+          [{ x: 208, y: 176 }, { x: 268, y: 176 }, 140],
+          [{ x: 98, y: 472 }, { x: 146, y: 504 }, 420],
+        ],
+      },
       { id: 17, cuts: [[{ x: 42, y: 218 }, { x: 110, y: 266 }, 540]], expectBtns: 1 },
       {
         id: 18,
         cuts: [
-          [{ x: 20, y: 195 }, { x: 88, y: 195 }, 30],
-          [{ x: 332, y: 195 }, { x: 400, y: 195 }, 600],
+          [{ x: 10, y: 165 }, { x: 60, y: 165 }, 15],
+          [{ x: 360, y: 165 }, { x: 410, y: 165 }, 540],
         ],
         expectBtns: 2,
       },
-      { id: 22, cuts: [[{ x: 208, y: 458 }, { x: 212, y: 510 }, 480]] },
-      { id: 23, cuts: [[{ x: 34, y: 300 }, { x: 48, y: 375 }, 600]], expectTnt: 1 },
+      {
+        id: 22,
+        cuts: [
+          [{ x: 20, y: 165 }, { x: 76, y: 165 }, 110],
+          [{ x: 220, y: 468 }, { x: 220, y: 524 }, 480],
+        ],
+        expectBtns: 1,
+      },
+      { id: 23, cuts: [[{ x: 34, y: 265 }, { x: 48, y: 345 }, 540]], expectTnt: 1 },
       { id: 24, cuts: [[{ x: 46, y: 238 }, { x: 120, y: 282 }, 540]], expectBtns: 1 },
-      { id: 27, cuts: [[{ x: 129, y: 392 }, { x: 133, y: 448 }, 600]] },
-      { id: 32, cuts: [[{ x: 170, y: 135 }, { x: 250, y: 135 }, 600]], expectTnt: 1 },
-      { id: 34, cuts: [[{ x: 22, y: 168 }, { x: 96, y: 168 }, 600]], expectBtns: 1 },
+      {
+        id: 27,
+        cuts: [
+          [{ x: 344, y: 370 }, { x: 344, y: 410 }, 160],
+          [{ x: 200, y: 125 }, { x: 310, y: 125 }, 540],
+        ],
+        expectBtns: 1,
+      },
+      { id: 32, cuts: [[{ x: 170, y: 135 }, { x: 250, y: 135 }, 600]], expectTnt: 3 },
+      {
+        id: 34,
+        cuts: [
+          [{ x: 34, y: 245 }, { x: 34, y: 295 }, 130],
+          [{ x: 92, y: 150 }, { x: 140, y: 150 }, 420],
+        ],
+      },
     ];
 
     for (const sc of scenarios) {
@@ -520,27 +546,36 @@ describe('Slice Craft Core Physics & 100-Level Campaign Playability', () => {
     }
   });
 
-  it('Avoid-Hazard Fail Rule & Golden Core Instant Win behave strictly as designed', () => {
-    // 1. Cutting the trap bomb rope on Lv.34 drops the Spiky Bomb into shredder -> instant hazard fail!
-    const lv34 = LEVELS.find((l) => l.id === 34)!;
-    let hazardCallbackFired = false;
-    const shredder34 = new ShredderSystem({
-      onHazardShredded: () => {
-        hazardCallbackFired = true;
-      },
-    });
-    const world34 = new PhysicsWorld();
-    const m34 = LevelLoader.loadIntoWorld(lv34, world34);
-    shredder34.reset(m34.totalTargetArea, lv34.winPercent, lv34.winRule ?? 'percent');
-    const badCut = simulateHeadlessCut(world34, shredder34, { x: 120, y: 175 }, { x: 192, y: 175 });
-    expect(badCut.snippedCount).toBe(1);
-    for (let t = 0; t < 240; t++) {
-      world34.step(FIXED_DT_SEC);
-      shredder34.update(world34, FIXED_DT_SEC);
+  it('Entangled NO BOMB Naive-Cut Fail Proof (4/4) & Golden Core Instant Win behave strictly as designed', () => {
+    // 1. ALL 4 avoid_hazard levels (Lv.16, 22, 27, 34) MUST fail immediately if the player greedily releases fruits first!
+    const naiveFails: Array<{ id: number; cut: [Vec2, Vec2]; ticks: number }> = [
+      { id: 16, cut: [{ x: 98, y: 472 }, { x: 146, y: 504 }], ticks: 420 },
+      { id: 22, cut: [{ x: 220, y: 468 }, { x: 220, y: 524 }], ticks: 420 },
+      { id: 27, cut: [{ x: 200, y: 125 }, { x: 310, y: 125 }], ticks: 480 },
+      { id: 34, cut: [{ x: 92, y: 150 }, { x: 140, y: 150 }], ticks: 420 },
+    ];
+    for (const nf of naiveFails) {
+      const lv = LEVELS.find((l) => l.id === nf.id)!;
+      let hazardCallbackFired = false;
+      const shredder = new ShredderSystem({
+        onHazardShredded: () => {
+          hazardCallbackFired = true;
+        },
+      });
+      const world = new PhysicsWorld();
+      const metrics = LevelLoader.loadIntoWorld(lv, world);
+      shredder.reset(metrics.totalTargetArea, lv.winPercent, lv.winRule ?? 'percent');
+      const cut = simulateHeadlessCut(world, shredder, nf.cut[0], nf.cut[1]);
+      expect(cut.slicedCount + cut.snippedCount, `Lv.${nf.id} naive cut missed`).toBeGreaterThanOrEqual(1);
+      world.triggerSqueezeWalls(1);
+      for (let t = 0; t < nf.ticks; t++) {
+        world.step(FIXED_DT_SEC);
+        shredder.update(world, FIXED_DT_SEC);
+      }
+      expect(hazardCallbackFired, `Lv.${nf.id} naive cut should fire onHazardShredded`).toBe(true);
+      expect(shredder.hazardShredded, `Lv.${nf.id} naive cut should drop bomb into shredder`).toBe(true);
+      expect(shredder.isWinReached(), `Lv.${nf.id} naive cut must NOT win`).toBe(false);
     }
-    expect(hazardCallbackFired).toBe(true);
-    expect(shredder34.hazardShredded).toBe(true);
-    expect(shredder34.isWinReached()).toBe(false);
 
     // 2. Lv.12 Golden Core wins at 100% even while flank towers remain untouched
     const lv12 = LEVELS.find((l) => l.id === 12)!;
@@ -561,7 +596,102 @@ describe('Slice Craft Core Physics & 100-Level Campaign Playability', () => {
     expect(goldenFired).toBe(true);
     expect(shredder12.isWinReached()).toBe(true);
     expect(shredder12.getProgressPercent()).toBe(100);
-    // Flank tower blocks remain untouched!
     expect(world12.dynamicBodies.length).toBeGreaterThanOrEqual(6);
+  });
+
+  it('Honest TNT Physics: never detonates prematurely on smooth launch ramps and solid walls occlude shockwaves', () => {
+    // 1. Lv.14 TNT rolls all the way down the smooth ramp (x=60 -> x>210) and ONLY detonates on direct contact with stone!
+    const lv14 = LEVELS.find((l) => l.id === 14)!;
+    const blastPositions: Vec2[] = [];
+    const shredder14 = new ShredderSystem();
+    const world14 = new PhysicsWorld({
+      onTntExplode: (pos, _r, dts) => {
+        blastPositions.push({ ...pos });
+        for (const d of dts) shredder14.creditSliverArea(d.area, d.pos);
+      },
+    });
+    const m14 = LevelLoader.loadIntoWorld(lv14, world14);
+    shredder14.reset(m14.totalTargetArea, lv14.winPercent);
+    simulateHeadlessCut(world14, shredder14, { x: 28, y: 192 }, { x: 92, y: 238 });
+    for (let t = 0; t < 480; t++) {
+      world14.step(FIXED_DT_SEC);
+      shredder14.update(world14, FIXED_DT_SEC);
+    }
+    expect(blastPositions.length).toBe(1);
+    expect(blastPositions[0].x).toBeGreaterThan(210);
+    expect(blastPositions[0].y).toBeGreaterThan(400);
+
+    // 2. Solid-Wall Occlusion Proof: TNT detonating on a striker anvil MUST NOT destroy a hard_shell behind a solid static wall!
+    const syntheticWallTest: LevelConfig = {
+      id: 999,
+      chapter: 1,
+      name: 'TNT Occlusion Unit Test',
+      difficulty: 'normal',
+      archetype: 'contraption_hybrid',
+      maxCuts: 1,
+      winPercent: 90,
+      staticWalls: [
+        { x: 160, y: 400, w: 48, h: 14, angleDeg: 0, friction: 0.2, role: 'striker' },
+        { x: 210, y: 360, w: 16, h: 160, angleDeg: 0, friction: 0.1, role: 'hopper_wall' },
+        { x: 260, y: 420, w: 60, h: 14, angleDeg: 0, friction: 0.3, role: 'pedestal' },
+      ],
+      steelPlates: [],
+      glassWalls: [],
+      pegs: [],
+      seesaws: [],
+      windmills: [],
+      squeezeWalls: [],
+      ropes: [],
+      buttons: [],
+      gates: [],
+      objects: [
+        {
+          id: 'tnt_test',
+          x: 160,
+          y: 280,
+          w: 40,
+          h: 40,
+          r: 20,
+          angleDeg: 0,
+          density: 0.004,
+          friction: 0.02,
+          type: 'tnt',
+          shape: 'circle',
+          layers: ['#EF4444'],
+          isTarget: false,
+          blastRadius: 140,
+          detonateSpeed: 1.0,
+        },
+        {
+          id: 'shielded_stone',
+          x: 260,
+          y: 386,
+          w: 48,
+          h: 48,
+          angleDeg: 0,
+          density: 0.005,
+          friction: 0.2,
+          type: 'hard_shell',
+          shape: 'rect',
+          layers: ['#64748B'],
+          isTarget: false,
+        },
+      ],
+    };
+    let exploded = false;
+    const wOcc = new PhysicsWorld({
+      onTntExplode: () => {
+        exploded = true;
+      },
+    });
+    LevelLoader.loadIntoWorld(syntheticWallTest, wOcc);
+    for (let t = 0; t < 180; t++) {
+      wOcc.step(FIXED_DT_SEC);
+    }
+    expect(exploded).toBe(true);
+    const stoneStillAlive = wOcc.dynamicBodies.some(
+      (b) => wOcc.dynamicMeta.get(b.id)?.originId === 'shielded_stone'
+    );
+    expect(stoneStillAlive, 'Solid hopper_wall must occlude TNT shockwave from shielded_stone').toBe(true);
   });
 });

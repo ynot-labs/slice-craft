@@ -32,6 +32,7 @@ import {
   polygonArea,
   polygonCentroid,
   segmentIntersect,
+  segmentPolygonHitPoint,
   worldToLocal,
 } from './PolygonSlicer';
 
@@ -170,9 +171,18 @@ export class PhysicsWorld {
           a.velocity.y - b.velocity.y
         );
         const hitsArmor = mB?.type === 'hard_shell' || mB?.type === 'frozen_shell';
-        const detThreshold = hitsArmor ? 1.6 : (mA.detonateSpeed ?? 2.6);
-        if (relSpd >= detThreshold) {
-          this.pendingTntIds.add(a.id);
+        const hitsExplosiveOrHazard = mB?.type === 'tnt' || mB?.type === 'hazard';
+        const hitsSteel = this.steelPlates.some((sp) => sp.body.id === b.id);
+        const hitsStriker = this.staticWalls.some(
+          (sw) => sw.def.role === 'striker' && sw.body.id === b.id
+        );
+        // Honest TNT trigger: ONLY detonates when striking hard targets (armor, glass, steel, striker anvil, hazard, or TNT)!
+        // Rolling onto smooth ramps/funnels/walls/fruits NEVER triggers premature mid-air explosions!
+        if (hitsArmor || hitsExplosiveOrHazard || hitsSteel || hitsStriker) {
+          const detThreshold = mA.detonateSpeed ?? 1.4;
+          if (relSpd >= detThreshold) {
+            this.pendingTntIds.add(a.id);
+          }
         }
       }
     }
@@ -457,7 +467,26 @@ export class PhysicsWorld {
   }
 
   /**
-   * Detonates a TNT barrel: shatters nearby hard_shell / frozen_shell / glassWalls and blasts fruits!
+   * Returns true if any solid static wall (excluding striker pads) or steel plate blocks line-of-sight
+   * between a TNT blast epicenter and a target point — preventing unrealistic blasting through concrete walls!
+   */
+  public isBlastOccluded(from: Vec2, to: Vec2): boolean {
+    for (const w of this.staticWalls) {
+      if (w.def.role === 'striker') continue;
+      if (segmentPolygonHitPoint(from, to, w.body.vertices)) {
+        return true;
+      }
+    }
+    for (const sp of this.steelPlates) {
+      if (segmentPolygonHitPoint(from, to, sp.body.vertices)) {
+        return true;
+      }
+    }
+    return false;
+  }
+
+  /**
+   * Detonates a TNT barrel: shatters unoccluded nearby hard_shell / frozen_shell / glassWalls and blasts fruits!
    */
   public detonateTnt(tntBody: Matter.Body): void {
     const tntMeta = this.dynamicMeta.get(tntBody.id);
@@ -465,18 +494,19 @@ export class PhysicsWorld {
     tntMeta.shredded = true;
 
     const pos = { x: tntBody.position.x, y: tntBody.position.y };
-    const radius = tntMeta.blastRadius ?? 128;
+    const radius = tntMeta.blastRadius ?? 90;
 
-    // 1. Shatter any glass wall within blast radius
+    // 1. Shatter any unoccluded glass wall within honest blast radius
     for (const glass of this.glassWalls) {
       if (glass.broken) continue;
-      const dist = Math.hypot(glass.def.x - pos.x, glass.def.y - pos.y);
-      if (dist <= radius + glass.def.h * 0.45) {
-        this.shatterGlassWall(glass, pos, { x: (glass.def.x - pos.x) * 0.15, y: 2 });
+      const gPos = { x: glass.def.x, y: glass.def.y };
+      const dist = Math.hypot(gPos.x - pos.x, gPos.y - pos.y);
+      if (dist <= radius + glass.def.h * 0.35 && !this.isBlastOccluded(pos, gPos)) {
+        this.shatterGlassWall(glass, pos, { x: (gPos.x - pos.x) * 0.15, y: 2 });
       }
     }
 
-    // 2. Destroy hard_shell & frozen_shell armor blocks inside blast radius, blast others outward
+    // 2. Destroy unoccluded hard_shell & frozen_shell armor blocks inside blast radius, chain TNT, and blast others
     const destroyedTargets: Array<{ pos: Vec2; area: number; color: string }> = [];
     const toRemove: Matter.Body[] = [tntBody];
 
@@ -487,6 +517,8 @@ export class PhysicsWorld {
       const dx = body.position.x - pos.x;
       const dy = body.position.y - pos.y;
       const dist = Math.hypot(dx, dy);
+      if (dist > radius * 1.4) continue;
+      if (this.isBlastOccluded(pos, body.position)) continue;
 
       if ((meta.type === 'hard_shell' || meta.type === 'frozen_shell') && dist <= radius) {
         meta.shredded = true;
@@ -498,16 +530,16 @@ export class PhysicsWorld {
             color: meta.colors[0] || '#94A3B8',
           });
         }
-      } else if (meta.type === 'tnt' && dist <= radius * 1.1) {
+      } else if (meta.type === 'tnt' && dist <= radius * 1.25) {
         this.pendingTntIds.add(body.id);
-      } else if (dist <= radius * 1.45) {
+      } else if (dist <= radius * 1.4) {
         Matter.Sleeping.set(body, false);
-        const factor = Math.max(0.15, 1 - dist / (radius * 1.45));
+        const factor = Math.max(0.15, 1 - dist / (radius * 1.4));
         const nx = dist > 1 ? dx / dist : 0;
         const ny = dist > 1 ? dy / dist : -1;
         Matter.Body.setVelocity(body, {
-          x: clamp(body.velocity.x + nx * 6.5 * factor, -MAX_LINEAR_SPEED, MAX_LINEAR_SPEED),
-          y: clamp(body.velocity.y + (ny * 5.2 + 1.2) * factor, -MAX_LINEAR_SPEED, MAX_LINEAR_SPEED),
+          x: clamp(body.velocity.x + nx * 6.2 * factor, -MAX_LINEAR_SPEED, MAX_LINEAR_SPEED),
+          y: clamp(body.velocity.y + (ny * 5.0 + 1.0) * factor, -MAX_LINEAR_SPEED, MAX_LINEAR_SPEED),
         });
       }
     }

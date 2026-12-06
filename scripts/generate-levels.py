@@ -644,41 +644,42 @@ def build_ch1_unique(lid: int):
             "objects": objs,
         }
 
-    # --- Lv.14 (HARD): 🧨 Impact TNT Barrel Blasts Hard-Shell Stone Dam (2-Screen Flood!) ---
+    # --- Lv.14 (HARD): 🧨 Honest Ramp-Roll Direct-Hit TNT Blasts Hard-Shell Stone Dam ---
     if lid == 14:
         objs = [
-            make_obj("tnt14", 64, 184, 40, 40, "tnt", "circle", r=20, is_target=False, friction=0.01, blast_radius=170, detonate_speed=1.8),
-            make_obj("tnt_hold14", 64, 222, 108, 30, "multi_layer", "polygon", poly_chamfer_rect(108, 30, 6), color_idx=0, friction=0.22),
-            # Twin unsliceable hard_shell stone plugs directly supporting the entire 2-screen fruit hopper!
-            make_obj("stone14_L", 268, 456, 74, 38, "hard_shell", "polygon", poly_chamfer_rect(74, 38, 6), color_idx=1, is_target=False, friction=0.32),
-            make_obj("stone14_R", 348, 456, 74, 38, "hard_shell", "polygon", poly_chamfer_rect(74, 38, 6), color_idx=2, is_target=False, friction=0.32),
+            make_obj("tnt14", 60, 174, 40, 40, "tnt", "circle", r=20, is_target=False, friction=0.008, blast_radius=96, detonate_speed=1.35),
+            make_obj("tnt_hold14", 60, 212, 108, 28, "multi_layer", "polygon", poly_chamfer_rect(108, 28, 6), color_idx=0, friction=0.22),
+            # Twin unsliceable hard_shell stone plugs side-by-side within honest 96px open-air blast range!
+            make_obj("stone14_L", 268, 456, 66, 38, "hard_shell", "polygon", poly_chamfer_rect(66, 38, 6), color_idx=1, is_target=False, friction=0.32),
+            make_obj("stone14_R", 338, 456, 66, 38, "hard_shell", "polygon", poly_chamfer_rect(66, 38, 6), color_idx=2, is_target=False, friction=0.32),
         ]
         objs += make_poly_grid(
-            "hf14", 3, 10, 308, 435, 44, 46, gap=2.0, start_color=1, friction=0.08,
+            "hf14", 3, 10, 308, 435, 42, 46, gap=2.0, start_color=1, friction=0.08,
             shape_fn=lambda r_i, c_i: "oct",
         )
         return {
-            "id": 14, "chapter": 1, "name": "TNT爆破硬石泄洪仓", "nameEn": "TNT Stone Dam Breacher",
+            "id": 14, "chapter": 1, "name": "TNT顺坡贴脸爆石闸", "nameEn": "TNT Direct-Hit Dam Breacher",
             "difficulty": "hard", "archetype": "hopper_overflow", "maxCuts": 3, "winPercent": 90, "hopperHeight": 580,
-            "hintText": "防切硬石堵死2屏水果仓！切落左侧TNT炸药桶，沿斜坡冲撞瞬间炸穿石闸！",
-            "hintTextEn": "HARD! Drop the TNT barrel down the ramp to blast the unsliceable stone dam!",
+            "hintText": "切落TNT顺斜坡一路滚下，正面贴脸撞爆防切硬石闸门！",
+            "hintTextEn": "HARD! Roll the TNT all the way down the ramp for a direct hit on the stone dam!",
             "tutorialGuide": {
-                "from": {"x": 32, "y": 200}, "to": {"x": 96, "y": 248},
-                "calloutTextEn": "Drop TNT onto the ramp to blast the stone dam!",
-                "calloutTextZh": "切开托块放落TNT，顺坡轰碎防切石块！",
-                "calloutPos": {"x": 116, "y": 96},
+                "from": {"x": 28, "y": 192}, "to": {"x": 92, "y": 238},
+                "calloutTextEn": "Roll TNT down the ramp to smash the stone blocks!",
+                "calloutTextZh": "切落TNT顺坡滚落，直接撞爆防切石块！",
+                "calloutPos": {"x": 118, "y": 96},
             },
             "staticWalls": [
-                {"x": 220, "y": -230, "w": 14, "h": 1280, "angleDeg": 0, "friction": 0.01, "role": "hopper_wall"},
-                {"x": 396, "y": -180, "w": 14, "h": 1340, "angleDeg": 0, "friction": 0.01, "role": "hopper_wall"},
-                {"x": 114, "y": 402, "w": 176, "h": 14, "angleDeg": 30, "friction": 0.01, "role": "ramp"},
+                # Inner hopper wall ends at y=402 (well above stone14_L at y=456) so TNT rolls UNDER it and hits stone14_L head-on!
+                {"x": 226, "y": -238, "w": 14, "h": 1280, "angleDeg": 0, "friction": 0.01, "role": "hopper_wall"},
+                {"x": 392, "y": -180, "w": 14, "h": 1340, "angleDeg": 0, "friction": 0.01, "role": "hopper_wall"},
+                {"x": 116, "y": 398, "w": 192, "h": 14, "angleDeg": 28, "friction": 0.005, "role": "ramp"},
                 {"x": 36, "y": 626, "w": 92, "h": 14, "angleDeg": 32, "friction": 0.01, "role": "funnel"},
                 {"x": 384, "y": 594, "w": 92, "h": 14, "angleDeg": -32, "friction": 0.01, "role": "funnel"},
             ],
             "steelPlates": [], "glassWalls": [],
             "pegs": [
-                {"x": 24, "y": 248, "r": 8}, {"x": 104, "y": 248, "r": 8},
-                {"x": 244, "y": 486, "r": 9}, {"x": 372, "y": 486, "r": 9},
+                {"x": 20, "y": 238, "r": 8}, {"x": 100, "y": 238, "r": 8},
+                {"x": 246, "y": 486, "r": 9}, {"x": 362, "y": 486, "r": 9},
             ],
             "seesaws": [], "windmills": [], "squeezeWalls": [],
             "ropes": [], "buttons": [], "gates": [],
@@ -714,41 +715,56 @@ def build_ch1_unique(lid: int):
             "objects": objs,
         }
 
-    # --- Lv.16: 💣 Spiky Bomb Minefield (winRule: 'avoid_hazard') ---
+    # --- Lv.16: 💣 + ⚖️ + 🪢 Entangled Seesaw + Counterweight Bomb Sorter (winRule: 'avoid_hazard') ---
+    # Seesaw has 6 juicy fruits on LEFT (heavier than bomb!) resting on sliceable prop16_L, and haz16 on RIGHT.
+    # Heavy iron counterweight hangs above the RIGHT end on rope r16_wt!
+    # - Naive Cut on prop16_L FIRST -> 6 fruits > bomb -> seesaw slams LEFT -> fruits AND bomb roll into shredder (FAIL!).
+    # - Smart Cut 1 snips r16_wt -> iron ball slams RIGHT end down -> dumps iron + haz16 into Right Safety Pocket -> 6 fruits snap seesaw back onto prop16_L!
+    # - Smart Cut 2 slices prop16_L -> seesaw tips LEFT -> 100% of fruits pour into shredder (100% WIN)!
     if lid == 16:
         objs = [
-            make_obj("beam16", 210, 458, 306, 34, "multi_layer", "polygon", poly_chamfer_rect(306, 34, 7), color_idx=2, friction=0.30, is_target=False),
-            # Spiky Bomb perched on the right third of the beam (above twin pegs x=278 & x=348)
-            make_obj("haz16", 322, 417, 44, 44, "hazard", "circle", r=22, is_target=False, friction=0.45),
+            # Left sliceable support prop resting on a single round peg (122, 524) so slicing it collapses BOTH halves cleanly with ZERO stump!
+            make_obj("prop16_L", 122, 488, 36, 58, "multi_layer", "polygon", poly_chamfer_rect(36, 58, 6), color_idx=2, friction=0.35, is_target=False),
+            # Right side of seesaw: Bomb at x=270 (2x3 fruits at x=126 outweigh it -> Naive tips LEFT into shredder!)
+            make_obj("haz16", 270, 422, 42, 42, "hazard", "circle", r=21, is_target=False, friction=0.005),
+            # Hanging heavy iron counterweight suspended at x=238 (LEFT of haz16 -> tips right AND shoves haz16 straight into Right Safety Pocket!)
+            make_obj("iron16", 238, 248, 42, 42, "iron_core", "circle", r=21, is_target=False, friction=0.008),
         ]
-        # 9 big juicy round fruits stacked cleanly on the left/center of the beam!
+        # Left side of seesaw: 4 large juicy target fruits (2x2) with low CG tucked at x=126 so ZERO spill right during Cut 1 -> 100% WIN!
         objs += make_poly_grid(
-            "gf16", 3, 3, 148, 439, 52, 52, gap=2.0, start_color=0, friction=0.14,
+            "gf16", 2, 2, 126, 442, 42, 42, gap=2.0, start_color=0, friction=0.03,
             shape_fn=lambda ri, ci: "oct",
         )
         return {
-            "id": 16, "chapter": 1, "name": "排雷切果·禁落炸弹", "nameEn": "Spiky Bomb Minefield",
+            "id": 16, "chapter": 1, "name": "天平重锤·先排雷再放果", "nameEn": "Seesaw Counterweight Sorter",
             "difficulty": "normal", "archetype": "contraption_hybrid", "maxCuts": 3, "winPercent": 90, "winRule": "avoid_hazard", "hopperHeight": 0,
-            "hintText": "禁落排雷模式！切落左侧好水果，千万把右侧尖刺炸弹留在双圆钉托架上！",
-            "hintTextEn": "NO BOMB MODE! Drop the left fruits while keeping the Spiky Bomb safely perched!",
+            "hintText": "禁落排雷！直接切左柱会把炸弹一起倾倒进粉碎机！先剪右绳砸下铁球把炸弹送进右侧安全兜，再切左柱放水果！",
+            "hintTextEn": "NO BOMB! Drop the hanging iron ball FIRST to tip the bomb into the right safe bin, THEN cut the left prop!",
             "tutorialGuide": {
-                "from": {"x": 236, "y": 416}, "to": {"x": 252, "y": 496},
-                "calloutTextEn": "Keep the Spiky Bomb OUT of the shredder!",
-                "calloutTextZh": "从中间左侧切开！千万别让右边尖刺炸弹掉落！",
-                "calloutPos": {"x": 210, "y": 148},
+                "from": {"x": 208, "y": 176}, "to": {"x": 268, "y": 176},
+                "calloutTextEn": "Snip the iron ball rope FIRST to tip the bomb into the right bin!",
+                "calloutTextZh": "先剪右绳砸下铁球，把炸弹送进右侧安全兜！",
+                "calloutPos": {"x": 204, "y": 98},
             },
             "staticWalls": [
-                {"x": 32, "y": 624, "w": 92, "h": 14, "angleDeg": 32, "friction": 0.01, "role": "funnel"},
-                {"x": 388, "y": 624, "w": 92, "h": 14, "angleDeg": -32, "friction": 0.01, "role": "funnel"},
+                # Right Safety Pocket cleanly positioned at x=324..408 (catches iron-shoved haz16, unreachable on naive left tip!)
+                {"x": 366, "y": 584, "w": 86, "h": 14, "angleDeg": 0, "friction": 0.45, "role": "pedestal"},
+                {"x": 408, "y": 506, "w": 14, "h": 168, "angleDeg": 0, "friction": 0.35, "role": "pedestal"},
+                {"x": 324, "y": 562, "w": 14, "h": 56, "angleDeg": 0, "friction": 0.35, "role": "pedestal"},
+                # Left bottom funnel
+                {"x": 26, "y": 620, "w": 84, "h": 14, "angleDeg": 32, "friction": 0.01, "role": "funnel"},
             ],
             "steelPlates": [], "glassWalls": [],
-            "pegs": [
-                {"x": 86, "y": 487, "r": 10},
-                {"x": 278, "y": 487, "r": 10},
-                {"x": 348, "y": 487, "r": 10},
+            # Single round peg under prop16_L: steady at t=0, collapses 100% cleanly on diagonal/vertical slice!
+            "pegs": [{"x": 122, "y": 524, "r": 7}],
+            "seesaws": [
+                {"id": "ss16", "x": 210, "y": 452, "w": 226, "h": 14, "angleDeg": 0, "friction": 0.01},
             ],
-            "seesaws": [], "windmills": [], "squeezeWalls": [],
-            "ropes": [], "buttons": [], "gates": [],
+            "windmills": [], "squeezeWalls": [],
+            "ropes": [
+                {"id": "r16_wt", "anchorX": 238, "anchorY": 116, "targetId": "iron16", "color": "#FF9F1C"},
+            ],
+            "buttons": [], "gates": [],
             "objects": objs,
         }
 
@@ -796,38 +812,50 @@ def build_ch1_unique(lid: int):
             "objects": objs,
         }
 
-    # --- Lv.18: 🪢 + 🔘 Twin Rope-Drop Dual Button Gates (2-Screen Flood!) ---
+    # --- Lv.18: 🪢 + 🔘 Staggered V-Wing Tilted Twin Vaults + Dual Rope-Button Gates (Non-Box Architectural Silhouette!) ---
     if lid == 18:
         objs = [
-            make_obj("w18L", 52, 266, 36, 36, "iron_core", "circle", r=18, is_target=False, friction=0.04),
-            make_obj("w18R", 368, 266, 36, 36, "iron_core", "circle", r=18, is_target=False, friction=0.04),
+            make_obj("w18L", 34, 232, 34, 34, "iron_core", "circle", r=17, is_target=False, friction=0.04),
+            make_obj("w18R", 386, 232, 34, 34, "iron_core", "circle", r=17, is_target=False, friction=0.04),
         ]
-        objs += make_poly_grid("dl18", 2, 9, 162, 434, 38, 42, gap=2.0, start_color=0, friction=0.08, shape_fn=lambda r_i, c_i: "oct")
-        objs += make_poly_grid("dr18", 2, 9, 258, 434, 38, 42, gap=2.0, start_color=2, friction=0.08, shape_fn=lambda r_i, c_i: "oct")
+        # 3x2 tilted fruits per wing cleanly inside the 34° staggered chutes (vertical stagger eliminates center arching -> 100% flow!)
+        for k in range(3):
+            lx = 136 - k * 31
+            ly = 288 - k * 21
+            objs.append(make_obj(f"vwL_a_{k}", lx, ly, 36, 36, "sliceable", "polygon", poly_octagon(36, 36), color_idx=k, friction=0.01))
+            objs.append(make_obj(f"vwL_b_{k}", lx + 18, ly - 32, 36, 36, "jelly", "polygon", poly_octagon(36, 36), color_idx=k + 1, friction=0.01))
+            rx = 284 + k * 31
+            ry = 352 - k * 21
+            objs.append(make_obj(f"vwR_a_{k}", rx, ry, 36, 36, "sliceable", "polygon", poly_octagon(36, 36), color_idx=k + 2, friction=0.01))
+            objs.append(make_obj(f"vwR_b_{k}", rx - 18, ry - 32, 36, 36, "jelly", "polygon", poly_octagon(36, 36), color_idx=k + 3, friction=0.01))
         return {
-            "id": 18, "chapter": 1, "name": "双绳落锤开双闸", "nameEn": "Twin Rope Dual-Gate Flood",
-            "difficulty": "normal", "archetype": "hopper_overflow", "maxCuts": 4, "winPercent": 90, "hopperHeight": 580,
-            "hintText": "剪断左右双吊绳！双铁锤落击压感按钮，双机械闸门齐开释放2屏洪流！",
-            "hintTextEn": "Snip BOTH side ropes to press both buttons and open twin floodgates!",
+            "id": 18, "chapter": 1, "name": "V翼错层双斜仓·双绳开双闸", "nameEn": "Staggered V-Wing Dual Gates",
+            "difficulty": "normal", "archetype": "hopper_overflow", "maxCuts": 4, "winPercent": 90, "hopperHeight": 0,
+            "hintText": "错层V翼斜仓！剪断左右吊绳压下双按钮，同时滑开双斜闸让两翼鲜果错峰倾泻！",
+            "hintTextEn": "Staggered V-Wing vaults! Snip both ropes to slide open both angled gates!",
             "staticWalls": [
-                {"x": 114, "y": -150, "w": 12, "h": 1160, "angleDeg": 0, "friction": 0.01, "role": "hopper_wall"},
-                {"x": 210, "y": -150, "w": 12, "h": 1160, "angleDeg": 0, "friction": 0.01, "role": "hopper_wall"},
-                {"x": 306, "y": -150, "w": 12, "h": 1160, "angleDeg": 0, "friction": 0.01, "role": "hopper_wall"},
-                {"x": 52, "y": 530, "w": 74, "h": 14, "angleDeg": 0, "friction": 0.25, "role": "pedestal"},
-                {"x": 368, "y": 530, "w": 74, "h": 14, "angleDeg": 0, "friction": 0.25, "role": "pedestal"},
+                # Upper-Left tilted chute floor (34°, right tip at x=171) + roof
+                {"x": 118, "y": 302, "w": 128, "h": 14, "angleDeg": 34, "friction": 0.005, "role": "ramp"},
+                {"x": 120, "y": 178, "w": 92, "h": 12, "angleDeg": 34, "friction": 0.006, "role": "hopper_wall"},
+                # Lower-Right tilted chute floor (-34°, left tip at x=249) + roof
+                {"x": 302, "y": 366, "w": 128, "h": 14, "angleDeg": -34, "friction": 0.005, "role": "ramp"},
+                {"x": 300, "y": 242, "w": 92, "h": 12, "angleDeg": -34, "friction": 0.006, "role": "hopper_wall"},
+                # Left & Right button pedestals cleanly below the hanging weights
+                {"x": 34, "y": 532, "w": 58, "h": 14, "angleDeg": 0, "friction": 0.25, "role": "pedestal"},
+                {"x": 386, "y": 532, "w": 58, "h": 14, "angleDeg": 0, "friction": 0.25, "role": "pedestal"},
             ],
             "steelPlates": [], "glassWalls": [], "pegs": [], "seesaws": [], "windmills": [], "squeezeWalls": [],
             "ropes": [
-                {"id": "r18L", "anchorX": 52, "anchorY": 132, "targetId": "w18L", "color": "#FF9F1C"},
-                {"id": "r18R", "anchorX": 368, "anchorY": 132, "targetId": "w18R", "color": "#FF9F1C"},
+                {"id": "r18L", "anchorX": 34, "anchorY": 112, "targetId": "w18L", "color": "#FF9F1C"},
+                {"id": "r18R", "anchorX": 386, "anchorY": 112, "targetId": "w18R", "color": "#FF9F1C"},
             ],
             "buttons": [
-                {"id": "btn18L", "x": 52, "y": 518, "w": 64, "h": 12, "gateIds": ["gate18L"], "color": "#FF2E54"},
-                {"id": "btn18R", "x": 368, "y": 518, "w": 64, "h": 12, "gateIds": ["gate18R"], "color": "#00D4FF"},
+                {"id": "btn18L", "x": 34, "y": 520, "w": 52, "h": 12, "gateIds": ["gate18L"], "color": "#FF2E54"},
+                {"id": "btn18R", "x": 386, "y": 520, "w": 52, "h": 12, "gateIds": ["gate18R"], "color": "#00D4FF"},
             ],
             "gates": [
-                {"id": "gate18L", "x": 162, "y": 446, "w": 88, "h": 16, "angleDeg": 0, "openDx": -96, "openDy": 0, "speed": 2.8, "color": "#FF2E54"},
-                {"id": "gate18R", "x": 258, "y": 446, "w": 88, "h": 16, "angleDeg": 0, "openDx": 96, "openDy": 0, "speed": 2.8, "color": "#00D4FF"},
+                {"id": "gate18L", "x": 170, "y": 302, "w": 16, "h": 112, "angleDeg": 34, "openDx": 0, "openDy": -160, "speed": 3.2, "color": "#FF2E54"},
+                {"id": "gate18R", "x": 250, "y": 366, "w": 16, "h": 112, "angleDeg": -34, "openDx": 0, "openDy": -160, "speed": 3.2, "color": "#00D4FF"},
             ],
             "objects": objs,
         }
@@ -972,64 +1000,83 @@ def build_ch2_to_5(r):
     # 0. CHAPTER 2 NEW-MECHANIC SHOWCASE PACK (Lv.22, 23, 24, 27, 32, 34)
     # =========================================================================
 
-    # 💣 + 🗜️ Lv.22: Hazard-Guarded Hydraulic Vault (winRule: 'avoid_hazard')
+    # 💣 + 🔘 + 🗜️ Lv.22: Entangled Drop-Shield Bomb Trap + Hydraulic Vault (winRule: 'avoid_hazard')
+    # Naive cut on bottom plug -> top fruit drops away -> upper ramp bomb rolls straight into shredder (FAIL!).
+    # Smart 2-cut: Cut 1 snips left rope onto button -> drops vertical Safety Blast Door locking bomb on ramp -> Cut 2 opens vault!
     if lid == 22:
-        base["name"] = "顶雷液压双壁仓"
-        base["nameEn"] = "Hazard-Guarded Hydraulic Vault"
+        base["name"] = "先落盾门再泄洪"
+        base["nameEn"] = "Drop-Shield Bomb Trap"
         base["winRule"] = "avoid_hazard"
-        base["hintText"] = "禁落排雷！顶部托盘蹲着尖刺炸弹，只切底部果仓塞让双液压挤出好水果！"
-        base["hintTextEn"] = "NO BOMB! Don't touch the upper bomb shelf — slice ONLY the bottom plug!"
+        base["hintText"] = "禁落排雷！直接切底塞右上斜坡炸弹会滚进粉碎机！先剪左绳压按钮落下盾门锁雷，再切底塞！"
+        base["hintTextEn"] = "NO BOMB! Snip the left rope FIRST to drop the safety shield in front of the bomb, THEN cut the bottom plug!"
         base["staticWalls"] = [
-            {"x": 40, "y": 592, "w": 110, "h": 14, "angleDeg": 32, "friction": 0.01, "role": "funnel"},
-            {"x": 380, "y": 592, "w": 110, "h": 14, "angleDeg": -32, "friction": 0.01, "role": "funnel"},
+            {"x": 46, "y": 500, "w": 68, "h": 14, "angleDeg": 0, "friction": 0.25, "role": "pedestal"},
+            # Upper-right bomb ramp (-28° aiming straight into the central fruit shaft!)
+            {"x": 344, "y": 244, "w": 116, "h": 14, "angleDeg": -28, "friction": 0.008, "role": "ramp"},
+            {"x": 384, "y": 594, "w": 96, "h": 14, "angleDeg": -32, "friction": 0.01, "role": "funnel"},
         ]
         base["pegs"] = [
-            {"x": 168, "y": 236, "r": 9}, {"x": 252, "y": 236, "r": 9},
-            {"x": 134, "y": 512, "r": 10}, {"x": 286, "y": 512, "r": 10},
+            {"x": 142, "y": 524, "r": 9}, {"x": 298, "y": 524, "r": 9},
+        ]
+        base["ropes"] = [
+            {"id": "r22_btn", "anchorX": 46, "anchorY": 112, "targetId": "w22_btn", "color": "#FF9F1C"},
+        ]
+        base["buttons"] = [
+            {"id": "btn22", "x": 46, "y": 488, "w": 62, "h": 12, "gateIds": ["gate22_shield"], "color": "#FF2E54"},
+        ]
+        # Vertical Blast Shield starts parked above (x=306, y=126) and drops down (+100px) right in front of haz22!
+        base["gates"] = [
+            {"id": "gate22_shield", "x": 304, "y": 126, "w": 16, "h": 84, "angleDeg": 0, "openDx": 0, "openDy": 100, "speed": 4.0, "color": "#00E676"},
         ]
         base["squeezeWalls"] = [
-            {"side": "left", "x": 80, "y": 356, "w": 20, "h": 210, "angleDeg": 0, "targetX": 146, "speed": 0.42, "maxPressure": 18, "trigger": "after_first_cut"},
-            {"side": "right", "x": 340, "y": 356, "w": 20, "h": 210, "angleDeg": 0, "targetX": 274, "speed": 0.42, "maxPressure": 18, "trigger": "after_first_cut"},
+            # Right-only hydraulic squeeze keeps the entire left lane (x=46) 100% unobstructed for w22_btn -> btn22!
+            {"side": "right", "x": 342, "y": 400, "w": 18, "h": 176, "angleDeg": 0, "targetX": 292, "speed": 0.42, "maxPressure": 18, "trigger": "after_second_cut"},
         ]
         base["objects"] = [
-            make_obj("haz22", 210, 170, 44, 44, "hazard", "circle", r=22, is_target=False, friction=0.45),
-            make_obj("top_cap22", 210, 210, 120, 28, "multi_layer", "polygon", poly_chamfer_rect(120, 28, 6), color_idx=2, friction=0.30, is_target=False),
-            make_obj("plug22", 210, 482, 196, 36, "multi_layer", "polygon", poly_chamfer_rect(196, 36, 7), color_idx=1, friction=0.26),
+            make_obj("w22_btn", 46, 224, 36, 36, "iron_core", "circle", r=18, is_target=False, friction=0.04),
+            # Danger Mine rests against hv22_guard on the -28° ramp so draining hv22 immediately wakes & rolls haz22 down!
+            make_obj("haz22", 336, 206, 40, 40, "hazard", "circle", r=20, is_target=False, friction=0.01),
+            make_obj("plug22", 220, 496, 196, 34, "multi_layer", "polygon", poly_chamfer_rect(196, 34, 7), color_idx=1, friction=0.20),
         ]
         base["objects"] += make_poly_grid(
-            "hv22", 3, 4, 210, 462, 50, 48, gap=2.0, start_color=0, friction=0.10,
+            "hv22", 3, 4, 220, 476, 48, 48, gap=2.0, start_color=0, friction=0.08,
             shape_fn=lambda r_i, c_i: "oct",
+        )
+        # Top-right blocker fruit sitting directly on col 2 right in front of haz22!
+        base["objects"].append(
+            make_obj("hv22_guard", 278, 250, 48, 48, "sliceable", "polygon", poly_octagon(48, 48), color_idx=2, friction=0.06)
         )
         return base
 
-    # 🪢 + 🧨 Lv.23: Rope Pendulum TNT Breacher (2-Screen Flood!)
+    # 🪢 + 🧨 Lv.23: Honest Pendulum Direct-Hit TNT Breacher (2-Screen Flood!)
     if lid == 23:
-        base["name"] = "绳索摆荡TNT爆破仓"
-        base["nameEn"] = "Rope Pendulum TNT Breacher"
+        base["name"] = "摆锤TNT贴脸轰石闸"
+        base["nameEn"] = "Pendulum Direct-Hit TNT"
         base["hopperHeight"] = 580
-        base["hintText"] = "剪断左绳！TNT炸药桶化作摆锤直接轰穿2屏硬石大门，满仓水果狂泄！"
-        base["hintTextEn"] = "Snip the left tether! The swinging TNT barrel blasts open the 2-screen stone vault!"
+        base["hintText"] = "剪断左绳！TNT摆锤直接贴脸撞爆2屏硬石闸门，满仓鲜果倾泻！"
+        base["hintTextEn"] = "Snip the left tether! The swinging TNT hits the stone blocks head-on!"
         base["staticWalls"] = [
-            {"x": 222, "y": -230, "w": 14, "h": 1240, "angleDeg": 0, "friction": 0.01, "role": "hopper_wall"},
-            {"x": 398, "y": -180, "w": 14, "h": 1340, "angleDeg": 0, "friction": 0.01, "role": "hopper_wall"},
+            # Inner hopper wall ends at y=392 (above st23_L at y=436) so TNT impacts cleanly with ZERO wall occlusion!
+            {"x": 224, "y": -248, "w": 14, "h": 1280, "angleDeg": 0, "friction": 0.01, "role": "hopper_wall"},
+            {"x": 394, "y": -180, "w": 14, "h": 1340, "angleDeg": 0, "friction": 0.01, "role": "hopper_wall"},
             {"x": 36, "y": 626, "w": 92, "h": 14, "angleDeg": 32, "friction": 0.01, "role": "funnel"},
             {"x": 384, "y": 592, "w": 92, "h": 14, "angleDeg": -32, "friction": 0.01, "role": "funnel"},
         ]
         base["pegs"] = [
-            {"x": 246, "y": 466, "r": 9},
-            {"x": 374, "y": 466, "r": 9},
+            {"x": 248, "y": 466, "r": 9},
+            {"x": 364, "y": 466, "r": 9},
         ]
         base["ropes"] = [
             {"id": "r23_tether", "anchorX": 18, "anchorY": 322, "targetId": "tnt23", "color": "#FF9F1C"},
             {"id": "r23_swing", "anchorX": 200, "anchorY": 266, "targetId": "tnt23", "color": "#F59E0B"},
         ]
         base["objects"] = [
-            make_obj("tnt23", 66, 344, 40, 40, "tnt", "circle", r=20, is_target=False, friction=0.01, blast_radius=175, detonate_speed=1.6),
-            make_obj("st23_L", 270, 436, 74, 38, "hard_shell", "polygon", poly_chamfer_rect(74, 38, 6), color_idx=1, is_target=False, friction=0.32),
-            make_obj("st23_R", 350, 436, 74, 38, "hard_shell", "polygon", poly_chamfer_rect(74, 38, 6), color_idx=2, is_target=False, friction=0.32),
+            make_obj("tnt23", 66, 344, 40, 40, "tnt", "circle", r=20, is_target=False, friction=0.01, blast_radius=96, detonate_speed=1.35),
+            make_obj("st23_L", 268, 436, 66, 38, "hard_shell", "polygon", poly_chamfer_rect(66, 38, 6), color_idx=1, is_target=False, friction=0.32),
+            make_obj("st23_R", 338, 436, 66, 38, "hard_shell", "polygon", poly_chamfer_rect(66, 38, 6), color_idx=2, is_target=False, friction=0.32),
         ]
         base["objects"] += make_poly_grid(
-            "hf23", 3, 10, 310, 415, 44, 46, gap=2.0, start_color=2, friction=0.08,
+            "hf23", 3, 10, 308, 415, 42, 46, gap=2.0, start_color=2, friction=0.08,
             shape_fn=lambda r_i, c_i: "oct",
         )
         return base
@@ -1074,101 +1121,140 @@ def build_ch2_to_5(r):
         ]
         return base
 
-    # 💣 + 🌊 Lv.27: Hazard Waterfall Sort (2-Screen Fruit Hopper vs Twin Bomb Vault!)
+    # 💣 + 🔀 + 🔘 Lv.27: Entangled Z-Chute + Pocket Button Auto-Bridge (Drop Mid-Track Bomb Into Button Pocket FIRST!)
+    # Naive cut on upper fruit plug -> fruits bounce off right wall & bowl bomb LEFT down Tier 2 straight into shredder (FAIL!).
+    # Smart 2-cut: Cut 1 slices bomb's trapdoor -> bomb drops into Right Pocket & presses btn27 -> Red Bridge glides over the gap completing Tier 2 -> Cut 2 releases 100% fruit wave!
     if lid == 27:
-        base["name"] = "双仓排雷瀑布分流"
-        base["nameEn"] = "Hazard Waterfall Sort"
+        base["name"] = "Z字滑道·压雷合桥"
+        base["nameEn"] = "Z-Chute Bomb-Button Bridge"
         base["winRule"] = "avoid_hazard"
-        base["hopperHeight"] = 560
-        base["hintText"] = "禁落排雷！左仓满载2屏鲜果，右仓藏着双尖刺炸弹——只切左仓底塞！"
-        base["hintTextEn"] = "NO BOMB! Slice ONLY the left fruit hopper — keep the twin right bombs locked!"
+        base["hopperHeight"] = 0
+        base["hintText"] = "Z字机关排雷！先竖切活板把炸弹排进底部红按钮兜，自动合上红色滑桥，再切放上方鲜果！"
+        base["hintTextEn"] = "Z-Chute NO BOMB! Drop the bomb onto the red pocket button FIRST to close the bridge, then release the fruits!"
         base["staticWalls"] = [
-            {"x": 34, "y": -150, "w": 14, "h": 1220, "angleDeg": 0, "friction": 0.01, "role": "hopper_wall"},
-            {"x": 228, "y": -150, "w": 14, "h": 1220, "angleDeg": 0, "friction": 0.01, "role": "hopper_wall"},
-            {"x": 388, "y": 120, "w": 14, "h": 680, "angleDeg": 0, "friction": 0.01, "role": "hopper_wall"},
-            {"x": 64, "y": 540, "w": 108, "h": 14, "angleDeg": 30, "friction": 0.01, "role": "funnel"},
-            {"x": 366, "y": 592, "w": 96, "h": 14, "angleDeg": -30, "friction": 0.01, "role": "funnel"},
+            # Tier 1: Long top-left launch chute (26° down-right, right tip at x=279, y=244 — drops fruits squarely onto the right bounce ramp!)
+            {"x": 156, "y": 184, "w": 274, "h": 14, "angleDeg": 26, "friction": 0.003, "role": "ramp"},
+            {"x": 22, "y": 78, "w": 14, "h": 120, "angleDeg": 0, "friction": 0.01, "role": "hopper_wall"},
+            # Right vertical backstop + equator-level -26° bounce ramp shooting Tier 1 fruits straight into haz27's right side!
+            {"x": 406, "y": 262, "w": 14, "h": 168, "angleDeg": 0, "friction": 0.004, "role": "hopper_wall"},
+            {"x": 380, "y": 344, "w": 72, "h": 14, "angleDeg": -26, "friction": 0.003, "role": "ramp"},
+            # Tier 2: Mid catching chute (-26° down-left toward shredder, wide 98px exit mouth clear of left wall!)
+            {"x": 194, "y": 458, "w": 196, "h": 14, "angleDeg": -26, "friction": 0.004, "role": "ramp"},
+            # Right Safety Pocket with Pressure Button directly beneath trap27_door (x=296..392)!
+            {"x": 344, "y": 566, "w": 98, "h": 14, "angleDeg": 0, "friction": 0.45, "role": "pedestal"},
+            {"x": 394, "y": 518, "w": 14, "h": 102, "angleDeg": 0, "friction": 0.35, "role": "pedestal"},
+            {"x": 294, "y": 538, "w": 14, "h": 62, "angleDeg": 0, "friction": 0.35, "role": "pedestal"},
+            # Left catch bumper + bottom funnel (keeps fast Tier 2 fruits & naive-bowled haz27 inside the shredder!)
+            {"x": 10, "y": 524, "w": 14, "h": 176, "angleDeg": 0, "friction": 0.01, "role": "hopper_wall"},
+            {"x": 42, "y": 608, "w": 108, "h": 14, "angleDeg": 32, "friction": 0.01, "role": "funnel"},
         ]
+        # Pegs: (302, 408) & (386, 408) hold wide trap27_door firmly when intact and collapse cleanly inward when sliced!
         base["pegs"] = [
-            {"x": 54, "y": 448, "r": 9}, {"x": 208, "y": 448, "r": 9},
-            {"x": 266, "y": 462, "r": 10}, {"x": 350, "y": 462, "r": 10},
+            {"x": 302, "y": 408, "r": 7},
+            {"x": 386, "y": 408, "r": 7},
+        ]
+        base["ropes"] = [
+            {"id": "r27_top", "anchorX": 260, "anchorY": 76, "targetId": "gate27_top", "color": "#00D4FF"},
+        ]
+        base["buttons"] = [
+            {"id": "btn27", "x": 344, "y": 554, "w": 78, "h": 12, "gateIds": ["gate27_bridge"], "color": "#FF2E54"},
+        ]
+        base["gates"] = [
+            # Retracted off right edge at start; glides smoothly into (344, 386, -26°) when bomb presses btn27!
+            {"id": "gate27_bridge", "x": 484, "y": 334, "w": 134, "h": 16, "angleDeg": -26, "openDx": -140, "openDy": 52, "speed": 3.5, "color": "#FF2E54"},
         ]
         base["objects"] = [
-            make_obj("plug27L", 131, 418, 174, 34, "multi_layer", "polygon", poly_chamfer_rect(174, 34, 7), color_idx=1, friction=0.18),
-            # Trap decoy plug on right side holding 2 Spiky Bombs (isTarget=False so leaving it intact still clears 100%!)
-            make_obj("plug27R", 308, 434, 126, 32, "multi_layer", "polygon", poly_chamfer_rect(126, 32, 6), color_idx=3, friction=0.30, is_target=False),
-            make_obj("haz27a", 282, 393, 42, 42, "hazard", "circle", r=21, is_target=False, friction=0.45),
-            make_obj("haz27b", 334, 393, 42, 42, "hazard", "circle", r=21, is_target=False, friction=0.45),
+            # Compact upper retaining plug held cleanly by cyan rope r27_top — snip the rope OR slice the block to release fruits!
+            make_obj("gate27_top", 260, 206, 24, 58, "multi_layer", "polygon", poly_chamfer_rect(24, 58, 5), angle_deg=26, color_idx=2, friction=0.04, is_target=False),
+            # Mid-track bomb centered at x=344 on wide sliceable trapdoor directly above btn27!
+            make_obj("trap27_door", 344, 386, 114, 24, "multi_layer", "polygon", poly_chamfer_rect(114, 24, 6), color_idx=3, friction=0.01, is_target=False),
+            make_obj("haz27", 344, 352, 42, 42, "hazard", "circle", r=21, is_target=False, friction=0.01),
         ]
-        base["objects"] += make_poly_grid(
-            "wf27", 3, 9, 131, 398, 46, 48, gap=2.0, start_color=1, friction=0.06,
-            shape_fn=lambda r_i, c_i: "oct",
-        )
+        # 8 juicy rolling fruits packed along Tier 1 ramp!
+        for k in range(4):
+            fx = 82 + k * 40
+            fy = 114 + k * 20
+            base["objects"].append(make_obj(f"z27_a_{k}", fx, fy, 36, 36, "sliceable", "polygon", poly_octagon(36, 36), color_idx=k, friction=0.01))
+            base["objects"].append(make_obj(f"z27_b_{k}", fx + 12, fy - 38, 36, 36, "jelly", "polygon", poly_octagon(36, 36), color_idx=k + 2, friction=0.01))
         return base
 
-    # 🪢 + 🧨 + ❄️ Lv.32: Rope-Drop TNT Twin Ice-Vault Demolisher (2-Screen Flood!)
+    # 🪢 + 🧨 + ❄️ Lv.32: Honest TRIPLE-TNT Chain-Reaction Twin Ice-Vault Demolisher (ZERO Wall-Piercing!)
     if lid == 32:
-        base["name"] = "中轴空投TNT爆双冰仓"
-        base["nameEn"] = "Twin Ice-Vault TNT Drop"
+        base["name"] = "三连TNT链爆双冰仓"
+        base["nameEn"] = "Triple-TNT Chain Ice Vaults"
         base["hopperHeight"] = 580
-        base["hintText"] = "一刀剪断中轴吊绳！巨型TNT直落撞击中砧，双侧2屏冰封水果仓同时炸裂！"
-        base["hintTextEn"] = "Snip the center rope! Drop the TNT onto the anvil to blast BOTH 2-screen ice vaults!"
+        base["hintText"] = "剪断中轴吊绳！主TNT砸中红引爆砧，隔空连锁引爆两侧双TNT炸穿双2屏冰仓！"
+        base["hintTextEn"] = "Snip the center rope! Drop TNT onto the red striker to chain-detonate BOTH flank TNTs!"
         base["staticWalls"] = [
-            {"x": 24, "y": -160, "w": 14, "h": 1300, "angleDeg": 0, "friction": 0.01, "role": "hopper_wall"},
-            {"x": 152, "y": -160, "w": 12, "h": 1300, "angleDeg": 0, "friction": 0.01, "role": "hopper_wall"},
-            {"x": 268, "y": -160, "w": 12, "h": 1300, "angleDeg": 0, "friction": 0.01, "role": "hopper_wall"},
-            {"x": 396, "y": -160, "w": 14, "h": 1300, "angleDeg": 0, "friction": 0.01, "role": "hopper_wall"},
-            # Small center striker anvil for TNT detonation
-            {"x": 210, "y": 484, "w": 36, "h": 14, "angleDeg": 0, "friction": 0.15, "role": "pedestal"},
+            {"x": 22, "y": -160, "w": 14, "h": 1300, "angleDeg": 0, "friction": 0.01, "role": "hopper_wall"},
+            # Inner walls stop at y=396 (above the chain-TNT & ice gates) so blast line-of-sight is 100% unobstructed!
+            {"x": 146, "y": -254, "w": 12, "h": 1300, "angleDeg": 0, "friction": 0.01, "role": "hopper_wall"},
+            {"x": 274, "y": -254, "w": 12, "h": 1300, "angleDeg": 0, "friction": 0.01, "role": "hopper_wall"},
+            {"x": 398, "y": -160, "w": 14, "h": 1300, "angleDeg": 0, "friction": 0.01, "role": "hopper_wall"},
+            # Dedicated crimson TNT Striker Anvil right between both flank TNTs!
+            {"x": 210, "y": 484, "w": 46, "h": 14, "angleDeg": 0, "friction": 0.15, "role": "striker"},
             {"x": 30, "y": 626, "w": 86, "h": 14, "angleDeg": 32, "friction": 0.01, "role": "funnel"},
             {"x": 390, "y": 626, "w": 86, "h": 14, "angleDeg": -32, "friction": 0.01, "role": "funnel"},
         ]
         base["pegs"] = [
-            {"x": 36, "y": 490, "r": 7}, {"x": 140, "y": 490, "r": 7},
-            {"x": 280, "y": 490, "r": 7}, {"x": 384, "y": 490, "r": 7},
+            {"x": 34, "y": 490, "r": 7}, {"x": 136, "y": 490, "r": 7},
+            {"x": 284, "y": 490, "r": 7}, {"x": 386, "y": 490, "r": 7},
         ]
         base["ropes"] = [
-            {"id": "r32_mid", "anchorX": 210, "anchorY": 82, "targetId": "tnt32", "color": "#FF9F1C"},
+            {"id": "r32_mid", "anchorX": 210, "anchorY": 82, "targetId": "tnt32_mid", "color": "#FF9F1C"},
+            # Flank TNTs suspended cleanly by short ropes (ZERO pegs protruding into fruit drop path!)
+            {"id": "r32_L", "anchorX": 162, "anchorY": 382, "targetId": "tnt32_L", "color": "#F59E0B"},
+            {"id": "r32_R", "anchorX": 258, "anchorY": 382, "targetId": "tnt32_R", "color": "#F59E0B"},
         ]
         base["objects"] = [
-            make_obj("tnt32", 210, 192, 44, 44, "tnt", "circle", r=22, is_target=False, friction=0.02, blast_radius=170, detonate_speed=2.0),
-            make_obj("ice32L", 88, 462, 112, 34, "frozen_shell", "polygon", poly_chamfer_rect(112, 34, 6), color_idx=2, is_target=False, friction=0.28),
-            make_obj("ice32R", 332, 462, 112, 34, "frozen_shell", "polygon", poly_chamfer_rect(112, 34, 6), color_idx=2, is_target=False, friction=0.28),
+            make_obj("tnt32_mid", 210, 188, 42, 42, "tnt", "circle", r=21, is_target=False, friction=0.02, blast_radius=92, detonate_speed=1.4),
+            make_obj("tnt32_L", 162, 434, 34, 34, "tnt", "circle", r=17, is_target=False, friction=0.10, blast_radius=92, detonate_speed=1.4),
+            make_obj("tnt32_R", 258, 434, 34, 34, "tnt", "circle", r=17, is_target=False, friction=0.10, blast_radius=92, detonate_speed=1.4),
+            make_obj("ice32L", 85, 462, 110, 34, "frozen_shell", "polygon", poly_chamfer_rect(110, 34, 6), color_idx=2, is_target=False, friction=0.28),
+            make_obj("ice32R", 335, 462, 110, 34, "frozen_shell", "polygon", poly_chamfer_rect(110, 34, 6), color_idx=2, is_target=False, friction=0.28),
         ]
-        base["objects"] += make_poly_grid("v32L", 2, 9, 88, 443, 40, 44, gap=2.0, start_color=0, friction=0.06, shape_fn=lambda r_i, c_i: "oct")
-        base["objects"] += make_poly_grid("v32R", 2, 9, 332, 443, 40, 44, gap=2.0, start_color=3, friction=0.06, shape_fn=lambda r_i, c_i: "oct")
+        base["objects"] += make_poly_grid("v32L", 2, 9, 85, 443, 40, 44, gap=2.0, start_color=0, friction=0.06, shape_fn=lambda r_i, c_i: "oct")
+        base["objects"] += make_poly_grid("v32R", 2, 9, 335, 443, 40, 44, gap=2.0, start_color=3, friction=0.06, shape_fn=lambda r_i, c_i: "oct")
         return base
 
-    # 🪢 + 💣 + 🔘 Lv.34 (HARD): Grand 4-Mechanic Trial (Rope + Button + Gate + Hazard!)
+    # 🪢 + 💣 Lv.34 (HARD): Zero-Wall Aerial Stage — Pendulum Knockout Bomb Into Safe Bin BEFORE Dropping Hanging Fruit Basket!
+    # Naive cut on fruit basket rope -> fruits smash into center bomb on narrow perch & knock it straight into shredder (FAIL!).
+    # Smart 2-cut: Cut 1 snips pendulum iron ball to punch bomb cleanly into Right Safety Pocket -> Cut 2 releases aerial fruit basket!
     if lid == 34:
-        base["name"] = "四机关终极排雷闸"
-        base["nameEn"] = "Grand 4-Mechanic Trial"
+        base["name"] = "摆锤击雷·空中悬篮"
+        base["nameEn"] = "Aerial Pendulum Bomb-Knockout"
         base["winRule"] = "avoid_hazard"
-        base["hopperHeight"] = 580
-        base["hintText"] = "精准剪断最左铁球吊绳压下按钮开闸，千万别误剪中间悬吊的尖刺炸弹！"
-        base["hintTextEn"] = "HARD! Snip ONLY the left weight rope to open the gate — NEVER cut the bomb rope!"
+        base["hopperHeight"] = 0
+        base["hintText"] = "悬空排雷！直接放水果会把中间炸弹砸进粉碎机！先剪左绳用铁摆锤把炸弹击进右侧安全兜，再剪悬篮！"
+        base["hintTextEn"] = "HARD NO BOMB! Swing the iron ball FIRST to knock the bomb into the right safe bin, THEN drop the fruits!"
         base["staticWalls"] = [
-            {"x": 224, "y": -160, "w": 12, "h": 1180, "angleDeg": 0, "friction": 0.01, "role": "hopper_wall"},
-            {"x": 398, "y": -160, "w": 14, "h": 1340, "angleDeg": 0, "friction": 0.01, "role": "hopper_wall"},
-            {"x": 58, "y": 524, "w": 78, "h": 14, "angleDeg": 0, "friction": 0.25, "role": "pedestal"},
-            {"x": 368, "y": 586, "w": 106, "h": 14, "angleDeg": -32, "friction": 0.01, "role": "funnel"},
+            # Tiny narrow perch holding the bomb right in the fruit drop path (naive drop knocks it straight off!)
+            {"x": 210, "y": 414, "w": 24, "h": 12, "angleDeg": 0, "friction": 0.04, "role": "pedestal"},
+            # Deep baseball-mitt Right Safety Pocket (low inner lip at x=276 catches the punched bomb cleanly!)
+            {"x": 344, "y": 544, "w": 124, "h": 14, "angleDeg": 0, "friction": 0.45, "role": "pedestal"},
+            {"x": 404, "y": 448, "w": 14, "h": 204, "angleDeg": 0, "friction": 0.35, "role": "pedestal"},
+            {"x": 284, "y": 524, "w": 14, "h": 48, "angleDeg": 0, "friction": 0.35, "role": "pedestal"},
+            # Left bottom funnel
+            {"x": 36, "y": 620, "w": 96, "h": 14, "angleDeg": 32, "friction": 0.01, "role": "funnel"},
+        ]
+        base["pegs"] = [
+            # Right pivot peg supporting the hanging fruit basket so snipping the LEFT cyan rope flips it cleanly DOWN-LEFT away from the right pocket!
+            {"x": 220, "y": 276, "r": 7},
         ]
         base["ropes"] = [
-            {"id": "r34_good", "anchorX": 58, "anchorY": 112, "targetId": "w34_good", "color": "#FF9F1C"},
-            {"id": "r34_trap", "anchorX": 156, "anchorY": 128, "targetId": "haz34", "color": "#FF2E54"},
-        ]
-        base["buttons"] = [
-            {"id": "btn34", "x": 58, "y": 512, "w": 68, "h": 12, "gateIds": ["gate34"], "color": "#FF2E54"}
-        ]
-        base["gates"] = [
-            {"id": "gate34", "x": 311, "y": 448, "w": 156, "h": 18, "angleDeg": -12, "openDx": 168, "openDy": 0, "speed": 2.8, "color": "#FF2E54"}
+            # Left iron wrecking pendulum aimed straight at haz34 (210, 386) with crisp horizontal punch!
+            {"id": "r34_tether", "anchorX": 18, "anchorY": 264, "targetId": "iron34", "color": "#FF9F1C"},
+            {"id": "r34_swing", "anchorX": 196, "anchorY": 218, "targetId": "iron34", "color": "#F59E0B"},
+            # Single cyan release rope on LEFT end of aerial fruit basket!
+            {"id": "r34_basket", "anchorX": 116, "anchorY": 72, "targetId": "basket34", "offsetX": -56, "offsetY": 0, "color": "#00D4FF"},
         ]
         base["objects"] = [
-            make_obj("w34_good", 58, 232, 38, 38, "iron_core", "circle", r=19, is_target=False, friction=0.04),
-            make_obj("haz34", 156, 256, 44, 44, "hazard", "circle", r=22, is_target=False, friction=0.45),
+            make_obj("iron34", 58, 286, 38, 38, "iron_core", "circle", r=19, is_target=False, friction=0.01),
+            make_obj("haz34", 210, 386, 42, 42, "hazard", "circle", r=21, is_target=False, friction=0.03),
+            make_obj("basket34", 172, 256, 138, 26, "multi_layer", "polygon", poly_chamfer_rect(138, 26, 6), color_idx=1, friction=0.03, is_target=False),
         ]
         base["objects"] += make_poly_grid(
-            "hf34", 3, 9, 311, 424, 46, 48, gap=2.0, start_color=2, friction=0.08,
+            "ab34", 3, 2, 172, 241, 42, 42, gap=2.0, start_color=0, friction=0.02,
             shape_fn=lambda r_i, c_i: "oct",
         )
         return base

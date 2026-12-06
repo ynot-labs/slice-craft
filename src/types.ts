@@ -23,7 +23,7 @@ export type WinRule = 'percent' | 'avoid_hazard' | 'golden_core';
 
 export type ObjectShape = 'rect' | 'circle' | 'polygon';
 
-export type WallRole = 'pedestal' | 'funnel' | 'hopper_wall' | 'ramp' | 'guide' | 'bumper';
+export type WallRole = 'pedestal' | 'funnel' | 'hopper_wall' | 'ramp' | 'guide' | 'bumper' | 'striker';
 
 export interface Vec2 {
   x: number;

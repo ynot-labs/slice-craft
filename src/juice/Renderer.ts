@@ -167,8 +167,13 @@ export class Renderer {
     // Static walls shadows (skip tall offscreen hopper walls to keep sides clean)
     for (const w of world.staticWalls) {
       if (w.def.role === 'hopper_wall') continue;
-      this.traceBodyVertices(ctx, w.body.vertices);
+      ctx.save();
+      ctx.translate(w.body.position.x, w.body.position.y);
+      ctx.rotate(w.body.angle);
+      const r = Math.min(w.def.w * 0.5, w.def.h * 0.5, 8);
+      this.roundRect(ctx, -w.def.w * 0.5, -w.def.h * 0.5, w.def.w, w.def.h, r);
       ctx.fill();
+      ctx.restore();
     }
 
     // Dynamic target blocks shadows
@@ -189,8 +194,8 @@ export class Renderer {
         ctx.ellipse(0, 0, meta.texExtents.x, meta.texExtents.y, 0, 0, Math.PI * 2);
         ctx.fill();
         ctx.restore();
-      } else if (meta.sliceGeneration === 0 && meta.type !== 'hard_shell') {
-        this.traceRoundedPolygon(ctx, body.vertices, 7);
+      } else if (meta.sliceGeneration === 0) {
+        this.traceRoundedPolygon(ctx, body.vertices, 9);
         ctx.fill();
       } else {
         this.traceBodyVertices(ctx, body.vertices);
@@ -200,16 +205,25 @@ export class Renderer {
 
     // Steel plates & squeeze walls shadows
     for (const plate of world.steelPlates) {
-      this.traceBodyVertices(ctx, plate.body.vertices);
+      ctx.save();
+      ctx.translate(plate.body.position.x, plate.body.position.y);
+      ctx.rotate(plate.body.angle);
+      this.roundRect(ctx, -plate.def.w * 0.5, -plate.def.h * 0.5, plate.def.w, plate.def.h, Math.min(7, plate.def.h * 0.5));
       ctx.fill();
+      ctx.restore();
     }
     for (const sw of world.squeezeWalls) {
-      this.traceBodyVertices(ctx, sw.body.vertices);
+      ctx.save();
+      ctx.translate(sw.body.position.x, sw.body.position.y);
+      ctx.rotate(sw.body.angle);
+      this.roundRect(ctx, -sw.def.w * 0.5, -sw.def.h * 0.5, sw.def.w, sw.def.h, 8);
       ctx.fill();
+      ctx.restore();
     }
 
     // Shredder housing shadow
-    ctx.fillRect(104, SHREDDER_TOP_Y + 4, WORLD_WIDTH - 208, 52);
+    this.roundRect(ctx, 104, SHREDDER_TOP_Y + 4, WORLD_WIDTH - 208, 52, 10);
+    ctx.fill();
 
     ctx.restore();
   }
@@ -225,30 +239,53 @@ export class Renderer {
 
       if (w.def.role === 'hopper_wall') {
         ctx.fillStyle = '#D8D6CE';
-        ctx.fillRect(-hw, -hh, w.def.w, w.def.h);
-        // Inner crisp steel trim
+        this.roundRect(ctx, -hw, -hh, w.def.w, w.def.h, Math.min(6, hw));
+        ctx.fill();
+        // Inner crisp trim clipped cleanly inside rounded wall
+        ctx.save();
+        this.roundRect(ctx, -hw, -hh, w.def.w, w.def.h, Math.min(6, hw));
+        ctx.clip();
         ctx.fillStyle = '#B7B5AC';
         const innerX = w.def.x < WORLD_WIDTH * 0.5 ? hw - 3 : -hw;
         ctx.fillRect(innerX, -hh, 3, w.def.h);
+        ctx.restore();
       } else if (w.def.role === 'bumper') {
-        // Elastic Bounce Pad (Chapter 3+ Lv.42+) — high-contrast electric cyan/lime spring pad
+        // Elastic Bounce Pad — pill-rounded electric cyan spring pad
+        const capR = Math.min(hw, hh);
         ctx.fillStyle = COLORS.steelBody;
-        this.roundRect(ctx, -hw, -hh, w.def.w, w.def.h, 6);
+        this.roundRect(ctx, -hw, -hh, w.def.w, w.def.h, capR);
         ctx.fill();
         ctx.fillStyle = COLORS.cyan;
-        this.roundRect(ctx, -hw + 2, -hh, Math.max(4, w.def.w - 4), Math.max(5, w.def.h * 0.48), 5);
+        this.roundRect(ctx, -hw + 2, -hh, Math.max(4, w.def.w - 4), Math.max(6, w.def.h * 0.5), Math.min(capR, 6));
         ctx.fill();
         ctx.fillStyle = '#FFFFFF';
-        ctx.fillRect(-hw + 8, -hh + 2, Math.max(0, w.def.w - 16), 2);
+        this.roundRect(ctx, -hw + 8, -hh + 2, Math.max(0, w.def.w - 16), 2.2, 1.1);
+        ctx.fill();
+      } else if (w.def.role === 'striker') {
+        // Dedicated TNT Detonator Anvil — crimson-orange pill pad with crisp yellow spark cap
+        const capR = Math.min(hw, hh);
+        ctx.fillStyle = '#1E293B';
+        this.roundRect(ctx, -hw, -hh, w.def.w, w.def.h, capR);
+        ctx.fill();
+        ctx.fillStyle = '#FF2E4C';
+        this.roundRect(ctx, -hw + 2, -hh + 1, Math.max(6, w.def.w - 4), Math.max(6, w.def.h * 0.52), Math.min(capR, 5));
+        ctx.fill();
+        ctx.fillStyle = '#FFE047';
+        this.roundRect(ctx, -Math.min(10, hw * 0.45), -hh + 2.5, Math.min(20, w.def.w * 0.45), 3, 1.5);
+        ctx.fill();
       } else {
-        // Pedestal, Ramp, Funnel — bold Voodoo dark slate #323A46
+        // Pedestal, Ramp, Funnel — bold Voodoo pill-rounded dark slate #323A46
+        const capR = Math.min(hw, hh);
         ctx.fillStyle = COLORS.steelBody;
-        this.roundRect(ctx, -hw, -hh, w.def.w, w.def.h, 4);
+        this.roundRect(ctx, -hw, -hh, w.def.w, w.def.h, capR);
         ctx.fill();
 
-        // Top subtle highlight lip for crisp readability
-        ctx.fillStyle = 'rgba(255,255,255,0.14)';
-        ctx.fillRect(-hw + 3, -hh + 1.5, Math.max(0, w.def.w - 6), 2.5);
+        // Top subtle rounded highlight lip for crisp readability
+        if (w.def.w > 18) {
+          ctx.fillStyle = 'rgba(255,255,255,0.16)';
+          this.roundRect(ctx, -hw + 5, -hh + 1.8, Math.max(0, w.def.w - 10), 2.4, 1.2);
+          ctx.fill();
+        }
       }
       ctx.restore();
     }
@@ -263,15 +300,16 @@ export class Renderer {
 
       const hw = g.def.w * 0.5;
       const hh = g.def.h * 0.5;
+      const gr = Math.min(7, hw, hh);
 
-      // Frosted translucent ice-blue fill (#8EE3FF @ 55%)
+      // Frosted translucent ice-blue fill (#8EE3FF @ 55%) with smooth rounded corners
       ctx.fillStyle = COLORS.glassFill;
-      ctx.fillRect(-hw, -hh, g.def.w, g.def.h);
+      this.roundRect(ctx, -hw, -hh, g.def.w, g.def.h, gr);
+      ctx.fill();
 
-      // Clip inside glass for 2 crisp 45° diagonal white shine stripes
+      // Clip inside rounded glass for 2 crisp 45° diagonal white shine stripes
       ctx.save();
-      ctx.beginPath();
-      ctx.rect(-hw, -hh, g.def.w, g.def.h);
+      this.roundRect(ctx, -hw, -hh, g.def.w, g.def.h, gr);
       ctx.clip();
 
       ctx.strokeStyle = COLORS.glassShine;
@@ -286,6 +324,7 @@ export class Renderer {
       // Corner hairline cracks indicating fragility
       ctx.strokeStyle = 'rgba(255, 255, 255, 0.9)';
       ctx.lineWidth = 1.4;
+      ctx.lineCap = 'round';
       ctx.beginPath();
       ctx.moveTo(-hw, -hh + 14);
       ctx.lineTo(-hw + 6, -hh + 22);
@@ -296,10 +335,11 @@ export class Renderer {
       ctx.stroke();
       ctx.restore();
 
-      // Clean icy border
+      // Clean rounded icy border
       ctx.strokeStyle = COLORS.glassStroke;
       ctx.lineWidth = 2;
-      ctx.strokeRect(-hw, -hh, g.def.w, g.def.h);
+      this.roundRect(ctx, -hw, -hh, g.def.w, g.def.h, gr);
+      ctx.stroke();
       ctx.restore();
     }
   }
@@ -610,72 +650,84 @@ export class Renderer {
 
   private drawHazardOrb(ctx: CanvasRenderingContext2D, meta: SliceBodyMeta, timeSec: number): void {
     const r = meta.radius > 0 ? meta.radius : Math.min(meta.texExtents.x, meta.texExtents.y);
-    const pulse = 0.5 + 0.5 * Math.sin(timeSec * 7.5);
+    const pulse = 0.5 + 0.5 * Math.sin(timeSec * 7.0);
 
-    // Pulsing crimson danger ring
+    // Subtle pulsing crimson danger halo
     ctx.beginPath();
-    ctx.arc(0, 0, r + 5 + pulse * 3, 0, Math.PI * 2);
-    ctx.strokeStyle = `rgba(255, 30, 76, ${0.38 + pulse * 0.32})`;
-    ctx.lineWidth = 3;
+    ctx.arc(0, 0, r + 5.5 + pulse * 2.5, 0, Math.PI * 2);
+    ctx.strokeStyle = `rgba(255, 30, 76, ${0.34 + pulse * 0.28})`;
+    ctx.lineWidth = 2.6;
     ctx.stroke();
 
-    // 10 sharp outer bomb spikes
-    const spikes = 10;
-    ctx.beginPath();
-    for (let i = 0; i < spikes * 2; i++) {
-      const ang = (Math.PI * 2 * i) / (spikes * 2);
-      const rad = i % 2 === 0 ? r + 6.5 : r - 1.5;
-      const sx = Math.cos(ang) * rad;
-      const sy = Math.sin(ang) * rad;
-      if (i === 0) ctx.moveTo(sx, sy);
-      else ctx.lineTo(sx, sy);
+    // 8 smooth rounded sea-mine knobs (clean rounded Voodoo silhouette, zero jagged spikes!)
+    const knobs = 8;
+    for (let i = 0; i < knobs; i++) {
+      const ang = (Math.PI * 2 * i) / knobs;
+      const kx = Math.cos(ang) * (r + 1.5);
+      const ky = Math.sin(ang) * (r + 1.5);
+      ctx.beginPath();
+      ctx.arc(kx, ky, 4.8, 0, Math.PI * 2);
+      ctx.fillStyle = '#FF2E54';
+      ctx.fill();
+      ctx.beginPath();
+      ctx.arc(kx, ky, 2.8, 0, Math.PI * 2);
+      ctx.fillStyle = '#2B1638';
+      ctx.fill();
     }
-    ctx.closePath();
-    ctx.fillStyle = '#2B1638';
-    ctx.fill();
-    ctx.strokeStyle = '#FF2E54';
-    ctx.lineWidth = 2.2;
-    ctx.stroke();
 
-    // Dark core body
+    // Crisp white outer rim + deep obsidian bomb core
     ctx.beginPath();
-    ctx.arc(0, 0, r * 0.84, 0, Math.PI * 2);
+    ctx.arc(0, 0, r + 1.5, 0, Math.PI * 2);
+    ctx.fillStyle = '#FF2E54';
+    ctx.fill();
+
+    ctx.beginPath();
+    ctx.arc(0, 0, r - 1.5, 0, Math.PI * 2);
     ctx.fillStyle = '#1E1128';
     ctx.fill();
 
-    // Angry glowing yellow-crimson eyes & jagged mouth
-    const eyeY = -r * 0.1;
-    const eyeX = r * 0.32;
-    ctx.fillStyle = '#FFE047';
+    // Subtle top-left gloss dot
     ctx.beginPath();
-    ctx.arc(-eyeX, eyeY, r * 0.16, 0, Math.PI * 2);
-    ctx.arc(eyeX, eyeY, r * 0.16, 0, Math.PI * 2);
+    ctx.ellipse(-r * 0.34, -r * 0.36, r * 0.2, r * 0.11, -0.6, 0, Math.PI * 2);
+    ctx.fillStyle = 'rgba(255,255,255,0.22)';
     ctx.fill();
 
-    // Angry slanted brows
-    ctx.strokeStyle = '#FF2E54';
-    ctx.lineWidth = 2.6;
+    // Clean bold glowing danger X icon in center (crystal-clear, zero visual clutter!)
+    const xSize = r * 0.38;
+    ctx.strokeStyle = '#FF385C';
+    ctx.lineWidth = 4.2;
     ctx.lineCap = 'round';
     ctx.beginPath();
-    ctx.moveTo(-eyeX - 5, eyeY - 6);
-    ctx.lineTo(-eyeX + 4, eyeY - 2);
-    ctx.moveTo(eyeX + 5, eyeY - 6);
-    ctx.lineTo(eyeX - 4, eyeY - 2);
+    ctx.moveTo(-xSize, -xSize);
+    ctx.lineTo(xSize, xSize);
+    ctx.moveTo(xSize, -xSize);
+    ctx.lineTo(-xSize, xSize);
     ctx.stroke();
 
-    // Grumpy zig-zag frown
-    ctx.strokeStyle = '#FF5277';
-    ctx.lineWidth = 2;
+    ctx.strokeStyle = '#FFE047';
+    ctx.lineWidth = 2.0;
     ctx.beginPath();
-    ctx.moveTo(-r * 0.3, r * 0.32);
-    ctx.lineTo(-r * 0.1, r * 0.22);
-    ctx.lineTo(r * 0.1, r * 0.32);
-    ctx.lineTo(r * 0.3, r * 0.22);
+    ctx.moveTo(-xSize * 0.85, -xSize * 0.85);
+    ctx.lineTo(xSize * 0.85, xSize * 0.85);
+    ctx.moveTo(xSize * 0.85, -xSize * 0.85);
+    ctx.lineTo(-xSize * 0.85, xSize * 0.85);
     ctx.stroke();
   }
 
   private drawTntBarrel(ctx: CanvasRenderingContext2D, meta: SliceBodyMeta, timeSec: number): void {
     const r = meta.radius > 0 ? meta.radius : Math.min(meta.texExtents.x, meta.texExtents.y);
+    const blastR = meta.blastRadius ?? 90;
+
+    // Faint pulsing dashed honest blast-range preview ring so players read exact blast reach
+    ctx.save();
+    ctx.beginPath();
+    ctx.arc(0, 0, blastR, 0, Math.PI * 2);
+    ctx.strokeStyle = 'rgba(239, 35, 60, 0.22)';
+    ctx.lineWidth = 1.6;
+    ctx.setLineDash([6, 6]);
+    ctx.lineDashOffset = -timeSec * 14;
+    ctx.stroke();
+    ctx.restore();
 
     // Pure white crisp outer rim
     ctx.beginPath();
@@ -712,6 +764,7 @@ export class Renderer {
     const spark = 0.6 + 0.4 * Math.sin(timeSec * 22);
     ctx.strokeStyle = '#334155';
     ctx.lineWidth = 3;
+    ctx.lineCap = 'round';
     ctx.beginPath();
     ctx.moveTo(0, -r + 1);
     ctx.lineTo(4, -r - 7);
@@ -810,15 +863,15 @@ export class Renderer {
     const isIntact = meta.sliceGeneration === 0;
     const isRoundShape = isIntact && verts.length >= 11;
 
-    // Intact round fruits trace a 100% smooth ellipse; intact angular shapes trace soft 7px rounded corners;
-    // sliced pieces trace razor-sharp polygon edges so the blade cut reads crisply!
+    // Intact round fruits trace a 100% smooth ellipse; ALL intact polygons (including hard_shell & frozen_shell!)
+    // trace generous rounded corners so zero sharp/jagged angles clutter the scene!
     if (isRoundShape) {
       ctx.beginPath();
       ctx.ellipse(0, 0, meta.texExtents.x, meta.texExtents.y, 0, 0, Math.PI * 2);
-    } else if (isIntact && meta.type !== 'hard_shell') {
-      this.traceRoundedPolygon(ctx, verts, 7.5);
+    } else if (isIntact) {
+      this.traceRoundedPolygon(ctx, verts, meta.type === 'hard_shell' ? 8.5 : 10);
     } else {
-      this.traceLocalVertices(ctx, verts);
+      this.traceRoundedPolygon(ctx, verts, 2.2);
     }
 
     if (meta.flashTimer > 0) {
@@ -826,7 +879,7 @@ export class Renderer {
       ctx.fillStyle = '#FFFFFF';
       ctx.fill();
     } else if (meta.type === 'hard_shell') {
-      // Unsliceable hard shell: 5px dark gray frame + light gray diagonal hatch (NO yellow!)
+      // Unsliceable hard shell: clean rounded stone brick + diagonal hatch
       ctx.fillStyle = COLORS.hardShellFill;
       ctx.fill();
 
@@ -842,18 +895,19 @@ export class Renderer {
       }
       ctx.restore();
 
-      this.traceLocalVertices(ctx, verts);
+      if (isIntact) this.traceRoundedPolygon(ctx, verts, 8.5);
+      else this.traceLocalVertices(ctx, verts);
       ctx.strokeStyle = COLORS.hardShellFrame;
-      ctx.lineWidth = 5;
+      ctx.lineWidth = 4.5;
       ctx.lineJoin = 'round';
       ctx.stroke();
     } else if (meta.type === 'frozen_shell') {
-      // 2-hit ice crust block (softly rounded corners when intact!)
+      // 2-hit ice crust block (softly rounded ice cube corners!)
       ctx.fillStyle = COLORS.frozenOuter;
       ctx.fill();
       ctx.save();
       ctx.scale(0.74, 0.74);
-      if (isIntact) this.traceRoundedPolygon(ctx, verts, 6);
+      if (isIntact) this.traceRoundedPolygon(ctx, verts, 8);
       else this.traceLocalVertices(ctx, verts);
       ctx.fillStyle = COLORS.frozenInner;
       ctx.fill();
@@ -862,6 +916,7 @@ export class Renderer {
       if (meta.cracks > 0) {
         ctx.strokeStyle = '#FFFFFF';
         ctx.lineWidth = 2.5;
+        ctx.lineCap = 'round';
         ctx.beginPath();
         ctx.moveTo(-14, -10);
         ctx.lineTo(2, 0);
@@ -881,7 +936,7 @@ export class Renderer {
       if (meta.type === 'multi_layer' && meta.colors[1]) {
         ctx.save();
         ctx.scale(0.62, 0.56);
-        if (isIntact) this.traceRoundedPolygon(ctx, verts, 5);
+        if (isIntact) this.traceRoundedPolygon(ctx, verts, 7);
         else this.traceLocalVertices(ctx, verts);
         ctx.fillStyle = meta.colors[1];
         ctx.fill();
@@ -1134,22 +1189,16 @@ export class Renderer {
       ctx.fill();
     }
 
-    // Viral expressive meme/kawaii faces ONLY on intact fruits & squishy/jelly gummies (never half-chopped faces!)
+    // Ultra-clean Voodoo aesthetic: ZERO faces on any real fruits/berries (seeds & segments stay razor clean!).
+    // Keep minimal cute faces ONLY on solid-color smooth 'squishy' meme-gummies with zero surface clutter.
     const showFace =
       isIntact &&
-      meta.originalArea >= 900 &&
-      rad >= 13 &&
-      (kind === 'squishy' ||
-        kind === 'berry' ||
-        kind === 'watermelon' ||
-        kind === 'orange' ||
-        kind === 'lemon' ||
-        kind === 'kiwi' ||
-        kind === 'dragonfruit' ||
-        (kind === 'jelly' && rx / Math.max(1, ry) < 2.6));
+      meta.originalArea >= 950 &&
+      rad >= 14 &&
+      kind === 'squishy';
 
     if (showFace) {
-      this.drawReactiveMicroFace(ctx, meta, rad, timeSec, speed, kind === 'squishy');
+      this.drawReactiveMicroFace(ctx, meta, rad, timeSec, speed, true);
     }
 
     ctx.restore();
@@ -1388,14 +1437,15 @@ export class Renderer {
       const hw = w * 0.5;
       const hh = h * 0.5;
 
-      // Steel main body #323A46
+      // Steel main body #323A46 with clean pill-rounded corners
+      const sr = Math.min(7, hw, hh);
       ctx.fillStyle = plate.sparkFlash > 0 ? '#4E5868' : COLORS.steelBody;
-      this.roundRect(ctx, -hw, -hh, w, h, 3);
+      this.roundRect(ctx, -hw, -hh, w, h, sr);
       ctx.fill();
 
       // Clip and draw 45° yellow/black caution stripes on BOTH ends (exact Scheme 4 spec)
       ctx.save();
-      this.roundRect(ctx, -hw, -hh, w, h, 3);
+      this.roundRect(ctx, -hw, -hh, w, h, sr);
       ctx.clip();
 
       const isHorizontal = w >= h;
@@ -1451,11 +1501,13 @@ export class Renderer {
         const shaftH = Math.min(82, def.h * 0.42);
         const shaftX = def.side === 'left' ? -hw - shaftW + 2 : hw - 2;
         ctx.fillStyle = '#3B4453';
-        ctx.fillRect(shaftX, -shaftH * 0.5, shaftW, shaftH);
+        this.roundRect(ctx, shaftX, -shaftH * 0.5, shaftW, shaftH, 10);
+        ctx.fill();
 
         // Darker piston collar
         ctx.fillStyle = COLORS.steelDark;
-        ctx.fillRect(def.side === 'left' ? -hw - 12 : hw, -shaftH * 0.5 - 4, 12, shaftH + 8);
+        this.roundRect(ctx, def.side === 'left' ? -hw - 12 : hw, -shaftH * 0.5 - 4, 12, shaftH + 8, 5);
+        ctx.fill();
       } else {
         // Short telescoping center jack rod back to center spine
         const travel = Math.abs(sw.currentX - sw.startX);
@@ -1463,33 +1515,36 @@ export class Renderer {
           const rodH = Math.min(44, def.h * 0.28);
           ctx.fillStyle = '#4A5568';
           const rodX = def.side === 'left' ? -hw - travel : hw;
-          ctx.fillRect(rodX, -rodH * 0.5, travel, rodH);
+          this.roundRect(ctx, rodX, -rodH * 0.5, travel, rodH, 6);
+          ctx.fill();
         }
       }
 
-      // Sloped 45° top deflector hood (prevents falling hopper blocks from sitting on piston!)
+      // Sloped 45° top deflector hood (rounded corners for cohesive soft Voodoo silhouette)
       if (sw.deflectorBody) {
         const span = def.centerMounted ? 36 : 84;
         const outerDir = def.side === 'right' ? 1 : -1;
         const fx = -outerDir * hw;
+        const hoodVerts = [
+          { x: fx, y: -hh + 2 },
+          { x: fx + outerDir * span, y: -hh - span + 4 },
+          { x: fx + outerDir * span, y: -hh + 4 },
+        ];
         ctx.fillStyle = '#3B4453';
-        ctx.beginPath();
-        ctx.moveTo(fx, -hh + 2);
-        ctx.lineTo(fx + outerDir * span, -hh - span + 4);
-        ctx.lineTo(fx + outerDir * span, -hh + 4);
-        ctx.closePath();
+        this.traceRoundedPolygon(ctx, hoodVerts, 9);
         ctx.fill();
         ctx.strokeStyle = 'rgba(255,255,255,0.22)';
         ctx.lineWidth = 2;
+        ctx.lineCap = 'round';
         ctx.beginPath();
-        ctx.moveTo(fx + outerDir * 2, -hh + 1);
-        ctx.lineTo(fx + outerDir * (span - 2), -hh - span + 6);
+        ctx.moveTo(fx + outerDir * 8, -hh - 4);
+        ctx.lineTo(fx + outerDir * (span - 8), -hh - span + 12);
         ctx.stroke();
       }
 
-      // Main pressing face plate (#323A46)
+      // Main pressing face plate (#323A46) with smooth rounded corners
       ctx.fillStyle = COLORS.steelBody;
-      this.roundRect(ctx, -hw, -hh, def.w, def.h, 4);
+      this.roundRect(ctx, -hw, -hh, def.w, def.h, 8);
       ctx.fill();
 
       // Status accent strip along pushing face
@@ -1499,8 +1554,9 @@ export class Renderer {
         ? COLORS.hydraulicPaused
         : COLORS.hydraulicActive;
       ctx.fillStyle = statusColor;
-      const faceX = def.side === 'left' ? hw - 4 : -hw;
-      ctx.fillRect(faceX, -hh + 10, 4, def.h - 20);
+      const faceX = def.side === 'left' ? hw - 4.5 : -hw + 0.5;
+      this.roundRect(ctx, faceX, -hh + 10, 4, def.h - 20, 2);
+      ctx.fill();
 
       // Double neon directional chevrons (>> or <<) — keep visible inside screen even near edge!
       ctx.strokeStyle = statusColor;
@@ -1610,7 +1666,8 @@ export class Renderer {
         ctx.translate(b.x, b.peekPx - 12);
         ctx.rotate(b.angle);
         ctx.fillStyle = b.color;
-        ctx.fillRect(-b.w * 0.5, -8, b.w, 20);
+        this.roundRect(ctx, -b.w * 0.5, -8, b.w, 20, 8);
+        ctx.fill();
         ctx.restore();
       }
       ctx.restore();
@@ -1722,11 +1779,12 @@ export class Renderer {
     // Floating onboarding callout banner
     const text = lang === 'zh' ? guide.calloutTextZh : guide.calloutTextEn;
     if (text) {
-      const cx = guide.calloutPos?.x ?? WORLD_WIDTH * 0.5;
+      const rawCx = guide.calloutPos?.x ?? WORLD_WIDTH * 0.5;
       const cy = guide.calloutPos?.y ?? Math.max(92, Math.min(from.y, to.y) - 62);
       ctx.save();
       ctx.font = '700 13px "Inter", "PingFang SC", system-ui, sans-serif';
-      const w = Math.min(WORLD_WIDTH - 36, ctx.measureText(text).width + 32);
+      const w = Math.min(WORLD_WIDTH - 28, ctx.measureText(text).width + 32);
+      const cx = Math.max(w * 0.5 + 14, Math.min(WORLD_WIDTH - w * 0.5 - 14, rawCx));
       const h = 34;
 
       ctx.fillStyle = 'rgba(35, 41, 51, 0.92)';
