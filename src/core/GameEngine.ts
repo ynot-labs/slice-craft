@@ -281,7 +281,7 @@ export class GameEngine {
     this.tools.reset();
     this.particles.clear();
 
-    this.maxCuts = level.maxCuts + streakBuff.extraCuts;
+    this.maxCuts = level.maxCuts + (level.strictCuts ? 0 : streakBuff.extraCuts);
     this.cutsRemaining = this.maxCuts;
     this.cutsMade = 0;
     this.reviveUsedCount = 0;

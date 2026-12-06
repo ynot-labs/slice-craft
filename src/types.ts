@@ -200,6 +200,8 @@ export interface LevelConfig {
   isBenchmark?: boolean;
   /** Designated emotional release / frenzy level: sweeping sequential cut + background juice splatter + micro slow-mo */
   juicyRelease?: boolean;
+  /** Enforce exact maxCuts without Win Streak extra-cut bonus (used for pure mastery trial levels) */
+  strictCuts?: boolean;
   tutorialGuide?: TutorialGuideDef;
   designNotes?: DesignNotes;
   staticWalls: StaticWallDef[];

@@ -257,22 +257,26 @@ const ALL_50_SOLUTIONS: Record<number, CutAction[]> = {
   49: [{ a: { x: 80, y: 135 }, b: { x: 150, y: 135 } }],
   50: [{ a: { x: 170, y: 105 }, b: { x: 250, y: 105 } }],
   51: [
-    { a: { x: 210, y: 320 }, b: { x: 210, y: 365 }, waitAfter: 10 },
-    { a: { x: 210, y: 400 }, b: { x: 210, y: 444 }, waitAfter: 10 },
-    { a: { x: 210, y: 484 }, b: { x: 210, y: 524 } },
+    { a: { x: 272, y: 220 }, b: { x: 370, y: 152 }, waitAfter: 50 },
+    { a: { x: 310, y: 76 }, b: { x: 374, y: 76 } },
   ],
-  52: [{ a: { x: 48, y: 328 }, b: { x: 196, y: 412 } }],
+  52: [
+    { a: { x: 30, y: 150 }, b: { x: 30, y: 220 }, waitAfter: 40 },
+    { a: { x: 110, y: 126 }, b: { x: 240, y: 126 } },
+  ],
   53: [
-    { a: { x: 146, y: 310 }, b: { x: 146, y: 365 }, waitAfter: 90 },
-    { a: { x: 296, y: 492 }, b: { x: 296, y: 536 } },
+    { a: { x: 176, y: 424 }, b: { x: 244, y: 536 }, waitAfter: 10 },
+    { a: { x: 104, y: 262 }, b: { x: 104, y: 304 }, waitAfter: 10 },
+    { a: { x: 316, y: 298 }, b: { x: 316, y: 340 } },
   ],
   54: [
-    { a: { x: 178, y: 220 }, b: { x: 250, y: 220 }, waitAfter: 85 },
-    { a: { x: 110, y: 150 }, b: { x: 155, y: 150 } },
+    { a: { x: 210, y: 484 }, b: { x: 210, y: 526 }, waitAfter: 28 },
+    { a: { x: 30, y: 152 }, b: { x: 96, y: 152 } },
   ],
   55: [
-    { a: { x: 122, y: 345 }, b: { x: 122, y: 390 }, waitAfter: 15 },
-    { a: { x: 296, y: 162 }, b: { x: 296, y: 205 } },
+    { a: { x: 210, y: 96 }, b: { x: 270, y: 96 }, waitAfter: 45 },
+    { a: { x: 324, y: 96 }, b: { x: 384, y: 96 }, waitAfter: 130 },
+    { a: { x: 40, y: 258 }, b: { x: 40, y: 326 } },
   ],
   56: [
     { a: { x: 148, y: 125 }, b: { x: 148, y: 220 }, waitAfter: 6 },
@@ -308,10 +312,16 @@ describe('Slice Craft Core Physics & 60-Level Zero-Duplicate Campaign Playabilit
     expect(juicyIds).toEqual([4, 10, 15, 20, 25, 30, 35, 40, 45, 50]);
 
     const noBombIds = LEVELS.filter((l) => l.winRule === 'avoid_hazard').map((l) => l.id);
-    expect(noBombIds).toEqual([16, 22, 27, 34, 42, 48, 55, 57, 59]);
+    expect(noBombIds).toEqual([16, 22, 27, 34, 42, 48, 54, 57, 59]);
 
     const kingIds = LEVELS.filter((l) => l.winRule === 'golden_core').map((l) => l.id);
-    expect(kingIds).toEqual([12, 24, 36, 46, 52]);
+    expect(kingIds).toEqual([12, 24, 36, 46, 51]);
+
+    // All Chapter 6 challenge levels enforce strictCuts (immune to Win Streak extra-cut handouts)
+    for (let lid = 51; lid <= 60; lid++) {
+      const lv = LEVELS.find((l) => l.id === lid)!;
+      expect(lv.strictCuts, `Lv.${lid} must enforce strictCuts`).toBe(true);
+    }
   });
 
   it('passes StabilityValidator on ALL 60 levels (180 idle ticks, 0 overlaps, 0 Iron Law violations)', () => {
@@ -334,13 +344,13 @@ describe('Slice Craft Core Physics & 60-Level Zero-Duplicate Campaign Playabilit
       const cuts = ALL_50_SOLUTIONS[lid];
       expect(cuts, `Missing solution for Lv.${lid}`).toBeDefined();
       expect(cuts.length, `Lv.${lid} exceeds maxCuts`).toBeLessThanOrEqual(lv.maxCuts);
-      const res = runCampaignSolution(lv, cuts, lid >= 50 ? 480 : 380);
+      const res = runCampaignSolution(lv, cuts, lid >= 50 ? 500 : 380);
       expect(res.hazardShredded, `Lv.${lid} shredded hazard`).toBe(false);
       expect(res.won, `Lv.${lid} failed to win (pct=${res.pct.toFixed(1)}%)`).toBe(true);
     }
   });
 
-  it('proves ALL 9/9 Entangled NO BOMB levels (Lv.16, 22, 27, 34, 42, 48, 55, 57, 59) FAIL on greedy naive cut', () => {
+  it('proves ALL 9/9 Entangled NO BOMB levels (Lv.16, 22, 27, 34, 42, 48, 54, 57, 59) FAIL on greedy naive cut', () => {
     const naiveCuts: Record<number, CutAction[]> = {
       16: [{ a: { x: 96, y: 466 }, b: { x: 156, y: 486 } }],
       22: [{ a: { x: 220, y: 470 }, b: { x: 220, y: 530 } }],
@@ -348,7 +358,7 @@ describe('Slice Craft Core Physics & 60-Level Zero-Duplicate Campaign Playabilit
       34: [{ a: { x: 84, y: 185 }, b: { x: 148, y: 185 } }],
       42: [{ a: { x: 216, y: 380 }, b: { x: 216, y: 435 } }],
       48: [{ a: { x: 35, y: 414 }, b: { x: 96, y: 444 } }],
-      55: [{ a: { x: 304, y: 345 }, b: { x: 304, y: 390 } }],
+      54: [{ a: { x: 210, y: 484 }, b: { x: 210, y: 526 } }],
       57: [
         { a: { x: 174, y: 230 }, b: { x: 174, y: 300 }, waitAfter: 15 },
         { a: { x: 174, y: 462 }, b: { x: 174, y: 506 } },
@@ -365,35 +375,38 @@ describe('Slice Craft Core Physics & 60-Level Zero-Duplicate Campaign Playabilit
     }
   });
 
-  it('Chapter 6 (Lv.51-60) Anti-Triviality & Over-Stacking Jam Proof: ALL 10 new challenge levels FAIL naive/wrong-angle/bottom-only cuts', () => {
-    const ch6Naive: Record<number, CutAction[]> = {
-      51: [{ a: { x: 210, y: 484 }, b: { x: 210, y: 524 } }], // Bottom-only cut jams over-stacked upper beams!
-      52: [{ a: { x: 48, y: 360 }, b: { x: 196, y: 360 } }], // Flat cut traps Golden King on flat shelf!
-      53: [{ a: { x: 296, y: 492 }, b: { x: 296, y: 536 } }], // Lower-only cut leaves counterweight beam flat!
-      54: [{ a: { x: 110, y: 150 }, b: { x: 155, y: 150 } }], // Releasing fruits before bridge drops them into trap pit!
-      55: [{ a: { x: 304, y: 345 }, b: { x: 304, y: 390 } }], // Cutting bomb shelf side drops bomb!
-      56: [{ a: { x: 210, y: 125 }, b: { x: 210, y: 220 } }], // Chopping hammer in half loses mass (<100) and fails to break glass!
-      57: [
-        { a: { x: 174, y: 230 }, b: { x: 174, y: 300 }, waitAfter: 15 },
-        { a: { x: 174, y: 462 }, b: { x: 174, y: 506 } },
-      ], // Early bridge cut drops bomb!
-      58: [
-        { a: { x: 156, y: 266 }, b: { x: 156, y: 320 }, waitAfter: 10 },
-        { a: { x: 156, y: 266 }, b: { x: 156, y: 320 }, waitAfter: 10 },
-        { a: { x: 264, y: 416 }, b: { x: 264, y: 472 } },
-      ], // Separate vertical cuts run out of 3-cut budget!
-      59: [{ a: { x: 216, y: 358 }, b: { x: 216, y: 408 } }], // Cutting fruit plug before cyan lock drops bomb!
-      60: [
-        { a: { x: 64, y: 165 }, b: { x: 132, y: 165 }, waitAfter: 10 },
-        { a: { x: 296, y: 466 }, b: { x: 296, y: 510 } },
-      ], // Skipping upper cross-beam jams the over-stacked right silo!
-    };
+  it('Chapter 6 (Lv.51-60) Anti-Triviality, Real-Time Timing & Over-Stacking Jam Proof: ALL naive/wrong-order/wrong-timing cuts FAIL', () => {
+    const ch6Fails: Array<{ lid: number; label: string; cuts: CutAction[] }> = [
+      // Lv.51 Deflector Catapult
+      { lid: 51, label: 'snip iron rope first without carving deflector', cuts: [{ a: { x: 310, y: 76 }, b: { x: 374, y: 76 } }] },
+      { lid: 51, label: 'flat carve fails to deflect iron onto seesaw', cuts: [{ a: { x: 268, y: 188 }, b: { x: 376, y: 188 }, waitAfter: 30 }, { a: { x: 310, y: 76 }, b: { x: 374, y: 76 } }] },
+      // Lv.52 Mid-Air Pendulum Throw (strict real-time release window!)
+      { lid: 52, label: '1-cut swing stops short of glass vault', cuts: [{ a: { x: 30, y: 150 }, b: { x: 30, y: 220 } }] },
+      { lid: 52, label: 'too-early mid-air release (26f) hits barrier', cuts: [{ a: { x: 30, y: 150 }, b: { x: 30, y: 220 }, waitAfter: 26 }, { a: { x: 110, y: 126 }, b: { x: 240, y: 126 } }] },
+      { lid: 52, label: 'too-late mid-air release (54f) misses glass', cuts: [{ a: { x: 30, y: 150 }, b: { x: 30, y: 220 }, waitAfter: 54 }, { a: { x: 110, y: 126 }, b: { x: 240, y: 126 } }] },
+      // Lv.53 Four-Gate 3-Cut Over-Stack Jam
+      { lid: 53, label: 'skipping jam53_mid over-stack jams (~14%)', cuts: [{ a: { x: 104, y: 262 }, b: { x: 104, y: 304 }, waitAfter: 10 }, { a: { x: 316, y: 298 }, b: { x: 316, y: 340 }, waitAfter: 10 }, { a: { x: 252, y: 496 }, b: { x: 252, y: 534 } }] },
+      { lid: 53, label: 'vertical lower cut misses staggered jam53_bot', cuts: [{ a: { x: 176, y: 424 }, b: { x: 176, y: 536 }, waitAfter: 10 }, { a: { x: 104, y: 262 }, b: { x: 104, y: 304 }, waitAfter: 10 }, { a: { x: 316, y: 298 }, b: { x: 316, y: 340 } }] },
+      // Lv.54 Guillotine Bomb-Sandwich (strict real-time gate timing!)
+      { lid: 54, label: 'floor-only drops bombs into shredder', cuts: [{ a: { x: 210, y: 484 }, b: { x: 210, y: 526 } }] },
+      { lid: 54, label: 'too-early guillotine (20f) traps fruits above gate', cuts: [{ a: { x: 210, y: 484 }, b: { x: 210, y: 526 }, waitAfter: 20 }, { a: { x: 30, y: 152 }, b: { x: 96, y: 152 } }] },
+      { lid: 54, label: 'too-late guillotine (36f) lets bombs slip past', cuts: [{ a: { x: 210, y: 484 }, b: { x: 210, y: 526 }, waitAfter: 36 }, { a: { x: 30, y: 152 }, b: { x: 96, y: 152 } }] },
+      // Lv.55 4-Stage Reverse Rube-Goldberg Vault
+      { lid: 55, label: 'TNT-first drops into right trap pocket', cuts: [{ a: { x: 324, y: 96 }, b: { x: 384, y: 96 } }] },
+      { lid: 55, label: 'Iron-first blocked indefinitely by socket-locked stone55', cuts: [{ a: { x: 40, y: 258 }, b: { x: 40, y: 326 } }] },
+      { lid: 55, label: '2-cut (cw + TNT only) cannot shatter glass without iron55', cuts: [{ a: { x: 210, y: 96 }, b: { x: 270, y: 96 }, waitAfter: 45 }, { a: { x: 324, y: 96 }, b: { x: 384, y: 96 } }] },
+      // Lv.56-60 Master Lab
+      { lid: 56, label: 'chopping hammer in half loses mass (<100)', cuts: [{ a: { x: 210, y: 125 }, b: { x: 210, y: 220 } }] },
+      { lid: 57, label: 'early bridge cut drops bomb', cuts: [{ a: { x: 174, y: 230 }, b: { x: 174, y: 300 }, waitAfter: 15 }, { a: { x: 174, y: 462 }, b: { x: 174, y: 506 } }] },
+      { lid: 58, label: 'separate vertical cuts exhaust 3-cut budget', cuts: [{ a: { x: 156, y: 266 }, b: { x: 156, y: 320 }, waitAfter: 10 }, { a: { x: 156, y: 266 }, b: { x: 156, y: 320 }, waitAfter: 10 }, { a: { x: 264, y: 416 }, b: { x: 264, y: 472 } }] },
+      { lid: 59, label: 'cutting fruit plug before cyan lock drops bomb', cuts: [{ a: { x: 216, y: 358 }, b: { x: 216, y: 408 } }] },
+      { lid: 60, label: 'skipping upper cross-beam jams right silo', cuts: [{ a: { x: 64, y: 165 }, b: { x: 132, y: 165 }, waitAfter: 10 }, { a: { x: 296, y: 466 }, b: { x: 296, y: 510 } }] },
+    ];
 
-    for (const [idStr, cuts] of Object.entries(ch6Naive)) {
-      const lid = Number(idStr);
-      const lv = LEVELS.find((l) => l.id === lid)!;
-      const res = runCampaignSolution(lv, cuts, 420);
-      expect(res.won, `Lv.${lid} naive cut should FAIL (got pct=${res.pct.toFixed(1)}%)`).toBe(false);
+    for (const tc of ch6Fails) {
+      const lv = LEVELS.find((l) => l.id === tc.lid)!;
+      const res = runCampaignSolution(lv, tc.cuts, 460);
+      expect(res.won, `Lv.${tc.lid} (${tc.label}) MUST FAIL (got pct=${res.pct.toFixed(1)}%)`).toBe(false);
     }
   });
 
