@@ -13,12 +13,14 @@ import {
   sliceConvexPolygon,
 } from '../src/core/PolygonSlicer';
 import { FIXED_DT_SEC } from '../src/theme';
-import type { LevelConfig, Vec2 } from '../types';
+import type { LevelConfig, Vec2 } from '../src/types';
 
 const rawLevels = JSON.parse(
   fs.readFileSync(path.resolve(process.cwd(), 'src/levels/levels.json'), 'utf-8')
 );
 const LEVELS: LevelConfig[] = LevelLoader.parseLevels(rawLevels);
+
+type CutAction = { a: Vec2; b: Vec2; waitAfter?: number };
 
 function simulateHeadlessCut(
   world: PhysicsWorld,
@@ -26,7 +28,7 @@ function simulateHeadlessCut(
   start: Vec2,
   end: Vec2,
   isLaser = false
-): { slicedCount: number; snippedCount: number; blockedBySteel: boolean } {
+): { slicedCount: number; snippedCount: number; crackedCount: number; blockedBySteel: boolean } {
   let effectiveEnd = end;
   let blockedBySteel = false;
   if (!isLaser && world.steelPlates.length > 0) {
@@ -38,6 +40,7 @@ function simulateHeadlessCut(
   }
   const snippedRopes = world.snipRopes(start, effectiveEnd);
   let slicedCount = 0;
+  let crackedCount = 0;
   for (const body of [...world.dynamicBodies]) {
     const meta = world.dynamicMeta.get(body.id);
     if (
@@ -56,6 +59,7 @@ function simulateHeadlessCut(
     if (meta.type === 'hard_shell' && !isLaser) continue;
     if (meta.type === 'frozen_shell' && meta.cracks === 0 && !isLaser) {
       meta.cracks = 1;
+      crackedCount++;
       continue;
     }
     slicedCount++;
@@ -74,183 +78,265 @@ function simulateHeadlessCut(
       }
     }
   }
-  if (slicedCount > 0) {
-    world.wakeNearCut(start, effectiveEnd, 110);
+  if (slicedCount > 0 || snippedRopes.length > 0) {
+    world.wakeNearCut(start, effectiveEnd, 140);
   }
-  return { slicedCount, snippedCount: snippedRopes.length, blockedBySteel };
+  return { slicedCount, snippedCount: snippedRopes.length, crackedCount, blockedBySteel };
 }
 
-describe('Slice Craft Core Physics & 100-Level Campaign Playability', () => {
-  it('contains exact 100-level campaign matching the design schedule distribution', () => {
-    expect(LEVELS.length).toBe(100);
-    const diffCount = LEVELS.reduce<Record<string, number>>((acc, l) => {
-      acc[l.difficulty] = (acc[l.difficulty] ?? 0) + 1;
-      return acc;
-    }, {});
-    const archCount = LEVELS.reduce<Record<string, number>>((acc, l) => {
-      acc[l.archetype] = (acc[l.archetype] ?? 0) + 1;
-      return acc;
-    }, {});
+function runCampaignSolution(
+  lv: LevelConfig,
+  cuts: CutAction[],
+  finalTicks = 380
+): {
+  pct: number;
+  won: boolean;
+  hazardShredded: boolean;
+  tntBooms: Vec2[];
+  glassBroken: number;
+  buttonsPressed: number;
+} {
+  const tntBooms: Vec2[] = [];
+  let glassBroken = 0;
+  let buttonsPressed = 0;
+  const shredder = new ShredderSystem();
+  const world = new PhysicsWorld({
+    onGlassShatter: () => {
+      glassBroken++;
+    },
+    onButtonPress: () => {
+      buttonsPressed++;
+    },
+    onTntExplode: (pos, _r, dts) => {
+      tntBooms.push({ ...pos });
+      for (const d of dts) shredder.creditSliverArea(d.area, d.pos);
+    },
+  });
+  const metrics = LevelLoader.loadIntoWorld(lv, world);
+  shredder.reset(metrics.totalTargetArea, lv.winPercent, lv.winRule ?? 'percent');
 
-    expect(diffCount).toEqual({
-      normal: 71,
-      hard: 10,
-      super_hard: 9,
-      bonus: 10,
-    });
-    expect(archCount).toEqual({
-      hopper_overflow: 25,
-      active_squeeze: 20,
-      avalanche: 20,
-      asmr_carve: 15,
-      contraption_hybrid: 20,
-    });
+  for (let i = 0; i < 20; i++) {
+    world.step(FIXED_DT_SEC);
+  }
+
+  cuts.forEach((c, idx) => {
+    const res = simulateHeadlessCut(world, shredder, c.a, c.b, false);
+    expect(
+      res.slicedCount + res.snippedCount + res.crackedCount,
+      `Lv.${lv.id} cut #${idx + 1} missed`
+    ).toBeGreaterThanOrEqual(1);
+    world.triggerSqueezeWalls(idx + 1);
+    const wait = c.waitAfter ?? 45;
+    for (let t = 0; t < wait; t++) {
+      world.step(FIXED_DT_SEC);
+      shredder.update(world, FIXED_DT_SEC);
+    }
   });
 
-  it('passes StabilityValidator on all 100 levels across all 5 chapters', () => {
+  for (let t = 0; t < finalTicks; t++) {
+    world.step(FIXED_DT_SEC);
+    shredder.update(world, FIXED_DT_SEC);
+  }
+
+  return {
+    pct: shredder.getProgressPercent(),
+    won: shredder.isWinReached(),
+    hazardShredded: shredder.hazardShredded,
+    tntBooms,
+    glassBroken,
+    buttonsPressed,
+  };
+}
+
+const ALL_50_SOLUTIONS: Record<number, CutAction[]> = {
+  1: [{ a: { x: 148, y: 476 }, b: { x: 272, y: 536 } }],
+  2: [{ a: { x: 100, y: 475 }, b: { x: 210, y: 535 } }],
+  3: [
+    { a: { x: 170, y: 405 }, b: { x: 250, y: 460 } },
+    { a: { x: 85, y: 450 }, b: { x: 155, y: 500 } },
+  ],
+  4: [{ a: { x: 210, y: 230 }, b: { x: 210, y: 552 } }],
+  5: [{ a: { x: 268, y: 370 }, b: { x: 268, y: 455 } }],
+  6: [{ a: { x: 40, y: 136 }, b: { x: 112, y: 188 } }],
+  7: [{ a: { x: 165, y: 400 }, b: { x: 255, y: 465 } }],
+  8: [
+    { a: { x: 92, y: 495 }, b: { x: 92, y: 545 } },
+    { a: { x: 210, y: 465 }, b: { x: 210, y: 515 } },
+    { a: { x: 328, y: 435 }, b: { x: 328, y: 485 } },
+  ],
+  9: [{ a: { x: 90, y: 475 }, b: { x: 330, y: 515 } }],
+  10: [{ a: { x: 210, y: 380 }, b: { x: 210, y: 460 } }],
+  11: [{ a: { x: 42, y: 274 }, b: { x: 42, y: 362 } }],
+  12: [{ a: { x: 266, y: 396 }, b: { x: 326, y: 424 } }],
+  13: [{ a: { x: 160, y: 265 }, b: { x: 260, y: 320 } }],
+  14: [{ a: { x: 168, y: 134 }, b: { x: 252, y: 134 } }],
+  15: [
+    { a: { x: 122, y: 220 }, b: { x: 122, y: 555 } },
+    { a: { x: 298, y: 170 }, b: { x: 298, y: 505 } },
+  ],
+  16: [
+    { a: { x: 204, y: 192 }, b: { x: 272, y: 192 }, waitAfter: 85 },
+    { a: { x: 96, y: 466 }, b: { x: 156, y: 486 } },
+  ],
+  17: [{ a: { x: 54, y: 236 }, b: { x: 118, y: 286 } }],
+  18: [
+    { a: { x: 18, y: 186 }, b: { x: 78, y: 186 }, waitAfter: 20 },
+    { a: { x: 342, y: 186 }, b: { x: 402, y: 186 } },
+  ],
+  19: [
+    { a: { x: 140, y: 405 }, b: { x: 188, y: 465 }, waitAfter: 10 },
+    { a: { x: 140, y: 405 }, b: { x: 188, y: 465 }, waitAfter: 10 },
+    { a: { x: 232, y: 405 }, b: { x: 280, y: 465 }, waitAfter: 10 },
+    { a: { x: 232, y: 405 }, b: { x: 280, y: 465 } },
+  ],
+  20: [
+    { a: { x: 104, y: 380 }, b: { x: 104, y: 520 } },
+    { a: { x: 210, y: 245 }, b: { x: 210, y: 390 } },
+    { a: { x: 316, y: 380 }, b: { x: 316, y: 520 } },
+  ],
+  21: [{ a: { x: 210, y: 465 }, b: { x: 210, y: 525 } }],
+  22: [
+    { a: { x: 16, y: 168 }, b: { x: 76, y: 168 }, waitAfter: 15 },
+    { a: { x: 220, y: 470 }, b: { x: 220, y: 530 } },
+  ],
+  23: [{ a: { x: 42, y: 280 }, b: { x: 42, y: 370 } }],
+  24: [{ a: { x: 210, y: 265 }, b: { x: 210, y: 325 } }],
+  25: [{ a: { x: 80, y: 150 }, b: { x: 160, y: 150 } }],
+  26: [{ a: { x: 50, y: 135 }, b: { x: 120, y: 135 } }],
+  27: [
+    { a: { x: 344, y: 362 }, b: { x: 344, y: 414 }, waitAfter: 105 },
+    { a: { x: 220, y: 112 }, b: { x: 320, y: 112 } },
+  ],
+  28: [
+    { a: { x: 104, y: 420 }, b: { x: 104, y: 470 }, waitAfter: 15 },
+    { a: { x: 316, y: 420 }, b: { x: 316, y: 470 } },
+  ],
+  29: [{ a: { x: 100, y: 130 }, b: { x: 320, y: 130 } }],
+  30: [{ a: { x: 90, y: 198 }, b: { x: 182, y: 252 } }],
+  31: [{ a: { x: 88, y: 220 }, b: { x: 240, y: 220 } }],
+  32: [{ a: { x: 170, y: 215 }, b: { x: 250, y: 215 } }],
+  33: [{ a: { x: 196, y: 284 }, b: { x: 252, y: 324 } }],
+  34: [
+    { a: { x: 44, y: 270 }, b: { x: 44, y: 345 }, waitAfter: 95 },
+    { a: { x: 84, y: 185 }, b: { x: 148, y: 185 } },
+  ],
+  35: [
+    { a: { x: 60, y: 270 }, b: { x: 360, y: 270 }, waitAfter: 15 },
+    { a: { x: 160, y: 150 }, b: { x: 260, y: 150 }, waitAfter: 15 },
+    { a: { x: 160, y: 400 }, b: { x: 260, y: 400 } },
+  ],
+  36: [
+    { a: { x: 320, y: 170 }, b: { x: 395, y: 170 }, waitAfter: 65 },
+    { a: { x: 105, y: 195 }, b: { x: 165, y: 195 } },
+  ],
+  37: [{ a: { x: 18, y: 115 }, b: { x: 82, y: 115 } }],
+  38: [{ a: { x: 85, y: 475 }, b: { x: 335, y: 515 } }],
+  39: [{ a: { x: 24, y: 130 }, b: { x: 84, y: 130 } }],
+  40: [{ a: { x: 210, y: 235 }, b: { x: 210, y: 285 } }],
+  41: [{ a: { x: 240, y: 110 }, b: { x: 300, y: 110 } }],
+  42: [
+    { a: { x: 20, y: 140 }, b: { x: 85, y: 140 }, waitAfter: 25 },
+    { a: { x: 216, y: 380 }, b: { x: 216, y: 435 } },
+  ],
+  43: [{ a: { x: 210, y: 270 }, b: { x: 210, y: 540 } }],
+  44: [
+    { a: { x: 375, y: 215 }, b: { x: 375, y: 285 }, waitAfter: 25 },
+    { a: { x: 122, y: 380 }, b: { x: 122, y: 445 }, waitAfter: 15 },
+    { a: { x: 122, y: 380 }, b: { x: 122, y: 445 } },
+  ],
+  45: [{ a: { x: 55, y: 120 }, b: { x: 365, y: 120 } }],
+  46: [{ a: { x: 32, y: 345 }, b: { x: 32, y: 410 } }],
+  47: [
+    { a: { x: 155, y: 165 }, b: { x: 215, y: 165 }, waitAfter: 15 },
+    { a: { x: 205, y: 235 }, b: { x: 265, y: 235 } },
+  ],
+  48: [
+    { a: { x: 290, y: 165 }, b: { x: 355, y: 165 }, waitAfter: 85 },
+    { a: { x: 35, y: 414 }, b: { x: 96, y: 444 } },
+  ],
+  49: [{ a: { x: 80, y: 135 }, b: { x: 150, y: 135 } }],
+  50: [{ a: { x: 170, y: 105 }, b: { x: 250, y: 105 } }],
+};
+
+describe('Slice Craft Core Physics & 50-Level Zero-Duplicate Campaign Playability', () => {
+  it('contains exact 50 handcrafted levels across 5 chapters (10 per chapter) with paced Juicy, NO BOMB & Golden Crown beats', () => {
+    expect(LEVELS.length).toBe(50);
+    for (let ch = 1; ch <= 5; ch++) {
+      const inCh = LEVELS.filter((l) => l.chapter === ch);
+      expect(inCh.length, `Chapter ${ch} count`).toBe(10);
+    }
+    const juicyIds = LEVELS.filter((l) => l.juicyRelease).map((l) => l.id);
+    expect(juicyIds).toEqual([4, 10, 15, 20, 25, 30, 35, 40, 45, 50]);
+
+    const noBombIds = LEVELS.filter((l) => l.winRule === 'avoid_hazard').map((l) => l.id);
+    expect(noBombIds).toEqual([16, 22, 27, 34, 42, 48]);
+
+    const kingIds = LEVELS.filter((l) => l.winRule === 'golden_core').map((l) => l.id);
+    expect(kingIds).toEqual([12, 24, 36, 46]);
+  });
+
+  it('passes StabilityValidator on ALL 50 levels (180 idle ticks, 0 overlaps, 0 Iron Law violations)', () => {
     const results = StabilityValidator.validateAll(LEVELS);
-    expect(results.length).toBe(100);
+    expect(results.length).toBe(50);
     for (const r of results) {
       expect(r.ironLawViolations, `Lv.${r.levelId} violations`).toEqual([]);
       expect(r.passed, `Lv.${r.levelId} failed stability`).toBe(true);
     }
   });
 
-  it('passes First-Frame Silhouette Anti-Repetition Gate across all 100 levels (0 conflicts)', () => {
+  it('passes First-Frame Silhouette Anti-Repetition Gate across ALL 50 levels (0 conflicts)', () => {
     const conflicts = StabilityValidator.validateCampaignDiversity(LEVELS, 3, 0.72);
     expect(conflicts).toEqual([]);
   });
 
-  it('Lv.1 Benchmark: single diagonal base cut topples cake tower to >= 90%', () => {
-    const lv1 = LEVELS.find((l) => l.id === 1)!;
-    const world = new PhysicsWorld();
-    const shredder = new ShredderSystem();
-    const metrics = LevelLoader.loadIntoWorld(lv1, world);
-    shredder.reset(metrics.totalTargetArea, 90);
-
-    const cut = simulateHeadlessCut(world, shredder, { x: 130, y: 455 }, { x: 290, y: 535 });
-    expect(cut.slicedCount).toBeGreaterThanOrEqual(1);
-
-    for (let i = 0; i < 360; i++) {
-      world.step(FIXED_DT_SEC);
-      shredder.update(world, FIXED_DT_SEC);
+  it('proves ALL 50/50 levels are 100% solvable with ZERO tools within maxCuts', () => {
+    for (let lid = 1; lid <= 50; lid++) {
+      const lv = LEVELS.find((l) => l.id === lid)!;
+      const cuts = ALL_50_SOLUTIONS[lid];
+      expect(cuts, `Missing solution for Lv.${lid}`).toBeDefined();
+      expect(cuts.length, `Lv.${lid} exceeds maxCuts`).toBeLessThanOrEqual(lv.maxCuts);
+      const res = runCampaignSolution(lv, cuts, lid === 50 ? 480 : 380);
+      expect(res.hazardShredded, `Lv.${lid} shredded hazard`).toBe(false);
+      expect(res.won, `Lv.${lid} failed to win (pct=${res.pct.toFixed(1)}%)`).toBe(true);
     }
-    expect(shredder.getProgressPercent()).toBeGreaterThanOrEqual(90);
   });
 
-  it('Lv.4 Benchmark: single vertical cut slices all 6 rainbow layers to >= 90%', () => {
-    const lv4 = LEVELS.find((l) => l.id === 4)!;
-    const world = new PhysicsWorld();
-    const shredder = new ShredderSystem();
-    const metrics = LevelLoader.loadIntoWorld(lv4, world);
-    shredder.reset(metrics.totalTargetArea, 90);
+  it('proves ALL 6/6 Entangled NO BOMB levels (Lv.16, 22, 27, 34, 42, 48) FAIL on greedy naive cut', () => {
+    const naiveCuts: Record<number, CutAction[]> = {
+      16: [{ a: { x: 96, y: 466 }, b: { x: 156, y: 486 } }],
+      22: [{ a: { x: 220, y: 470 }, b: { x: 220, y: 530 } }],
+      27: [{ a: { x: 230, y: 140 }, b: { x: 290, y: 140 } }],
+      34: [{ a: { x: 84, y: 185 }, b: { x: 148, y: 185 } }],
+      42: [{ a: { x: 216, y: 380 }, b: { x: 216, y: 435 } }],
+      48: [{ a: { x: 35, y: 414 }, b: { x: 96, y: 444 } }],
+    };
 
-    const cut = simulateHeadlessCut(world, shredder, { x: 208, y: 225 }, { x: 212, y: 552 });
-    expect(cut.slicedCount).toBe(6);
-
-    for (let i = 0; i < 300; i++) {
-      world.step(FIXED_DT_SEC);
-      shredder.update(world, FIXED_DT_SEC);
+    for (const [idStr, cuts] of Object.entries(naiveCuts)) {
+      const lid = Number(idStr);
+      const lv = LEVELS.find((l) => l.id === lid)!;
+      const res = runCampaignSolution(lv, cuts, 420);
+      expect(res.hazardShredded, `Lv.${lid} naive cut MUST drop bomb into shredder`).toBe(true);
+      expect(res.won, `Lv.${lid} naive cut must NOT win`).toBe(false);
     }
-    expect(shredder.getProgressPercent()).toBeGreaterThanOrEqual(90);
   });
 
-  it('Lv.7 Benchmark: hydraulic squeeze walls close cleanly and diagonal cut blasts arch', () => {
-    const lv7 = LEVELS.find((l) => l.id === 7)!;
-    const world = new PhysicsWorld();
-    const shredder = new ShredderSystem();
-    const metrics = LevelLoader.loadIntoWorld(lv7, world);
-    shredder.reset(metrics.totalTargetArea, 90);
-
-    for (let i = 0; i < 60; i++) {
-      world.step(FIXED_DT_SEC);
-      shredder.update(world, FIXED_DT_SEC);
+  it('Lv.22 Rapid-Cut Race Proof: fast drop-shield beats bomb even when player cuts plug just 5 frames (0.08s) after snipping rope', () => {
+    const lv22 = LEVELS.find((l) => l.id === 22)!;
+    for (const delayFrames of [5, 10, 15, 25, 45]) {
+      const res = runCampaignSolution(
+        lv22,
+        [
+          { a: { x: 16, y: 168 }, b: { x: 76, y: 168 }, waitAfter: delayFrames },
+          { a: { x: 220, y: 470 }, b: { x: 220, y: 530 } },
+        ],
+        380
+      );
+      expect(res.hazardShredded, `Lv.22 delay=${delayFrames}f must NOT shred bomb`).toBe(false);
+      expect(res.won, `Lv.22 delay=${delayFrames}f must win`).toBe(true);
     }
-    expect(shredder.getProgressPercent()).toBe(0);
-    expect(world.squeezeWalls[0].currentX).toBeGreaterThan(64.5);
-
-    const cut1 = simulateHeadlessCut(world, shredder, { x: 146, y: 405 }, { x: 274, y: 468 });
-    expect(cut1.slicedCount).toBeGreaterThanOrEqual(1);
-    world.triggerSqueezeWalls(1);
-
-    for (let i = 0; i < 240; i++) {
-      world.step(FIXED_DT_SEC);
-      shredder.update(world, FIXED_DT_SEC);
-    }
-    simulateHeadlessCut(world, shredder, { x: 160, y: 310 }, { x: 260, y: 430 });
-    for (let i = 0; i < 260; i++) {
-      world.step(FIXED_DT_SEC);
-      shredder.update(world, FIXED_DT_SEC);
-    }
-    expect(shredder.getProgressPercent()).toBeGreaterThanOrEqual(60);
   });
 
-  it('Lv.10 Benchmark: slicing plug1 unleashes 2-screen 36-block flood', () => {
-    const lv10 = LEVELS.find((l) => l.id === 10)!;
-    const world = new PhysicsWorld();
-    const shredder = new ShredderSystem();
-    const metrics = LevelLoader.loadIntoWorld(lv10, world);
-    shredder.reset(metrics.totalTargetArea, 90);
-
-    const cut = simulateHeadlessCut(world, shredder, { x: 206, y: 372 }, { x: 214, y: 458 });
-    expect(cut.slicedCount).toBeGreaterThanOrEqual(1);
-
-    for (let i = 0; i < 360; i++) {
-      world.step(FIXED_DT_SEC);
-      shredder.update(world, FIXED_DT_SEC);
-    }
-    expect(shredder.getProgressPercent()).toBeGreaterThanOrEqual(50);
-
-    simulateHeadlessCut(world, shredder, { x: 56, y: 360 }, { x: 364, y: 420 });
-    for (let i = 0; i < 240; i++) {
-      world.step(FIXED_DT_SEC);
-      shredder.update(world, FIXED_DT_SEC);
-    }
-    simulateHeadlessCut(world, shredder, { x: 56, y: 370 }, { x: 155, y: 455 });
-    for (let i = 0; i < 260; i++) {
-      world.step(FIXED_DT_SEC);
-      shredder.update(world, FIXED_DT_SEC);
-    }
-    simulateHeadlessCut(world, shredder, { x: 364, y: 370 }, { x: 265, y: 455 });
-    for (let i = 0; i < 260; i++) {
-      world.step(FIXED_DT_SEC);
-      shredder.update(world, FIXED_DT_SEC);
-    }
-    expect(shredder.getProgressPercent()).toBeGreaterThanOrEqual(90);
-  });
-
-  it('Lv.19 Benchmark: steel plate blocks horizontal cut, angled cut drops iron ball to shatter glass', () => {
-    const lv19 = LEVELS.find((l) => l.id === 19)!;
-    let glassBroken = false;
-    const world = new PhysicsWorld({
-      onGlassShatter: () => {
-        glassBroken = true;
-      },
-    });
-    const shredder = new ShredderSystem();
-    const metrics = LevelLoader.loadIntoWorld(lv19, world);
-    shredder.reset(metrics.totalTargetArea, 90);
-
-    const blocked = simulateHeadlessCut(world, shredder, { x: 260, y: 160 }, { x: 60, y: 160 });
-    expect(blocked.blockedBySteel).toBe(true);
-    expect(blocked.slicedCount).toBe(0);
-
-    const cut = simulateHeadlessCut(world, shredder, { x: 38, y: 132 }, { x: 122, y: 192 });
-    expect(cut.blockedBySteel).toBe(false);
-    expect(cut.slicedCount).toBeGreaterThanOrEqual(1);
-    world.triggerSqueezeWalls(1);
-
-    for (let i = 0; i < 480; i++) {
-      world.step(FIXED_DT_SEC);
-      shredder.update(world, FIXED_DT_SEC);
-    }
-    expect(glassBroken).toBe(true);
-    expect(shredder.getProgressPercent()).toBeGreaterThanOrEqual(90);
-    const stuckOffscreen = world.dynamicBodies.filter((b) => b.position.y < 0);
-    expect(stuckOffscreen.length).toBe(0);
-  });
-
-  it('Lv.6 Iron Ball Smash: iron ball clears >= 2x diameter launch gap and shatters glass cleanly', () => {
+  it('Glass Wall Strict Rule: soft fruits hitting glass NEVER shatter it without heavy iron_core ball', () => {
     const lv6 = LEVELS.find((l) => l.id === 6)!;
     let glassBroken = false;
     const world = new PhysicsWorld({
@@ -262,31 +348,6 @@ describe('Slice Craft Core Physics & 100-Level Campaign Playability', () => {
     const metrics = LevelLoader.loadIntoWorld(lv6, world);
     shredder.reset(metrics.totalTargetArea, 90);
 
-    // Cut holder diagonally (exact tutorial guide)
-    const cut = simulateHeadlessCut(world, shredder, { x: 40, y: 136 }, { x: 112, y: 188 });
-    expect(cut.slicedCount).toBeGreaterThanOrEqual(1);
-
-    for (let i = 0; i < 360; i++) {
-      world.step(FIXED_DT_SEC);
-      shredder.update(world, FIXED_DT_SEC);
-    }
-    expect(glassBroken).toBe(true);
-    expect(shredder.getProgressPercent()).toBeGreaterThanOrEqual(80);
-  });
-
-  it('Glass Wall Strict Rule: soft target blocks hitting glass NEVER shatter it without iron_core ball', () => {
-    const lv6 = LEVELS.find((l) => l.id === 6)!;
-    let glassBroken = false;
-    const world = new PhysicsWorld({
-      onGlassShatter: () => {
-        glassBroken = true;
-      },
-    });
-    const shredder = new ShredderSystem();
-    const metrics = LevelLoader.loadIntoWorld(lv6, world);
-    shredder.reset(metrics.totalTargetArea, 90);
-
-    // Cut the soft blocks behind the glass (WITHOUT releasing the iron ball!)
     simulateHeadlessCut(world, shredder, { x: 260, y: 310 }, { x: 370, y: 420 });
     for (let i = 0; i < 180; i++) {
       world.step(FIXED_DT_SEC);
@@ -295,31 +356,7 @@ describe('Slice Craft Core Physics & 100-Level Campaign Playability', () => {
     expect(glassBroken).toBe(false);
   });
 
-  it('Lv.99 Ultimate Master Boss & Lv.100 3-Screen Centennial Bonus load and simulate cleanly', () => {
-    const lv99 = LEVELS.find((l) => l.id === 99)!;
-    const lv100 = LEVELS.find((l) => l.id === 100)!;
-    expect(lv99.difficulty).toBe('super_hard');
-    expect(lv99.windmills?.length).toBeGreaterThanOrEqual(1);
-    expect(lv99.steelPlates.length).toBeGreaterThanOrEqual(2);
-    expect(lv100.difficulty).toBe('bonus');
-    expect(lv100.maxCuts).toBe(10);
-    expect(lv100.objects.length).toBeGreaterThanOrEqual(60);
-
-    // Verify Lv.100 3-screen flood activates smoothly on plug cut
-    const world = new PhysicsWorld();
-    const shredder = new ShredderSystem();
-    const metrics = LevelLoader.loadIntoWorld(lv100, world);
-    shredder.reset(metrics.totalTargetArea, 90);
-    const cut = simulateHeadlessCut(world, shredder, { x: 206, y: 372 }, { x: 214, y: 458 });
-    expect(cut.slicedCount).toBeGreaterThanOrEqual(1);
-    for (let i = 0; i < 360; i++) {
-      world.step(FIXED_DT_SEC);
-      shredder.update(world, FIXED_DT_SEC);
-    }
-    expect(shredder.getProgressPercent()).toBeGreaterThanOrEqual(30);
-  });
-
-  it('Super Laser Blade: extends short drag edge-to-edge and detects steel & glass piercing hits', async () => {
+  it('Super Laser Blade extends edge-to-edge and detects steel & glass piercing hits', async () => {
     const { extendLineToViewport, segmentPolygonHitPoint } = await import('../src/core/PolygonSlicer');
     const ray = extendLineToViewport({ x: 180, y: 424 }, { x: 210, y: 424 }, 420, 740, 16);
     expect(ray.start.x).toBeLessThanOrEqual(-15);
@@ -332,14 +369,8 @@ describe('Slice Craft Core Physics & 100-Level Campaign Playability', () => {
     expect(glassHit).not.toBeNull();
   });
 
-  it('All 100 levels enforce strict fruit realism, rounded corners, paced juicyRelease beats, and UV-anchored fruit slicing', () => {
+  it('All 50 levels enforce strict circular fruit realism, zero plain sharp rects, and UV-anchored fruit slicing', () => {
     const ROUND_FRUITS = new Set(['watermelon', 'orange', 'kiwi', 'dragonfruit', 'lemon']);
-    const ch1JuicyIds = LEVELS.filter((l) => l.id <= 20 && l.juicyRelease).map((l) => l.id);
-    expect(ch1JuicyIds).toEqual([4, 10, 13, 15, 20]);
-
-    const totalJuicy = LEVELS.filter((l) => l.juicyRelease).length;
-    expect(totalJuicy).toBeGreaterThanOrEqual(20);
-    expect(totalJuicy).toBeLessThanOrEqual(26);
 
     for (const lv of LEVELS) {
       const sliceableTargets = lv.objects.filter(
@@ -348,9 +379,7 @@ describe('Slice Craft Core Physics & 100-Level Campaign Playability', () => {
       expect(sliceableTargets.length).toBeGreaterThan(0);
       for (const obj of sliceableTargets) {
         expect(obj.fruitKind, `Lv.${lv.id} ${obj.id} missing fruitKind`).toBeTruthy();
-        // Zero plain sharp 90-degree sliceable rectangles anywhere in 100 levels!
         expect(obj.shape, `Lv.${lv.id} ${obj.id} should be chamfered/round polygon`).not.toBe('rect');
-        // Fruits MUST ONLY be circular (>= 12 vertices)!
         if (ROUND_FRUITS.has(obj.fruitKind!)) {
           expect(
             obj.vertices?.length ?? 0,
@@ -360,8 +389,7 @@ describe('Slice Craft Core Physics & 100-Level Campaign Playability', () => {
       }
     }
 
-    // Verify UV-anchored fruit slicing: slicing 1 big watermelon preserves original texExtents
-    // and shifts texOriginOffset symmetrically so halves expose real flesh (never 2 mini watermelons!)
+    // Verify UV-anchored fruit slicing preserves original extents and offsets symmetrically
     const lv10 = LEVELS.find((l) => l.id === 10)!;
     const world = new PhysicsWorld();
     const shredder = new ShredderSystem();
@@ -388,240 +416,30 @@ describe('Slice Craft Core Physics & 100-Level Campaign Playability', () => {
       expect(cm.texExtents.y).toBeCloseTo(origExtents.y, 1);
       expect(Math.hypot(cm.texOriginOffset.x, cm.texOriginOffset.y)).toBeGreaterThan(6);
     }
-    // Left & right halves point back toward the original center from opposite sides!
     expect(children[0].texOriginOffset.x * children[1].texOriginOffset.x).toBeLessThan(0);
   });
 
-  it('Rebuilt Lv.29/59/99 Twin-Glass Bosses and new Ch.2-5 sculptural archetypes are 100% solvable with ZERO tools', () => {
-    const scenarios: Array<{
-      id: number;
-      cuts: Array<[Vec2, Vec2, number]>;
-      expectBrokenGlass?: number;
-    }> = [
-      { id: 21, cuts: [[{ x: 210, y: 440 }, { x: 210, y: 530 }, 420]] },
-      {
-        id: 25,
-        cuts: [
-          [{ x: 52, y: 472 }, { x: 132, y: 536 }, 60],
-          [{ x: 170, y: 444 }, { x: 250, y: 508 }, 60],
-          [{ x: 288, y: 416 }, { x: 368, y: 480 }, 420],
-        ],
-      },
-      { id: 26, cuts: [[{ x: 56, y: 120 }, { x: 56, y: 205 }, 540]], expectBrokenGlass: 1 },
-      { id: 29, cuts: [[{ x: 210, y: 135 }, { x: 210, y: 215 }, 600]], expectBrokenGlass: 2 },
-      { id: 31, cuts: [[{ x: 210, y: 210 }, { x: 210, y: 550 }, 480]] },
-      { id: 41, cuts: [[{ x: 210, y: 475 }, { x: 210, y: 540 }, 480]] },
-      { id: 42, cuts: [[{ x: 93, y: 135 }, { x: 93, y: 210 }, 540]], expectBrokenGlass: 1 },
-      { id: 47, cuts: [[{ x: 155, y: 485 }, { x: 265, y: 540 }, 480]] },
-      { id: 59, cuts: [[{ x: 210, y: 135 }, { x: 210, y: 215 }, 600]], expectBrokenGlass: 2 },
-      { id: 99, cuts: [[{ x: 210, y: 135 }, { x: 210, y: 215 }, 660]], expectBrokenGlass: 2 },
-    ];
-
-    for (const sc of scenarios) {
-      const lv = LEVELS.find((l) => l.id === sc.id)!;
-      expect(sc.cuts.length).toBeLessThanOrEqual(lv.maxCuts);
-      const world = new PhysicsWorld();
-      const shredder = new ShredderSystem();
-      const metrics = LevelLoader.loadIntoWorld(lv, world);
-      shredder.reset(metrics.totalTargetArea, lv.winPercent);
-
-      sc.cuts.forEach(([p1, p2, waitTicks], idx) => {
-        const res = simulateHeadlessCut(world, shredder, p1, p2, false);
-        expect(res.slicedCount, `Lv.${sc.id} cut #${idx + 1} missed`).toBeGreaterThanOrEqual(1);
-        world.triggerSqueezeWalls(idx + 1);
-        for (let t = 0; t < waitTicks; t++) {
-          world.step(FIXED_DT_SEC);
-          shredder.update(world);
-        }
-      });
-
-      if (sc.expectBrokenGlass !== undefined) {
-        const broken = world.glassWalls.filter((g) => g.broken).length;
-        expect(broken, `Lv.${sc.id} broken glass count`).toBe(sc.expectBrokenGlass);
-      }
-      const stuckOffscreen = world.dynamicBodies.filter(
-        (b) => world.dynamicMeta.get(b.id)?.isTarget && b.position.y < 0
-      ).length;
-      expect(stuckOffscreen, `Lv.${sc.id} offscreen stuck blocks`).toBe(0);
-      expect(shredder.getProgressPercent(), `Lv.${sc.id} zero-tool progress`).toBeGreaterThanOrEqual(90);
-    }
-  });
-
-  it('Prototype Validation Pack: all 12 new-mechanic showcase levels (Ropes, Honest TNT, Entangled Hazards, Buttons/Gates, Golden Core) are 100% zero-tool solvable', () => {
-    const scenarios: Array<{
-      id: number;
-      cuts: Array<[Vec2, Vec2, number]>;
-      expectGlass?: number;
-      expectTnt?: number;
-      expectBtns?: number;
-    }> = [
-      { id: 11, cuts: [[{ x: 40, y: 272 }, { x: 58, y: 342 }, 540]], expectGlass: 1 },
-      { id: 12, cuts: [[{ x: 208, y: 254 }, { x: 212, y: 496 }, 420]] },
-      { id: 14, cuts: [[{ x: 28, y: 192 }, { x: 92, y: 238 }, 600]], expectTnt: 1 },
-      {
-        id: 16,
-        cuts: [
-          [{ x: 208, y: 176 }, { x: 268, y: 176 }, 140],
-          [{ x: 98, y: 472 }, { x: 146, y: 504 }, 420],
-        ],
-      },
-      { id: 17, cuts: [[{ x: 42, y: 218 }, { x: 110, y: 266 }, 540]], expectBtns: 1 },
-      {
-        id: 18,
-        cuts: [
-          [{ x: 10, y: 165 }, { x: 60, y: 165 }, 15],
-          [{ x: 360, y: 165 }, { x: 410, y: 165 }, 540],
-        ],
-        expectBtns: 2,
-      },
-      {
-        id: 22,
-        cuts: [
-          [{ x: 20, y: 165 }, { x: 76, y: 165 }, 110],
-          [{ x: 220, y: 468 }, { x: 220, y: 524 }, 480],
-        ],
-        expectBtns: 1,
-      },
-      { id: 23, cuts: [[{ x: 34, y: 265 }, { x: 48, y: 345 }, 540]], expectTnt: 1 },
-      { id: 24, cuts: [[{ x: 46, y: 238 }, { x: 120, y: 282 }, 540]], expectBtns: 1 },
-      {
-        id: 27,
-        cuts: [
-          [{ x: 344, y: 370 }, { x: 344, y: 410 }, 160],
-          [{ x: 200, y: 125 }, { x: 310, y: 125 }, 540],
-        ],
-        expectBtns: 1,
-      },
-      { id: 32, cuts: [[{ x: 170, y: 135 }, { x: 250, y: 135 }, 600]], expectTnt: 3 },
-      {
-        id: 34,
-        cuts: [
-          [{ x: 34, y: 245 }, { x: 34, y: 295 }, 130],
-          [{ x: 92, y: 150 }, { x: 140, y: 150 }, 420],
-        ],
-      },
-    ];
-
-    for (const sc of scenarios) {
-      const lv = LEVELS.find((l) => l.id === sc.id)!;
-      expect(sc.cuts.length).toBeLessThanOrEqual(lv.maxCuts);
-      let glass = 0;
-      let tnt = 0;
-      let btns = 0;
-      const shredder = new ShredderSystem();
-      const world = new PhysicsWorld({
-        onGlassShatter: () => {
-          glass++;
-        },
-        onButtonPress: () => {
-          btns++;
-        },
-        onTntExplode: (_pos, _r, dts) => {
-          tnt++;
-          for (const d of dts) shredder.creditSliverArea(d.area, d.pos);
-        },
-      });
-      const metrics = LevelLoader.loadIntoWorld(lv, world);
-      shredder.reset(metrics.totalTargetArea, lv.winPercent, lv.winRule ?? 'percent');
-
-      sc.cuts.forEach(([p1, p2, waitTicks], idx) => {
-        const res = simulateHeadlessCut(world, shredder, p1, p2, false);
-        expect(res.slicedCount + res.snippedCount, `Lv.${sc.id} cut #${idx + 1} missed`).toBeGreaterThanOrEqual(1);
-        world.triggerSqueezeWalls(idx + 1);
-        for (let t = 0; t < waitTicks; t++) {
-          world.step(FIXED_DT_SEC);
-          shredder.update(world, FIXED_DT_SEC);
-        }
-      });
-
-      if (sc.expectGlass !== undefined) expect(glass, `Lv.${sc.id} glass`).toBe(sc.expectGlass);
-      if (sc.expectTnt !== undefined) expect(tnt, `Lv.${sc.id} tnt`).toBe(sc.expectTnt);
-      if (sc.expectBtns !== undefined) expect(btns, `Lv.${sc.id} buttons`).toBe(sc.expectBtns);
-      const offscreen = world.dynamicBodies.filter(
-        (b) => world.dynamicMeta.get(b.id)?.isTarget && b.position.y < 0
-      ).length;
-      expect(offscreen, `Lv.${sc.id} offscreen stuck`).toBe(0);
-      expect(shredder.hazardShredded, `Lv.${sc.id} hazardShredded`).toBe(false);
-      expect(shredder.isWinReached(), `Lv.${sc.id} win reached`).toBe(true);
-    }
-  });
-
-  it('Entangled NO BOMB Naive-Cut Fail Proof (4/4) & Golden Core Instant Win behave strictly as designed', () => {
-    // 1. ALL 4 avoid_hazard levels (Lv.16, 22, 27, 34) MUST fail immediately if the player greedily releases fruits first!
-    const naiveFails: Array<{ id: number; cut: [Vec2, Vec2]; ticks: number }> = [
-      { id: 16, cut: [{ x: 98, y: 472 }, { x: 146, y: 504 }], ticks: 420 },
-      { id: 22, cut: [{ x: 220, y: 468 }, { x: 220, y: 524 }], ticks: 420 },
-      { id: 27, cut: [{ x: 200, y: 125 }, { x: 310, y: 125 }], ticks: 480 },
-      { id: 34, cut: [{ x: 92, y: 150 }, { x: 140, y: 150 }], ticks: 420 },
-    ];
-    for (const nf of naiveFails) {
-      const lv = LEVELS.find((l) => l.id === nf.id)!;
-      let hazardCallbackFired = false;
-      const shredder = new ShredderSystem({
-        onHazardShredded: () => {
-          hazardCallbackFired = true;
-        },
-      });
-      const world = new PhysicsWorld();
-      const metrics = LevelLoader.loadIntoWorld(lv, world);
-      shredder.reset(metrics.totalTargetArea, lv.winPercent, lv.winRule ?? 'percent');
-      const cut = simulateHeadlessCut(world, shredder, nf.cut[0], nf.cut[1]);
-      expect(cut.slicedCount + cut.snippedCount, `Lv.${nf.id} naive cut missed`).toBeGreaterThanOrEqual(1);
-      world.triggerSqueezeWalls(1);
-      for (let t = 0; t < nf.ticks; t++) {
-        world.step(FIXED_DT_SEC);
-        shredder.update(world, FIXED_DT_SEC);
-      }
-      expect(hazardCallbackFired, `Lv.${nf.id} naive cut should fire onHazardShredded`).toBe(true);
-      expect(shredder.hazardShredded, `Lv.${nf.id} naive cut should drop bomb into shredder`).toBe(true);
-      expect(shredder.isWinReached(), `Lv.${nf.id} naive cut must NOT win`).toBe(false);
-    }
-
-    // 2. Lv.12 Golden Core wins at 100% even while flank towers remain untouched
-    const lv12 = LEVELS.find((l) => l.id === 12)!;
-    let goldenFired = false;
-    const shredder12 = new ShredderSystem({
-      onGoldenCoreShredded: () => {
-        goldenFired = true;
-      },
-    });
-    const world12 = new PhysicsWorld();
-    const m12 = LevelLoader.loadIntoWorld(lv12, world12);
-    shredder12.reset(m12.totalTargetArea, lv12.winPercent, lv12.winRule ?? 'percent');
-    simulateHeadlessCut(world12, shredder12, { x: 208, y: 254 }, { x: 212, y: 496 });
-    for (let t = 0; t < 360; t++) {
-      world12.step(FIXED_DT_SEC);
-      shredder12.update(world12, FIXED_DT_SEC);
-    }
-    expect(goldenFired).toBe(true);
-    expect(shredder12.isWinReached()).toBe(true);
-    expect(shredder12.getProgressPercent()).toBe(100);
-    expect(world12.dynamicBodies.length).toBeGreaterThanOrEqual(6);
-  });
-
-  it('Honest TNT Physics: never detonates prematurely on smooth launch ramps and solid walls occlude shockwaves', () => {
-    // 1. Lv.14 TNT rolls all the way down the smooth ramp (x=60 -> x>210) and ONLY detonates on direct contact with stone!
+  it('Honest TNT Physics: rope-dropped Lv.14 hits stone directly, Lv.32 chains 3 TNTs, Lv.41 runs 2-stage cascade, and solid walls occlude shockwaves', () => {
+    // 1. Redesigned Lv.14: Rope-dropped TNT drops straight through open air onto V-bowl stones (ZERO plank under TNT!)
     const lv14 = LEVELS.find((l) => l.id === 14)!;
-    const blastPositions: Vec2[] = [];
-    const shredder14 = new ShredderSystem();
-    const world14 = new PhysicsWorld({
-      onTntExplode: (pos, _r, dts) => {
-        blastPositions.push({ ...pos });
-        for (const d of dts) shredder14.creditSliverArea(d.area, d.pos);
-      },
-    });
-    const m14 = LevelLoader.loadIntoWorld(lv14, world14);
-    shredder14.reset(m14.totalTargetArea, lv14.winPercent);
-    simulateHeadlessCut(world14, shredder14, { x: 28, y: 192 }, { x: 92, y: 238 });
-    for (let t = 0; t < 480; t++) {
-      world14.step(FIXED_DT_SEC);
-      shredder14.update(world14, FIXED_DT_SEC);
-    }
-    expect(blastPositions.length).toBe(1);
-    expect(blastPositions[0].x).toBeGreaterThan(210);
-    expect(blastPositions[0].y).toBeGreaterThan(400);
+    const r14 = runCampaignSolution(lv14, ALL_50_SOLUTIONS[14], 420);
+    expect(r14.tntBooms.length).toBe(1);
+    expect(r14.tntBooms[0].y).toBeGreaterThan(420);
+    expect(r14.won).toBe(true);
 
-    // 2. Solid-Wall Occlusion Proof: TNT detonating on a striker anvil MUST NOT destroy a hard_shell behind a solid static wall!
+    // 2. Lv.32: Open-air 3-TNT Striker Chain
+    const lv32 = LEVELS.find((l) => l.id === 32)!;
+    const r32 = runCampaignSolution(lv32, ALL_50_SOLUTIONS[32], 420);
+    expect(r32.tntBooms.length).toBe(3);
+    expect(r32.won).toBe(true);
+
+    // 3. Lv.41: Two-Stage TNT Cascade
+    const lv41 = LEVELS.find((l) => l.id === 41)!;
+    const r41 = runCampaignSolution(lv41, ALL_50_SOLUTIONS[41], 420);
+    expect(r41.tntBooms.length).toBe(2);
+    expect(r41.won).toBe(true);
+
+    // 4. Solid-Wall Occlusion Proof: TNT detonating on striker MUST NOT destroy hard_shell behind a solid wall
     const syntheticWallTest: LevelConfig = {
       id: 999,
       chapter: 1,

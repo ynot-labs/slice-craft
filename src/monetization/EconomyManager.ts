@@ -89,9 +89,9 @@ export interface StarMilestone {
 export const STAR_MILESTONES: StarMilestone[] = [
   { stars: 12, coins: 200, blower: 0, laser: 0 },
   { stars: 30, coins: 0, blower: 0, laser: 1 },
-  { stars: 60, coins: 500, blower: 1, laser: 0 },
-  { stars: 100, coins: 0, blower: 0, laser: 2 },
-  { stars: 180, coins: 1200, blower: 2, laser: 2 },
+  { stars: 55, coins: 500, blower: 1, laser: 0 },
+  { stars: 90, coins: 0, blower: 0, laser: 2 },
+  { stars: 130, coins: 1200, blower: 2, laser: 2 },
 ];
 
 export interface DailyLoginReward {
@@ -109,6 +109,8 @@ export const DAILY_LOGIN_REWARDS: DailyLoginReward[] = [
   { day: 4, coins: 0, blower: 0, laser: 2 },
   { day: 5, coins: 800, blower: 1, laser: 1, skinId: 'electric_cyan' },
 ];
+
+const MAX_CAMPAIGN_LEVEL = 50;
 
 export class EconomyManager {
   private state: PlayerSaveData;
@@ -162,9 +164,16 @@ export class EconomyManager {
       if (!raw) return this.defaultSave();
       const parsed = JSON.parse(raw) as Partial<PlayerSaveData>;
       const def = this.defaultSave();
+      const clampedCurrent = Math.max(1, Math.min(MAX_CAMPAIGN_LEVEL, parsed.currentLevel ?? 1));
+      const clampedUnlocked = Math.max(1, Math.min(MAX_CAMPAIGN_LEVEL, parsed.highestUnlocked ?? 1));
+      const clampedCleared = Array.isArray(parsed.clearedLevels)
+        ? parsed.clearedLevels.filter((id) => typeof id === 'number' && id >= 1 && id <= MAX_CAMPAIGN_LEVEL)
+        : [];
       return {
         ...def,
         ...parsed,
+        currentLevel: clampedCurrent,
+        highestUnlocked: clampedUnlocked,
         inventory: { ...def.inventory, ...(parsed.inventory ?? {}) },
         dailyToolRvUsed: { ...def.dailyToolRvUsed, ...(parsed.dailyToolRvUsed ?? {}) },
         consecutiveFails: { ...(parsed.consecutiveFails ?? {}) },
@@ -175,7 +184,7 @@ export class EconomyManager {
         ownedSkins: Array.isArray(parsed.ownedSkins) && parsed.ownedSkins.length > 0
           ? parsed.ownedSkins
           : def.ownedSkins,
-        clearedLevels: Array.isArray(parsed.clearedLevels) ? parsed.clearedLevels : [],
+        clearedLevels: clampedCleared,
       };
     } catch {
       return this.defaultSave();

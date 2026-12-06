@@ -767,12 +767,12 @@ export class UIController {
     if (chapterOverride) {
       this.selectedChapterTab = chapterOverride;
     } else if (!this.activeModal || this.activeModal !== 'levels') {
-      this.selectedChapterTab = Math.min(5, Math.max(1, Math.ceil(st.currentLevel / 20)));
+      this.selectedChapterTab = Math.min(5, Math.max(1, Math.ceil(st.currentLevel / 10)));
     }
 
     const ch = this.selectedChapterTab;
-    const minId = (ch - 1) * 20 + 1;
-    const maxId = ch * 20;
+    const minId = (ch - 1) * 10 + 1;
+    const maxId = ch * 10;
     const chapterLevels = this.levels.filter((lv) => lv.id >= minId && lv.id <= maxId);
     const clearedInCh = chapterLevels.filter((lv) => st.clearedLevels.includes(lv.id)).length;
 
@@ -852,7 +852,7 @@ export class UIController {
       <div class="sc-setting-row">
         <span class="sc-ico-inline">${iconSvg('star', 15)} ${i18n.t('benchmarkBadge')} · 5 Chapters</span>
         <button class="sc-mini-btn" id="btn-qa-unlock">
-          ${this.qaUnlockAll ? 'QA: ALL 100 OPEN' : 'QA Unlock All 100'}
+          ${this.qaUnlockAll ? 'QA: ALL 50 OPEN' : 'QA Unlock All 50'}
         </button>
       </div>
     `
@@ -1300,7 +1300,7 @@ export class UIController {
 
     // Update Home Chapter & Play CTA
     const lvl = this.findLevel(st.currentLevel);
-    const ch = lvl.chapter ?? Math.ceil(lvl.id / 20);
+    const ch = lvl.chapter ?? Math.ceil(lvl.id / 10);
     document.getElementById('home-chapter-chip')!.innerHTML = `${renderChapterEmblem(ch, 16)} <span>${this.chapterTitle(ch)} (${st.clearedLevels.length}/${this.levels.length})</span>`;
     const playBtn = document.getElementById('btn-play-main')!;
     playBtn.className = `sc-play-cta diff-${lvl.difficulty}`;
@@ -1323,16 +1323,16 @@ export class UIController {
       el.classList.toggle('active', unlocked && t <= activeTier);
     });
 
-    // LiveOps event chips across all 100 levels (100% custom vector icons)
+    // LiveOps event chips across all 50 levels (100% custom vector icons)
     const liveOps: string[] = [];
     const canClaimDaily = this.economy.canClaimDailyLogin();
     const dayIdx = Math.min(5, st.dailyLoginDay + (canClaimDaily ? 1 : 0));
     liveOps.push(
       `<button class="sc-event-pill daily ${canClaimDaily ? 'ready' : ''}" id="btn-open-daily">${iconSvg('sparkle', 14)} ${i18n.t('dailyGift')} ${dayIdx}/5</button>`
     );
-    if (st.clearedLevels.includes(100)) {
+    if (st.clearedLevels.includes(50)) {
       liveOps.push(`<span class="sc-event-pill piggy">${iconSvg('trophy', 14)} ${i18n.t('championsLeague')}</span>`);
-    } else if (st.highestUnlocked >= 45) {
+    } else if (st.highestUnlocked >= 30) {
       liveOps.push(`<span class="sc-event-pill race">${iconSvg('sparkle', 14)} ${i18n.t('weekendRush')}</span>`);
     }
     if (st.highestUnlocked >= 12) {
@@ -1407,16 +1407,16 @@ export class UIController {
     const milestones = [
       { id: 4, labelEn: 'JUICY Rainbow Carve!', labelZh: '爆汁彩虹6连切！' },
       { id: 6, labelEn: 'Iron Ball Glass Smash!', labelZh: '重铁球撞碎玻璃！' },
-      { id: 7, labelEn: 'Hydraulic Press Walls!', labelZh: '液压挤压机关！' },
-      { id: 10, labelEn: 'JUICY 2-Screen Fruit Flood!', labelZh: '爆汁2屏水果大泄洪！' },
-      { id: 16, labelEn: 'FREE Super Laser Blade!', labelZh: '免费赠送超级激光刀！' },
-      { id: 20, labelEn: 'Ch.1 Grand Party Cake!', labelZh: '第1章派对蛋糕狂欢！' },
-      { id: 31, labelEn: 'Frozen 2-Hit Ice Crusts!', labelZh: '冰冻脆壳新材质！' },
-      { id: 33, labelEn: 'Spinning Windmill Blades!', labelZh: '旋转风车机关！' },
-      { id: 42, labelEn: 'Elastic Bounce Pads!', labelZh: '弹性反弹垫！' },
-      { id: 51, labelEn: 'Delayed Hydraulic Traps!', labelZh: '延迟触发液压墙！' },
-      { id: 81, labelEn: 'Dual Center Hydraulic Jacks!', labelZh: '中置双向液压机关！' },
-      { id: 100, labelEn: 'Centennial 3-Screen Finale!', labelZh: '百关终极3屏盛典！' },
+      { id: 10, labelEn: 'JUICY Fruit Pyramid Feast!', labelZh: '爆汁西瓜金字塔狂欢！' },
+      { id: 14, labelEn: 'Rope TNT V-Bowl Dam!', labelZh: '悬绳TNT轰爆V碗石闸！' },
+      { id: 16, labelEn: 'FREE Super Laser + NO BOMB!', labelZh: '免费激光刀 + 排雷机关！' },
+      { id: 20, labelEn: 'Ch.2 Grand Chandelier Feast!', labelZh: '第2章三层吊灯狂欢！' },
+      { id: 25, labelEn: 'JUICY Pachinko Peg Cascade!', labelZh: '爆汁弹珠钉阵滚果！' },
+      { id: 30, labelEn: 'Spiral Windmill Waterfall!', labelZh: '螺旋三风车瀑布狂欢！' },
+      { id: 32, labelEn: '3-TNT Striker Chain Blast!', labelZh: '三连TNT引爆砧连锁！' },
+      { id: 40, labelEn: 'Grand Plinko Carnival!', labelZh: '风车弹珠嘉年华！' },
+      { id: 45, labelEn: '5-Pipe Organ Cascade!', labelZh: '五管风琴阶梯落果！' },
+      { id: 50, labelEn: 'Lv.50 Master 3-Screen Festival!', labelZh: '50关大师三屏爆汁盛典！' },
     ];
     const next = milestones.find((m) => m.id > clearedLevelId);
     if (!next) return null;

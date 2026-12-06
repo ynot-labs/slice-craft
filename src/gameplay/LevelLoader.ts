@@ -31,7 +31,7 @@ export class LevelLoader {
       id: obj.id,
       name: obj.name,
       nameEn: obj.nameEn ?? obj.name,
-      chapter: obj.chapter ?? Math.ceil(obj.id / 20),
+      chapter: obj.chapter ?? Math.ceil(obj.id / 10),
       difficulty: obj.difficulty ?? 'normal',
       archetype: obj.archetype ?? 'avalanche',
       maxCuts: Math.max(1, obj.maxCuts ?? 3),
