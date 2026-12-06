@@ -169,38 +169,36 @@ const ALL_50_SOLUTIONS: Record<number, CutAction[]> = {
   11: [{ a: { x: 42, y: 274 }, b: { x: 42, y: 362 } }],
   12: [{ a: { x: 266, y: 396 }, b: { x: 326, y: 424 } }],
   13: [{ a: { x: 160, y: 265 }, b: { x: 260, y: 320 } }],
-  14: [{ a: { x: 168, y: 134 }, b: { x: 252, y: 134 } }],
+  14: [
+    { a: { x: 148, y: 125 }, b: { x: 148, y: 220 }, waitAfter: 6 },
+    { a: { x: 272, y: 125 }, b: { x: 272, y: 220 } },
+  ],
   15: [
-    { a: { x: 122, y: 220 }, b: { x: 122, y: 555 } },
-    { a: { x: 298, y: 170 }, b: { x: 298, y: 505 } },
+    { a: { x: 114, y: 500 }, b: { x: 114, y: 550 }, waitAfter: 10 },
+    { a: { x: 306, y: 452 }, b: { x: 306, y: 502 } },
   ],
   16: [
     { a: { x: 204, y: 192 }, b: { x: 272, y: 192 }, waitAfter: 85 },
     { a: { x: 96, y: 466 }, b: { x: 156, y: 486 } },
   ],
   17: [{ a: { x: 54, y: 236 }, b: { x: 118, y: 286 } }],
-  18: [
-    { a: { x: 18, y: 186 }, b: { x: 78, y: 186 }, waitAfter: 20 },
-    { a: { x: 342, y: 186 }, b: { x: 402, y: 186 } },
-  ],
+  18: [{ a: { x: 168, y: 134 }, b: { x: 252, y: 134 } }],
   19: [
-    { a: { x: 140, y: 405 }, b: { x: 188, y: 465 }, waitAfter: 10 },
-    { a: { x: 140, y: 405 }, b: { x: 188, y: 465 }, waitAfter: 10 },
-    { a: { x: 232, y: 405 }, b: { x: 280, y: 465 }, waitAfter: 10 },
-    { a: { x: 232, y: 405 }, b: { x: 280, y: 465 } },
+    { a: { x: 176, y: 424 }, b: { x: 244, y: 536 }, waitAfter: 10 },
+    { a: { x: 104, y: 262 }, b: { x: 104, y: 304 }, waitAfter: 10 },
+    { a: { x: 316, y: 298 }, b: { x: 316, y: 340 } },
   ],
-  20: [
-    { a: { x: 104, y: 380 }, b: { x: 104, y: 520 } },
-    { a: { x: 210, y: 245 }, b: { x: 210, y: 390 } },
-    { a: { x: 316, y: 380 }, b: { x: 316, y: 520 } },
-  ],
+  20: [{ a: { x: 20, y: 155 }, b: { x: 400, y: 155 } }],
   21: [{ a: { x: 210, y: 465 }, b: { x: 210, y: 525 } }],
   22: [
     { a: { x: 16, y: 168 }, b: { x: 76, y: 168 }, waitAfter: 15 },
     { a: { x: 220, y: 470 }, b: { x: 220, y: 530 } },
   ],
   23: [{ a: { x: 42, y: 280 }, b: { x: 42, y: 370 } }],
-  24: [{ a: { x: 210, y: 265 }, b: { x: 210, y: 325 } }],
+  24: [
+    { a: { x: 135, y: 220 }, b: { x: 198, y: 232 }, waitAfter: 120 },
+    { a: { x: 174, y: 462 }, b: { x: 174, y: 506 } },
+  ],
   25: [{ a: { x: 80, y: 150 }, b: { x: 160, y: 150 } }],
   26: [{ a: { x: 50, y: 135 }, b: { x: 120, y: 135 } }],
   27: [
@@ -208,21 +206,26 @@ const ALL_50_SOLUTIONS: Record<number, CutAction[]> = {
     { a: { x: 220, y: 112 }, b: { x: 320, y: 112 } },
   ],
   28: [
-    { a: { x: 104, y: 420 }, b: { x: 104, y: 470 }, waitAfter: 15 },
-    { a: { x: 316, y: 420 }, b: { x: 316, y: 470 } },
+    { a: { x: 140, y: 405 }, b: { x: 188, y: 465 }, waitAfter: 10 },
+    { a: { x: 140, y: 405 }, b: { x: 188, y: 465 }, waitAfter: 10 },
+    { a: { x: 232, y: 405 }, b: { x: 280, y: 465 }, waitAfter: 10 },
+    { a: { x: 232, y: 405 }, b: { x: 280, y: 465 } },
   ],
-  29: [{ a: { x: 100, y: 130 }, b: { x: 320, y: 130 } }],
-  30: [{ a: { x: 90, y: 198 }, b: { x: 182, y: 252 } }],
+  29: [
+    { a: { x: 30, y: 150 }, b: { x: 30, y: 220 }, waitAfter: 40 },
+    { a: { x: 110, y: 126 }, b: { x: 240, y: 126 } },
+  ],
+  30: [{ a: { x: 136, y: 215 }, b: { x: 136, y: 268 } }],
   31: [{ a: { x: 88, y: 220 }, b: { x: 240, y: 220 } }],
   32: [{ a: { x: 170, y: 215 }, b: { x: 250, y: 215 } }],
   33: [{ a: { x: 196, y: 284 }, b: { x: 252, y: 324 } }],
   34: [
-    { a: { x: 44, y: 270 }, b: { x: 44, y: 345 }, waitAfter: 95 },
-    { a: { x: 84, y: 185 }, b: { x: 148, y: 185 } },
+    { a: { x: 120, y: 244 }, b: { x: 300, y: 494 }, waitAfter: 10 },
+    { a: { x: 120, y: 244 }, b: { x: 300, y: 494 } },
   ],
   35: [
-    { a: { x: 60, y: 270 }, b: { x: 360, y: 270 }, waitAfter: 15 },
-    { a: { x: 160, y: 150 }, b: { x: 260, y: 150 }, waitAfter: 15 },
+    { a: { x: 40, y: 255 }, b: { x: 380, y: 255 }, waitAfter: 15 },
+    { a: { x: 160, y: 120 }, b: { x: 260, y: 120 }, waitAfter: 15 },
     { a: { x: 160, y: 400 }, b: { x: 260, y: 400 } },
   ],
   36: [
@@ -230,19 +233,24 @@ const ALL_50_SOLUTIONS: Record<number, CutAction[]> = {
     { a: { x: 105, y: 195 }, b: { x: 165, y: 195 } },
   ],
   37: [{ a: { x: 18, y: 115 }, b: { x: 82, y: 115 } }],
-  38: [{ a: { x: 85, y: 475 }, b: { x: 335, y: 515 } }],
-  39: [{ a: { x: 24, y: 130 }, b: { x: 84, y: 130 } }],
-  40: [{ a: { x: 210, y: 235 }, b: { x: 210, y: 285 } }],
+  38: [{ a: { x: 210, y: 265 }, b: { x: 210, y: 325 } }],
+  39: [
+    { a: { x: 272, y: 220 }, b: { x: 370, y: 152 }, waitAfter: 50 },
+    { a: { x: 310, y: 76 }, b: { x: 374, y: 76 } },
+  ],
+  40: [{ a: { x: 210, y: 245 }, b: { x: 210, y: 295 } }],
   41: [{ a: { x: 240, y: 110 }, b: { x: 300, y: 110 } }],
   42: [
-    { a: { x: 20, y: 140 }, b: { x: 85, y: 140 }, waitAfter: 25 },
-    { a: { x: 216, y: 380 }, b: { x: 216, y: 435 } },
+    { a: { x: 18, y: 186 }, b: { x: 78, y: 186 }, waitAfter: 20 },
+    { a: { x: 342, y: 186 }, b: { x: 402, y: 186 } },
   ],
-  43: [{ a: { x: 210, y: 270 }, b: { x: 210, y: 540 } }],
+  43: [
+    { a: { x: 104, y: 420 }, b: { x: 104, y: 470 }, waitAfter: 15 },
+    { a: { x: 316, y: 420 }, b: { x: 316, y: 470 } },
+  ],
   44: [
-    { a: { x: 375, y: 215 }, b: { x: 375, y: 285 }, waitAfter: 25 },
-    { a: { x: 122, y: 380 }, b: { x: 122, y: 445 }, waitAfter: 15 },
-    { a: { x: 122, y: 380 }, b: { x: 122, y: 445 } },
+    { a: { x: 24, y: 135 }, b: { x: 92, y: 135 }, waitAfter: 25 },
+    { a: { x: 216, y: 358 }, b: { x: 216, y: 408 } },
   ],
   45: [{ a: { x: 55, y: 120 }, b: { x: 365, y: 120 } }],
   46: [{ a: { x: 32, y: 345 }, b: { x: 32, y: 410 } }],
@@ -251,77 +259,73 @@ const ALL_50_SOLUTIONS: Record<number, CutAction[]> = {
     { a: { x: 205, y: 235 }, b: { x: 265, y: 235 } },
   ],
   48: [
-    { a: { x: 290, y: 165 }, b: { x: 355, y: 165 }, waitAfter: 85 },
-    { a: { x: 35, y: 414 }, b: { x: 96, y: 444 } },
+    { a: { x: 375, y: 215 }, b: { x: 375, y: 285 }, waitAfter: 25 },
+    { a: { x: 122, y: 380 }, b: { x: 122, y: 445 }, waitAfter: 15 },
+    { a: { x: 122, y: 380 }, b: { x: 122, y: 445 } },
   ],
-  49: [{ a: { x: 80, y: 135 }, b: { x: 150, y: 135 } }],
-  50: [{ a: { x: 170, y: 105 }, b: { x: 250, y: 105 } }],
-  51: [
-    { a: { x: 272, y: 220 }, b: { x: 370, y: 152 }, waitAfter: 50 },
-    { a: { x: 310, y: 76 }, b: { x: 374, y: 76 } },
-  ],
-  52: [
-    { a: { x: 30, y: 150 }, b: { x: 30, y: 220 }, waitAfter: 40 },
-    { a: { x: 110, y: 126 }, b: { x: 240, y: 126 } },
-  ],
-  53: [
-    { a: { x: 176, y: 424 }, b: { x: 244, y: 536 }, waitAfter: 10 },
-    { a: { x: 104, y: 262 }, b: { x: 104, y: 304 }, waitAfter: 10 },
-    { a: { x: 316, y: 298 }, b: { x: 316, y: 340 } },
-  ],
-  54: [
+  49: [
     { a: { x: 210, y: 484 }, b: { x: 210, y: 526 }, waitAfter: 28 },
     { a: { x: 30, y: 152 }, b: { x: 96, y: 152 } },
   ],
-  55: [
-    { a: { x: 210, y: 96 }, b: { x: 270, y: 96 }, waitAfter: 45 },
-    { a: { x: 324, y: 96 }, b: { x: 384, y: 96 }, waitAfter: 130 },
-    { a: { x: 40, y: 258 }, b: { x: 40, y: 326 } },
+  50: [{ a: { x: 170, y: 105 }, b: { x: 250, y: 105 } }],
+  51: [{ a: { x: 100, y: 130 }, b: { x: 320, y: 130 } }],
+  52: [{ a: { x: 24, y: 130 }, b: { x: 84, y: 130 } }],
+  53: [
+    { a: { x: 290, y: 165 }, b: { x: 355, y: 165 }, waitAfter: 85 },
+    { a: { x: 35, y: 414 }, b: { x: 96, y: 444 } },
   ],
-  56: [
-    { a: { x: 148, y: 125 }, b: { x: 148, y: 220 }, waitAfter: 6 },
-    { a: { x: 272, y: 125 }, b: { x: 272, y: 220 } },
-  ],
-  57: [
-    { a: { x: 135, y: 220 }, b: { x: 198, y: 232 }, waitAfter: 120 },
-    { a: { x: 174, y: 462 }, b: { x: 174, y: 506 } },
-  ],
-  58: [
-    { a: { x: 120, y: 244 }, b: { x: 300, y: 494 }, waitAfter: 10 },
-    { a: { x: 120, y: 244 }, b: { x: 300, y: 494 } },
-  ],
-  59: [
-    { a: { x: 24, y: 135 }, b: { x: 92, y: 135 }, waitAfter: 25 },
-    { a: { x: 216, y: 358 }, b: { x: 216, y: 408 } },
-  ],
-  60: [
+  54: [
     { a: { x: 64, y: 165 }, b: { x: 132, y: 165 }, waitAfter: 10 },
     { a: { x: 296, y: 380 }, b: { x: 296, y: 424 }, waitAfter: 10 },
     { a: { x: 296, y: 466 }, b: { x: 296, y: 510 } },
   ],
+  55: [
+    { a: { x: 40, y: 175 }, b: { x: 380, y: 215 }, waitAfter: 15 },
+    { a: { x: 40, y: 345 }, b: { x: 380, y: 385 } },
+  ],
+  56: [
+    { a: { x: 20, y: 140 }, b: { x: 85, y: 140 }, waitAfter: 25 },
+    { a: { x: 216, y: 380 }, b: { x: 216, y: 435 } },
+  ],
+  57: [{ a: { x: 80, y: 135 }, b: { x: 150, y: 135 } }],
+  58: [
+    { a: { x: 44, y: 270 }, b: { x: 44, y: 345 }, waitAfter: 95 },
+    { a: { x: 84, y: 185 }, b: { x: 148, y: 185 } },
+  ],
+  59: [
+    { a: { x: 210, y: 96 }, b: { x: 270, y: 96 }, waitAfter: 45 },
+    { a: { x: 324, y: 96 }, b: { x: 384, y: 96 }, waitAfter: 130 },
+    { a: { x: 40, y: 258 }, b: { x: 40, y: 326 } },
+  ],
+  60: [{ a: { x: 20, y: 140 }, b: { x: 400, y: 140 } }],
 };
 
 describe('Slice Craft Core Physics & 60-Level Zero-Duplicate Campaign Playability', () => {
-  it('contains exact 60 handcrafted levels across 6 chapters (10 per chapter) with paced Juicy, NO BOMB & Golden Crown beats', () => {
+  it('contains exact 60 handcrafted levels across 6 chapters (10 per chapter) with Sawtooth Juicy, NO BOMB, Golden Crown & Strict-Cut beats', () => {
     expect(LEVELS.length).toBe(60);
     for (let ch = 1; ch <= 6; ch++) {
       const inCh = LEVELS.filter((l) => l.chapter === ch);
       expect(inCh.length, `Chapter ${ch} count`).toBe(10);
     }
     const juicyIds = LEVELS.filter((l) => l.juicyRelease).map((l) => l.id);
-    expect(juicyIds).toEqual([4, 10, 15, 20, 25, 30, 35, 40, 45, 50]);
+    expect(juicyIds).toEqual([4, 10, 15, 20, 25, 30, 35, 40, 45, 50, 55, 60]);
+
+    // Every post-spike Juicy Release level (Lv.10, 15, 20, 25, 30, 35, 40, 45, 50, 55, 60) packs >= 24 explosive target fruits!
+    for (const jid of [10, 15, 20, 25, 30, 35, 40, 45, 50, 55, 60]) {
+      const lv = LEVELS.find((l) => l.id === jid)!;
+      const targetCount = lv.objects.filter((o) => o.isTarget !== false).length;
+      expect(targetCount, `Juicy Lv.${jid} explosive fruit count`).toBeGreaterThanOrEqual(24);
+    }
 
     const noBombIds = LEVELS.filter((l) => l.winRule === 'avoid_hazard').map((l) => l.id);
-    expect(noBombIds).toEqual([16, 22, 27, 34, 42, 48, 54, 57, 59]);
+    expect(noBombIds).toEqual([16, 22, 24, 27, 44, 49, 53, 56, 58]);
 
     const kingIds = LEVELS.filter((l) => l.winRule === 'golden_core').map((l) => l.id);
-    expect(kingIds).toEqual([12, 24, 36, 46, 51]);
+    expect(kingIds).toEqual([12, 36, 38, 39, 46]);
 
-    // All Chapter 6 challenge levels enforce strictCuts (immune to Win Streak extra-cut handouts)
-    for (let lid = 51; lid <= 60; lid++) {
-      const lv = LEVELS.find((l) => l.id === lid)!;
-      expect(lv.strictCuts, `Lv.${lid} must enforce strictCuts`).toBe(true);
-    }
+    // All 10 Hard/Hell Sawtooth spikes + non-Juicy Ch.6 Master levels enforce strictCuts
+    const strictIds = LEVELS.filter((l) => l.strictCuts).map((l) => l.id);
+    expect(strictIds).toEqual([14, 19, 24, 29, 34, 39, 44, 49, 51, 52, 53, 54, 56, 57, 58, 59]);
   });
 
   it('passes StabilityValidator on ALL 60 levels (180 idle ticks, 0 overlaps, 0 Iron Law violations)', () => {
@@ -344,26 +348,26 @@ describe('Slice Craft Core Physics & 60-Level Zero-Duplicate Campaign Playabilit
       const cuts = ALL_50_SOLUTIONS[lid];
       expect(cuts, `Missing solution for Lv.${lid}`).toBeDefined();
       expect(cuts.length, `Lv.${lid} exceeds maxCuts`).toBeLessThanOrEqual(lv.maxCuts);
-      const res = runCampaignSolution(lv, cuts, lid >= 50 ? 500 : 380);
+      const res = runCampaignSolution(lv, cuts, lid >= 50 || lv.juicyRelease ? 520 : 420);
       expect(res.hazardShredded, `Lv.${lid} shredded hazard`).toBe(false);
       expect(res.won, `Lv.${lid} failed to win (pct=${res.pct.toFixed(1)}%)`).toBe(true);
     }
   });
 
-  it('proves ALL 9/9 Entangled NO BOMB levels (Lv.16, 22, 27, 34, 42, 48, 54, 57, 59) FAIL on greedy naive cut', () => {
+  it('proves ALL 9/9 Entangled NO BOMB levels (Lv.16, 22, 24, 27, 44, 49, 53, 56, 58) FAIL on greedy naive cut', () => {
     const naiveCuts: Record<number, CutAction[]> = {
       16: [{ a: { x: 96, y: 466 }, b: { x: 156, y: 486 } }],
       22: [{ a: { x: 220, y: 470 }, b: { x: 220, y: 530 } }],
-      27: [{ a: { x: 230, y: 140 }, b: { x: 290, y: 140 } }],
-      34: [{ a: { x: 84, y: 185 }, b: { x: 148, y: 185 } }],
-      42: [{ a: { x: 216, y: 380 }, b: { x: 216, y: 435 } }],
-      48: [{ a: { x: 35, y: 414 }, b: { x: 96, y: 444 } }],
-      54: [{ a: { x: 210, y: 484 }, b: { x: 210, y: 526 } }],
-      57: [
+      24: [
         { a: { x: 174, y: 230 }, b: { x: 174, y: 300 }, waitAfter: 15 },
         { a: { x: 174, y: 462 }, b: { x: 174, y: 506 } },
       ],
-      59: [{ a: { x: 216, y: 358 }, b: { x: 216, y: 408 } }],
+      27: [{ a: { x: 230, y: 140 }, b: { x: 290, y: 140 } }],
+      44: [{ a: { x: 216, y: 358 }, b: { x: 216, y: 408 } }],
+      49: [{ a: { x: 210, y: 484 }, b: { x: 210, y: 526 } }],
+      53: [{ a: { x: 35, y: 414 }, b: { x: 96, y: 444 } }],
+      56: [{ a: { x: 216, y: 380 }, b: { x: 216, y: 435 } }],
+      58: [{ a: { x: 84, y: 185 }, b: { x: 148, y: 185 } }],
     };
 
     for (const [idStr, cuts] of Object.entries(naiveCuts)) {
@@ -375,35 +379,39 @@ describe('Slice Craft Core Physics & 60-Level Zero-Duplicate Campaign Playabilit
     }
   });
 
-  it('Chapter 6 (Lv.51-60) Anti-Triviality, Real-Time Timing & Over-Stacking Jam Proof: ALL naive/wrong-order/wrong-timing cuts FAIL', () => {
-    const ch6Fails: Array<{ lid: number; label: string; cuts: CutAction[] }> = [
-      // Lv.51 Deflector Catapult
-      { lid: 51, label: 'snip iron rope first without carving deflector', cuts: [{ a: { x: 310, y: 76 }, b: { x: 374, y: 76 } }] },
-      { lid: 51, label: 'flat carve fails to deflect iron onto seesaw', cuts: [{ a: { x: 268, y: 188 }, b: { x: 376, y: 188 }, waitAfter: 30 }, { a: { x: 310, y: 76 }, b: { x: 374, y: 76 } }] },
-      // Lv.52 Mid-Air Pendulum Throw (strict real-time release window!)
-      { lid: 52, label: '1-cut swing stops short of glass vault', cuts: [{ a: { x: 30, y: 150 }, b: { x: 30, y: 220 } }] },
-      { lid: 52, label: 'too-early mid-air release (26f) hits barrier', cuts: [{ a: { x: 30, y: 150 }, b: { x: 30, y: 220 }, waitAfter: 26 }, { a: { x: 110, y: 126 }, b: { x: 240, y: 126 } }] },
-      { lid: 52, label: 'too-late mid-air release (54f) misses glass', cuts: [{ a: { x: 30, y: 150 }, b: { x: 30, y: 220 }, waitAfter: 54 }, { a: { x: 110, y: 126 }, b: { x: 240, y: 126 } }] },
-      // Lv.53 Four-Gate 3-Cut Over-Stack Jam
-      { lid: 53, label: 'skipping jam53_mid over-stack jams (~14%)', cuts: [{ a: { x: 104, y: 262 }, b: { x: 104, y: 304 }, waitAfter: 10 }, { a: { x: 316, y: 298 }, b: { x: 316, y: 340 }, waitAfter: 10 }, { a: { x: 252, y: 496 }, b: { x: 252, y: 534 } }] },
-      { lid: 53, label: 'vertical lower cut misses staggered jam53_bot', cuts: [{ a: { x: 176, y: 424 }, b: { x: 176, y: 536 }, waitAfter: 10 }, { a: { x: 104, y: 262 }, b: { x: 104, y: 304 }, waitAfter: 10 }, { a: { x: 316, y: 298 }, b: { x: 316, y: 340 } }] },
-      // Lv.54 Guillotine Bomb-Sandwich (strict real-time gate timing!)
-      { lid: 54, label: 'floor-only drops bombs into shredder', cuts: [{ a: { x: 210, y: 484 }, b: { x: 210, y: 526 } }] },
-      { lid: 54, label: 'too-early guillotine (20f) traps fruits above gate', cuts: [{ a: { x: 210, y: 484 }, b: { x: 210, y: 526 }, waitAfter: 20 }, { a: { x: 30, y: 152 }, b: { x: 96, y: 152 } }] },
-      { lid: 54, label: 'too-late guillotine (36f) lets bombs slip past', cuts: [{ a: { x: 210, y: 484 }, b: { x: 210, y: 526 }, waitAfter: 36 }, { a: { x: 30, y: 152 }, b: { x: 96, y: 152 } }] },
-      // Lv.55 4-Stage Reverse Rube-Goldberg Vault
-      { lid: 55, label: 'TNT-first drops into right trap pocket', cuts: [{ a: { x: 324, y: 96 }, b: { x: 384, y: 96 } }] },
-      { lid: 55, label: 'Iron-first blocked indefinitely by socket-locked stone55', cuts: [{ a: { x: 40, y: 258 }, b: { x: 40, y: 326 } }] },
-      { lid: 55, label: '2-cut (cw + TNT only) cannot shatter glass without iron55', cuts: [{ a: { x: 210, y: 96 }, b: { x: 270, y: 96 }, waitAfter: 45 }, { a: { x: 324, y: 96 }, b: { x: 384, y: 96 } }] },
-      // Lv.56-60 Master Lab
-      { lid: 56, label: 'chopping hammer in half loses mass (<100)', cuts: [{ a: { x: 210, y: 125 }, b: { x: 210, y: 220 } }] },
-      { lid: 57, label: 'early bridge cut drops bomb', cuts: [{ a: { x: 174, y: 230 }, b: { x: 174, y: 300 }, waitAfter: 15 }, { a: { x: 174, y: 462 }, b: { x: 174, y: 506 } }] },
-      { lid: 58, label: 'separate vertical cuts exhaust 3-cut budget', cuts: [{ a: { x: 156, y: 266 }, b: { x: 156, y: 320 }, waitAfter: 10 }, { a: { x: 156, y: 266 }, b: { x: 156, y: 320 }, waitAfter: 10 }, { a: { x: 264, y: 416 }, b: { x: 264, y: 472 } }] },
-      { lid: 59, label: 'cutting fruit plug before cyan lock drops bomb', cuts: [{ a: { x: 216, y: 358 }, b: { x: 216, y: 408 } }] },
-      { lid: 60, label: 'skipping upper cross-beam jams right silo', cuts: [{ a: { x: 64, y: 165 }, b: { x: 132, y: 165 }, waitAfter: 10 }, { a: { x: 296, y: 466 }, b: { x: 296, y: 510 } }] },
+  it('Sawtooth 10-Spike Anti-Triviality, Real-Time Timing & Over-Stacking Jam Proof (Lv.14, 19, 24, 29, 34, 39, 44, 49, 54, 59): ALL naive/wrong-order/wrong-timing cuts FAIL', () => {
+    const spikeFails: Array<{ lid: number; label: string; cuts: CutAction[] }> = [
+      // Lv.14 Hard #1: Mass-Hammer Glass Vault
+      { lid: 14, label: 'chopping hammer in half loses mass (<100)', cuts: [{ a: { x: 210, y: 125 }, b: { x: 210, y: 220 } }] },
+      // Lv.19 Hell #1: Four-Gate 3-Cut Over-Stack Jam
+      { lid: 19, label: 'skipping jam53_mid over-stack jams (~14%)', cuts: [{ a: { x: 104, y: 262 }, b: { x: 104, y: 304 }, waitAfter: 10 }, { a: { x: 316, y: 298 }, b: { x: 316, y: 340 }, waitAfter: 10 }, { a: { x: 252, y: 496 }, b: { x: 252, y: 534 } }] },
+      { lid: 19, label: 'vertical lower cut misses staggered jam53_bot', cuts: [{ a: { x: 176, y: 424 }, b: { x: 176, y: 536 }, waitAfter: 10 }, { a: { x: 104, y: 262 }, b: { x: 104, y: 304 }, waitAfter: 10 }, { a: { x: 316, y: 298 }, b: { x: 316, y: 340 } }] },
+      // Lv.24 Hard #2: Crossroads Delay-Shield
+      { lid: 24, label: 'early bridge cut drops bomb', cuts: [{ a: { x: 174, y: 230 }, b: { x: 174, y: 300 }, waitAfter: 15 }, { a: { x: 174, y: 462 }, b: { x: 174, y: 506 } }] },
+      // Lv.29 Hell #2: Mid-Air Pendulum Throw (strict real-time release window!)
+      { lid: 29, label: '1-cut swing stops short of glass vault', cuts: [{ a: { x: 30, y: 150 }, b: { x: 30, y: 220 } }] },
+      { lid: 29, label: 'too-early mid-air release (26f) hits barrier', cuts: [{ a: { x: 30, y: 150 }, b: { x: 30, y: 220 }, waitAfter: 26 }, { a: { x: 110, y: 126 }, b: { x: 240, y: 126 } }] },
+      { lid: 29, label: 'too-late mid-air release (54f) misses glass', cuts: [{ a: { x: 30, y: 150 }, b: { x: 30, y: 220 }, waitAfter: 54 }, { a: { x: 110, y: 126 }, b: { x: 240, y: 126 } }] },
+      // Lv.34 Hard #3: Collinear Twin-Ice Gauntlet
+      { lid: 34, label: 'separate vertical cuts exhaust 3-cut budget', cuts: [{ a: { x: 156, y: 266 }, b: { x: 156, y: 320 }, waitAfter: 10 }, { a: { x: 156, y: 266 }, b: { x: 156, y: 320 }, waitAfter: 10 }, { a: { x: 264, y: 416 }, b: { x: 264, y: 472 } }] },
+      // Lv.39 Hell #3: Deflector Catapult
+      { lid: 39, label: 'snip iron rope first without carving deflector', cuts: [{ a: { x: 310, y: 76 }, b: { x: 374, y: 76 } }] },
+      { lid: 39, label: 'flat carve fails to deflect iron onto seesaw', cuts: [{ a: { x: 268, y: 188 }, b: { x: 376, y: 188 }, waitAfter: 30 }, { a: { x: 310, y: 76 }, b: { x: 374, y: 76 } }] },
+      // Lv.44 Hard #4: Windmill Squeeze Quarantine
+      { lid: 44, label: 'cutting fruit plug before cyan lock drops bomb', cuts: [{ a: { x: 216, y: 358 }, b: { x: 216, y: 408 } }] },
+      // Lv.49 Hell #4: Guillotine Bomb-Sandwich (strict real-time gate timing!)
+      { lid: 49, label: 'floor-only drops bombs into shredder', cuts: [{ a: { x: 210, y: 484 }, b: { x: 210, y: 526 } }] },
+      { lid: 49, label: 'too-early guillotine (20f) traps fruits above gate', cuts: [{ a: { x: 210, y: 484 }, b: { x: 210, y: 526 }, waitAfter: 20 }, { a: { x: 30, y: 152 }, b: { x: 96, y: 152 } }] },
+      { lid: 49, label: 'too-late guillotine (36f) lets bombs slip past', cuts: [{ a: { x: 210, y: 484 }, b: { x: 210, y: 526 }, waitAfter: 36 }, { a: { x: 30, y: 152 }, b: { x: 96, y: 152 } }] },
+      // Lv.54 Hard #5: Twin-Vault Over-Stack
+      { lid: 54, label: 'skipping upper cross-beam jams right silo', cuts: [{ a: { x: 64, y: 165 }, b: { x: 132, y: 165 }, waitAfter: 10 }, { a: { x: 296, y: 466 }, b: { x: 296, y: 510 } }] },
+      // Lv.59 Hell #5: 4-Stage Reverse Rube-Goldberg Vault
+      { lid: 59, label: 'TNT-first drops into right trap pocket', cuts: [{ a: { x: 324, y: 96 }, b: { x: 384, y: 96 } }] },
+      { lid: 59, label: 'Iron-first blocked indefinitely by socket-locked stone55', cuts: [{ a: { x: 40, y: 258 }, b: { x: 40, y: 326 } }] },
+      { lid: 59, label: '2-cut (cw + TNT only) cannot shatter glass without iron55', cuts: [{ a: { x: 210, y: 96 }, b: { x: 270, y: 96 }, waitAfter: 45 }, { a: { x: 324, y: 96 }, b: { x: 384, y: 96 } }] },
     ];
 
-    for (const tc of ch6Fails) {
+    for (const tc of spikeFails) {
       const lv = LEVELS.find((l) => l.id === tc.lid)!;
       const res = runCampaignSolution(lv, tc.cuts, 460);
       expect(res.won, `Lv.${tc.lid} (${tc.label}) MUST FAIL (got pct=${res.pct.toFixed(1)}%)`).toBe(false);
@@ -509,13 +517,13 @@ describe('Slice Craft Core Physics & 60-Level Zero-Duplicate Campaign Playabilit
     expect(children[0].texOriginOffset.x * children[1].texOriginOffset.x).toBeLessThan(0);
   });
 
-  it('Honest TNT Physics: rope-dropped Lv.14 hits stone directly, Lv.32 chains 3 TNTs, Lv.41 runs 2-stage cascade, and solid walls occlude shockwaves', () => {
-    // 1. Redesigned Lv.14: Rope-dropped TNT drops straight through open air onto V-bowl stones (ZERO plank under TNT!)
-    const lv14 = LEVELS.find((l) => l.id === 14)!;
-    const r14 = runCampaignSolution(lv14, ALL_50_SOLUTIONS[14], 420);
-    expect(r14.tntBooms.length).toBe(1);
-    expect(r14.tntBooms[0].y).toBeGreaterThan(420);
-    expect(r14.won).toBe(true);
+  it('Honest TNT Physics: rope-dropped Lv.18 hits stone directly, Lv.32 chains 3 TNTs, Lv.41 runs 2-stage cascade, and solid walls occlude shockwaves', () => {
+    // 1. Relocated Lv.18: Rope-dropped TNT drops straight through open air onto V-bowl stones (ZERO plank under TNT!)
+    const lv18 = LEVELS.find((l) => l.id === 18)!;
+    const r18 = runCampaignSolution(lv18, ALL_50_SOLUTIONS[18], 420);
+    expect(r18.tntBooms.length).toBe(1);
+    expect(r18.tntBooms[0].y).toBeGreaterThan(420);
+    expect(r18.won).toBe(true);
 
     // 2. Lv.32: Open-air 3-TNT Striker Chain
     const lv32 = LEVELS.find((l) => l.id === 32)!;

@@ -76,8 +76,9 @@ CHAPTER_GUMMY_PALETTES = {
     ],
 }
 
-JUICY_LEVEL_IDS = {4, 10, 15, 20, 25, 30, 35, 40, 45, 50}
-BENCHMARK_IDS = {1, 4, 7, 10, 14, 19, 25, 27, 32, 49, 50, 51, 60}
+JUICY_LEVEL_IDS = {4, 10, 15, 20, 25, 30, 35, 40, 45, 50, 55, 60}
+STRICT_CUT_IDS = {14, 19, 24, 29, 34, 39, 44, 49, 51, 52, 53, 54, 56, 57, 58, 59}
+BENCHMARK_IDS = {1, 4, 10, 14, 19, 24, 29, 34, 39, 44, 49, 54, 55, 59, 60}
 
 
 # --- Convex Polygon Vertex Helpers ---
@@ -739,24 +740,26 @@ def lv_14():
 
 
 def lv_15():
-    objs = []
-    for i in range(6):
-        w = 132 - i * 8
-        y = 524 - i * 47
-        sh = poly_hexagon(w, 46) if i % 2 == 0 else poly_trapezoid(w - 14, w, 46)
-        objs.append(make_obj(f"jl_{i}", 122, y, w, 46, "jelly", "polygon", sh, color_idx=i, friction=0.22))
-    for i in range(6):
-        w = 132 - i * 8
-        y = 474 - i * 47
-        sh = poly_octagon(w, 46) if i % 2 == 0 else poly_hexagon(w, 46)
-        objs.append(make_obj(f"jr_{i}", 298, y, w, 46, "multi_layer" if i % 2 == 1 else "jelly", "polygon", sh, color_idx=i + 2, friction=0.22))
+    # JUICY RELEASE #1 (right after Lv.14 Hard Spike): Twin Staggered 24-Fruit Explosive Towers!
+    objs = [
+        make_slab("tray15_L", 114, 526, 128, 20, color_idx=0, friction=0.14, is_target=False),
+        make_slab("tray15_R", 306, 478, 128, 20, color_idx=2, friction=0.14, is_target=False),
+    ]
+    objs += make_poly_grid("j15L", 3, 4, 114, 512, 34, 34, gap=1.5, start_color=0, friction=0.03, shape_fn=lambda r, c: "round")
+    objs += make_poly_grid("j15R", 3, 4, 306, 464, 34, 34, gap=1.5, start_color=2, friction=0.03, shape_fn=lambda r, c: "round")
     return make_level_shell(
-        15, "错层双子果冻塔", "Twin Staggered Spires", "normal", "asmr_carve", 4,
-        "爆汁爽切！左低右高双子雕花塔，大斜角X字连切畅快解压！", "JUICY CARVE! Staggered twin spires — slash an X across both!",
+        15, "错层双子水果塔", "Twin 24-Fruit Spires", "normal", "asmr_carve", 5,
+        "爆汁释放！双子托盘24颗鲜果，斜斩狂泻！", "JUICY RELEASE! 24 fruits on twin staggered towers — slash both loose!",
         static_walls=[
-            {"x": 122, "y": 556, "w": 46, "h": 14, "angleDeg": 0, "friction": 0.03, "role": "pedestal"},
-            {"x": 298, "y": 506, "w": 46, "h": 14, "angleDeg": 0, "friction": 0.03, "role": "pedestal"},
-        ] + std_funnels(626),
+            {"x": 26, "y": 380, "w": 12, "h": 280, "angleDeg": 0, "friction": 0.01, "role": "hopper_wall"},
+            {"x": 394, "y": 350, "w": 12, "h": 280, "angleDeg": 0, "friction": 0.01, "role": "hopper_wall"},
+            {"x": 54, "y": 608, "w": 148, "h": 14, "angleDeg": 32, "friction": 0.01, "role": "funnel"},
+            {"x": 366, "y": 608, "w": 148, "h": 14, "angleDeg": -32, "friction": 0.01, "role": "funnel"},
+        ],
+        pegs=[
+            {"x": 66, "y": 546, "r": 6}, {"x": 162, "y": 546, "r": 6},
+            {"x": 258, "y": 498, "r": 6}, {"x": 354, "y": 498, "r": 6},
+        ],
         objects=objs,
     )
 
@@ -774,8 +777,8 @@ def lv_16():
     ]
     return make_level_shell(
         16, "天平重锤·先排雷再放果", "Seesaw Counterweight Sorter", "hard", "contraption_hybrid", 3,
-        "禁落排雷！直接切左柱会把炸弹倾倒进粉碎机！先剪右绳砸下铁球把炸弹送进右侧安全兜，再切左柱！",
-        "NO BOMB! Snip the rope FIRST to tip the bomb into the right pocket, THEN slice the left prop!",
+        "禁落排雷！先将炸弹送入右侧安全兜，再放鲜果",
+        "NO BOMB! Tip the bomb into the right safety pocket before releasing fruits!",
         win_rule="avoid_hazard",
         static_walls=[
             {"x": 366, "y": 564, "w": 84, "h": 14, "angleDeg": 0, "friction": 0.25, "role": "pedestal"},
@@ -804,7 +807,7 @@ def lv_17():
     objs += make_poly_grid("v17", 3, 6, 311, 434, 48, 48, gap=2.0, start_color=1, friction=0.08, shape_fn=lambda r, c: "round")
     return make_level_shell(
         17, "压感机关·电路闸门", "Pressure Button Gate", "normal", "contraption_hybrid", 3,
-        "切开左侧托块释放铁球压下红色按钮，自动滑开右侧闸门泄洪！", "Drop the iron ball onto the red button to slide open the right vault!",
+        "铁球压下红色按钮即可滑开右侧闸门", "Drop the iron ball onto the red button to open the right vault!",
         static_walls=[
             {"x": 86, "y": 506, "w": 84, "h": 14, "angleDeg": 0, "friction": 0.25, "role": "pedestal"},
             {"x": 220, "y": 180, "w": 12, "h": 540, "angleDeg": 0, "friction": 0.01, "role": "hopper_wall"},
@@ -842,8 +845,8 @@ def lv_18():
         fy = 366 + s * math.sin(aR) - n * math.cos(aR)
         objs.append(make_fruit(f"vf18R_{idx}", fx, fy, 38, color_idx=idx + 2, friction=0.04))
     return make_level_shell(
-        18, "V翼错层双斜仓·双绳开双闸", "Staggered V-Wing Dual Gates", "normal", "contraption_hybrid", 4,
-        "错层V翼斜仓！剪断左右吊绳压下双按钮，同时滑开双斜闸倾泻鲜果！", "Staggered V-wings! Snip both outer ropes to open the crimson & cyan angled gates!",
+        18, "V翼错层双斜仓·双绳开双闸", "Staggered V-Wing Dual Gates", "normal", "contraption_hybrid", 3,
+        "双色电路封锁错层V翼，开启双闸", "Staggered V-wings locked by dual color gates.",
         static_walls=[
             {"x": 48, "y": 514, "w": 64, "h": 14, "angleDeg": 0, "friction": 0.25, "role": "pedestal"},
             {"x": 372, "y": 514, "w": 64, "h": 14, "angleDeg": 0, "friction": 0.25, "role": "pedestal"},
@@ -869,15 +872,15 @@ def lv_18():
 
 
 def lv_19():
-    # BRAND-NEW Lv.19: Twin Frozen-Shell Ice Vault inside Slanted Hourglass (ZERO duplicate with Lv.6!)
+    # Frozen-Shell Ice Vault inside Slanted Hourglass (introduces double-hit frozen_shell!)
     objs = [
         make_obj("ice19_L", 164, 434, 88, 36, "frozen_shell", "polygon", poly_chamfer_rect(88, 36, 7), color_idx=2, is_target=False, friction=0.14),
         make_obj("ice19_R", 256, 434, 88, 36, "frozen_shell", "polygon", poly_chamfer_rect(88, 36, 7), color_idx=2, is_target=False, friction=0.14),
     ]
     objs += make_poly_grid("f19", 3, 5, 210, 412, 48, 48, gap=2.0, start_color=0, friction=0.06, shape_fn=lambda r, c: "round")
     return make_level_shell(
-        19, "冰封沙漏·双刀破冰", "Frozen Hourglass Vault", "super_hard", "contraption_hybrid", 4,
-        "冰封脆壳需连切两刀才能斩断！横扫双冰闸释放沙漏鲜果！", "SUPER HARD! Frozen ice blocks crack on Cut 1 and split on Cut 2!",
+        19, "冰封沙漏·双刀破冰", "Frozen Hourglass Vault", "hard", "contraption_hybrid", 4,
+        "冰封脆壳需连切两刀才能斩断！", "Frozen ice blocks crack on Cut 1 and split on Cut 2!",
         static_walls=[
             {"x": 96, "y": 310, "w": 14, "h": 260, "angleDeg": -16, "friction": 0.01, "role": "hopper_wall"},
             {"x": 324, "y": 310, "w": 14, "h": 260, "angleDeg": 16, "friction": 0.01, "role": "hopper_wall"},
@@ -894,23 +897,31 @@ def lv_19():
 
 
 def lv_20():
-    # Grand 3-Tier Hanging Chandelier Cakes (Juicy Bonus Finale!)
+    # GRAND JUICY RELEASE #2 (right after Lv.19 Hell Trial #1): 3-Tier Hanging 26-Fruit Ballroom Chandelier!
+    # 1 sweeping slash across y=155 snips ALL 6 chandelier ropes -> 26 rainbow fruits erupt into the shredder!
     objs = [
-        make_obj("pc_0", 104, 476, 126, 70, "multi_layer", "polygon", poly_hexagon(126, 70), color_idx=0, friction=0.22),
-        make_obj("pc_0t", 104, 416, 78, 48, "jelly", "polygon", poly_trapezoid(46, 78, 48), color_idx=1, friction=0.20),
-        make_obj("pc_1", 210, 344, 140, 74, "multi_layer", "polygon", poly_octagon(140, 74), color_idx=2, friction=0.22),
-        make_obj("pc_1t", 210, 282, 86, 48, "jelly", "polygon", poly_pentagon(86, 48), color_idx=3, friction=0.20),
-        make_obj("pc_2", 316, 476, 126, 70, "multi_layer", "polygon", poly_hexagon(126, 70), color_idx=1, friction=0.22),
-        make_obj("pc_2t", 316, 416, 78, 48, "jelly", "polygon", poly_trapezoid(46, 78, 48), color_idx=0, friction=0.20),
+        make_slab("tray20_L", 86, 466, 114, 18, color_idx=0, friction=0.14, is_target=False),
+        make_slab("tray20_C", 210, 294, 148, 18, color_idx=2, friction=0.14, is_target=False),
+        make_slab("tray20_R", 334, 466, 114, 18, color_idx=1, friction=0.14, is_target=False),
     ]
+    objs += make_poly_grid("cf20L", 3, 3, 86, 452, 32, 32, gap=1.5, start_color=0, friction=0.03, shape_fn=lambda r, c: "round")
+    objs += make_poly_grid("cf20C", 4, 2, 210, 280, 32, 32, gap=1.5, start_color=2, friction=0.03, shape_fn=lambda r, c: "round")
+    objs += make_poly_grid("cf20R", 3, 3, 334, 452, 32, 32, gap=1.5, start_color=1, friction=0.03, shape_fn=lambda r, c: "round")
     return make_level_shell(
-        20, "三层吊灯蛋糕狂欢", "Grand Chandelier Bonus", "bonus", "asmr_carve", 7,
-        "第2章收官狂欢！7刀畅切三座悬空吊灯派对蛋糕！", "CHAPTER 2 BONUS! 7 juicy cuts through 3 chandelier party cakes!",
+        20, "三层吊灯百果狂欢", "26-Fruit Grand Chandelier", "bonus", "asmr_carve", 6,
+        "爆汁狂欢！一刀横扫彩绳，26颗鲜果漫天倾泻！", "JUICY BONUS! Sweep the ropes to rain 26 chandelier fruits!",
         static_walls=[
-            {"x": 104, "y": 520, "w": 38, "h": 14, "angleDeg": 0, "friction": 0.03, "role": "pedestal"},
-            {"x": 210, "y": 390, "w": 42, "h": 14, "angleDeg": 0, "friction": 0.03, "role": "pedestal"},
-            {"x": 316, "y": 520, "w": 38, "h": 14, "angleDeg": 0, "friction": 0.03, "role": "pedestal"},
-        ] + std_funnels(626),
+            {"x": 46, "y": 594, "w": 148, "h": 14, "angleDeg": 32, "friction": 0.01, "role": "funnel"},
+            {"x": 374, "y": 594, "w": 148, "h": 14, "angleDeg": -32, "friction": 0.01, "role": "funnel"},
+        ],
+        ropes=[
+            {"id": "rp20_LL", "anchorX": 42, "anchorY": 100, "targetId": "tray20_L", "color": "#FF6B2B"},
+            {"id": "rp20_LR", "anchorX": 130, "anchorY": 100, "targetId": "tray20_L", "color": "#FF6B2B"},
+            {"id": "rp20_CL", "anchorX": 152, "anchorY": 82, "targetId": "tray20_C", "color": "#00D4FF"},
+            {"id": "rp20_CR", "anchorX": 268, "anchorY": 82, "targetId": "tray20_C", "color": "#00D4FF"},
+            {"id": "rp20_RL", "anchorX": 290, "anchorY": 100, "targetId": "tray20_R", "color": "#FF1E8E"},
+            {"id": "rp20_RR", "anchorX": 378, "anchorY": 100, "targetId": "tray20_R", "color": "#FF1E8E"},
+        ],
         objects=objs,
     )
 
@@ -1032,11 +1043,11 @@ def lv_24():
 
 
 def lv_25():
-    # ICONIC PACHINKO / PLINKO PEG MATRIX CASCADE (Juicy Release!)
-    objs = [make_slab("plinko_bar", 210, 256, 210, 22, color_idx=0, friction=0.14, is_target=False)]
-    objs += make_poly_grid("pk25", 5, 3, 210, 240, 36, 36, gap=2.0, start_color=1, friction=0.03, shape_fn=lambda r, c: "round")
+    # ICONIC PACHINKO / PLINKO PEG MATRIX CASCADE (Juicy Release #3: 24 Explosive Fruits!)
+    objs = [make_slab("plinko_bar", 210, 260, 232, 20, color_idx=0, friction=0.14, is_target=False)]
+    objs += make_poly_grid("pk25", 6, 4, 210, 246, 32, 32, gap=1.5, start_color=1, friction=0.025, shape_fn=lambda r, c: "round")
     plinko_pegs = [
-        # Row 1 (3 pegs, 96px pitch -> 78px clear gap for 36px fruits = ZERO jam!)
+        # Row 1 (3 pegs, 96px pitch -> 78px clear gap for 32px fruits = ZERO jam!)
         {"x": 114, "y": 374, "r": 9}, {"x": 210, "y": 374, "r": 9}, {"x": 306, "y": 374, "r": 9},
         # Row 2 (4 pegs staggered, 96px pitch)
         {"x": 66, "y": 448, "r": 9}, {"x": 162, "y": 448, "r": 9}, {"x": 258, "y": 448, "r": 9}, {"x": 354, "y": 448, "r": 9},
@@ -1044,8 +1055,8 @@ def lv_25():
         {"x": 114, "y": 522, "r": 9}, {"x": 210, "y": 522, "r": 9}, {"x": 306, "y": 522, "r": 9},
     ]
     return make_level_shell(
-        25, "弹珠台钉阵·满屏滚果", "Pachinko Plinko Cascade", "normal", "avalanche", 4,
-        "爆汁弹珠台！剪断单侧吊绳掀翻顶托，15颗鲜果在交错钉阵间弹跳倾泻！", "JUICY PLINKO! Snip ONE tray rope to dump 15 fruits bouncing through the Plinko peg matrix!",
+        25, "弹珠台钉阵·满屏滚果", "Pachinko 24-Fruit Cascade", "normal", "avalanche", 5,
+        "爆汁弹珠台！剪断吊绳，24颗鲜果满屏弹跳倾泻！", "JUICY PLINKO! Snip the tray rope to rain 24 bouncing fruits!",
         static_walls=[
             {"x": 20, "y": 410, "w": 14, "h": 380, "angleDeg": 0, "friction": 0.01, "role": "hopper_wall"},
             {"x": 400, "y": 410, "w": 14, "h": 380, "angleDeg": 0, "friction": 0.01, "role": "hopper_wall"},
@@ -1054,8 +1065,8 @@ def lv_25():
         ],
         pegs=plinko_pegs,
         ropes=[
-            {"id": "rp25_L", "anchorX": 114, "anchorY": 92, "targetId": "plinko_bar", "color": "#FF6B2B"},
-            {"id": "rp25_R", "anchorX": 306, "anchorY": 92, "targetId": "plinko_bar", "color": "#FF6B2B"},
+            {"id": "rp25_L", "anchorX": 110, "anchorY": 86, "targetId": "plinko_bar", "color": "#FF6B2B"},
+            {"id": "rp25_R", "anchorX": 310, "anchorY": 86, "targetId": "plinko_bar", "color": "#FF6B2B"},
         ],
         objects=objs,
     )
@@ -1173,7 +1184,7 @@ def lv_29():
         fy = 414 + s * math.sin(aR) - n * math.cos(aR)
         objs.append(make_fruit(f"v29R_{idx}", fx, fy, 40, color_idx=idx + 2, friction=0.04))
     return make_level_shell(
-        29, "双球破双玻·零道具Boss", "Twin-Ball Dual Glass Boss", "super_hard", "contraption_hybrid", 3,
+        29, "双球破双玻·双斜仓", "Twin-Ball Dual Glass", "super_hard", "contraption_hybrid", 3,
         "高难BOSS！一刀横剪双绳，左右双铁球直坠同时击碎两道斜置玻璃仓门！",
         "SUPER HARD! One sweep across both ropes drops twin iron balls straight through BOTH angled glass doors!",
         static_walls=[
@@ -1197,25 +1208,25 @@ def lv_29():
 
 
 def lv_30():
-    # BONUS JUICY RELEASE: 3-Windmill S-Curve Spiral Waterfall!
-    objs = [make_slab("sp30_plug", 136, 224, 152, 26, color_idx=2, friction=0.18)]
-    objs += make_poly_grid("sp30", 3, 5, 136, 208, 42, 42, gap=2.0, start_color=0, friction=0.04, shape_fn=lambda r, c: "round")
+    # BONUS JUICY RELEASE #4 (right after Lv.29 Hell Trial #2): 24-Fruit 3-Windmill Spiral Waterfall!
+    objs = [make_slab("sp30_plug", 136, 240, 174, 22, color_idx=2, friction=0.14, is_target=False)]
+    objs += make_poly_grid("sp30", 4, 6, 136, 224, 34, 34, gap=1.5, start_color=0, friction=0.03, shape_fn=lambda r, c: "round")
     return make_level_shell(
-        30, "螺旋三风车瀑布狂欢", "Spiral 3-Windmill Bonus", "bonus", "contraption_hybrid", 5,
-        "第3章狂欢！切开顶闸，15颗鲜果沿三座螺旋风车逐级旋转倾泻！", "CHAPTER 3 BONUS! Watch 15 fruits surf down 3 staggered spinning windmills!",
+        30, "螺旋三风车水果瀑布", "24-Fruit 3-Windmill Bonus", "bonus", "contraption_hybrid", 6,
+        "爆汁瀑布！切开顶闸，24颗鲜果冲刷三座旋转风车！", "JUICY BONUS! Release 24 fruits down 3 spinning windmills!",
         static_walls=[
-            {"x": 46, "y": 140, "w": 14, "h": 210, "angleDeg": 0, "friction": 0.01, "role": "hopper_wall"},
-            {"x": 226, "y": 140, "w": 14, "h": 210, "angleDeg": 0, "friction": 0.01, "role": "hopper_wall"},
+            {"x": 36, "y": 140, "w": 14, "h": 240, "angleDeg": 0, "friction": 0.01, "role": "hopper_wall"},
+            {"x": 236, "y": 140, "w": 14, "h": 240, "angleDeg": 0, "friction": 0.01, "role": "hopper_wall"},
             {"x": 28, "y": 440, "w": 14, "h": 320, "angleDeg": 0, "friction": 0.01, "role": "hopper_wall"},
             {"x": 392, "y": 440, "w": 14, "h": 320, "angleDeg": 0, "friction": 0.01, "role": "hopper_wall"},
             {"x": 64, "y": 602, "w": 140, "h": 14, "angleDeg": 32, "friction": 0.01, "role": "funnel"},
             {"x": 356, "y": 602, "w": 140, "h": 14, "angleDeg": -32, "friction": 0.01, "role": "funnel"},
         ],
-        pegs=[{"x": 62, "y": 248, "r": 8}, {"x": 210, "y": 248, "r": 8}],
+        pegs=[{"x": 54, "y": 262, "r": 7}, {"x": 218, "y": 262, "r": 7}],
         windmills=[
-            {"id": "wm30_1", "x": 146, "y": 334, "bladeLength": 118, "bladeWidth": 13, "angularSpeed": 1.8, "initialAngleDeg": 0},
-            {"id": "wm30_2", "x": 274, "y": 436, "bladeLength": 118, "bladeWidth": 13, "angularSpeed": -1.8, "initialAngleDeg": 30},
-            {"id": "wm30_3", "x": 168, "y": 532, "bladeLength": 112, "bladeWidth": 13, "angularSpeed": 1.9, "initialAngleDeg": 15},
+            {"id": "wm30_1", "x": 146, "y": 344, "bladeLength": 118, "bladeWidth": 13, "angularSpeed": 1.85, "initialAngleDeg": 0},
+            {"id": "wm30_2", "x": 274, "y": 440, "bladeLength": 118, "bladeWidth": 13, "angularSpeed": -1.85, "initialAngleDeg": 30},
+            {"id": "wm30_3", "x": 168, "y": 534, "bladeLength": 112, "bladeWidth": 13, "angularSpeed": 1.95, "initialAngleDeg": 15},
         ],
         objects=objs,
     )
@@ -1338,29 +1349,29 @@ def lv_34():
 
 
 def lv_35():
-    # JUICY RELEASE: 4-Pod Diamond Hanging Pinata Cluster (4 hanging shelves on ropes — snip snip snip!)
+    # JUICY RELEASE #5 (right after Lv.34 Hard Spike): 4-Pod Diamond Hanging 24-Fruit Pinata Cluster!
     objs = [
-        make_slab("pin_T", 210, 210, 108, 22, color_idx=0, friction=0.14),
-        make_fruit("pf_T1", 188, 174, 40, color_idx=1), make_fruit("pf_T2", 232, 174, 40, color_idx=2),
-        make_slab("pin_L", 98, 336, 104, 22, color_idx=1, friction=0.14),
-        make_fruit("pf_L1", 76, 300, 40, color_idx=3), make_fruit("pf_L2", 120, 300, 40, color_idx=0),
-        make_slab("pin_R", 322, 336, 104, 22, color_idx=2, friction=0.14),
-        make_fruit("pf_R1", 300, 300, 40, color_idx=1), make_fruit("pf_R2", 344, 300, 40, color_idx=2),
-        make_slab("pin_B", 210, 462, 114, 22, color_idx=3, friction=0.14),
-        make_fruit("pf_B1", 188, 426, 40, color_idx=0), make_fruit("pf_B2", 232, 426, 40, color_idx=3),
+        make_slab("pin_T", 210, 198, 114, 18, color_idx=0, friction=0.14, is_target=False),
+        make_slab("pin_L", 92, 342, 114, 18, color_idx=1, friction=0.14, is_target=False),
+        make_slab("pin_R", 328, 342, 114, 18, color_idx=2, friction=0.14, is_target=False),
+        make_slab("pin_B", 210, 486, 114, 18, color_idx=3, friction=0.14, is_target=False),
     ]
+    objs += make_poly_grid("pf_T", 3, 2, 210, 185, 31, 31, gap=1.5, start_color=0, friction=0.03, shape_fn=lambda r, c: "round")
+    objs += make_poly_grid("pf_L", 3, 2, 92, 329, 31, 31, gap=1.5, start_color=1, friction=0.03, shape_fn=lambda r, c: "round")
+    objs += make_poly_grid("pf_R", 3, 2, 328, 329, 31, 31, gap=1.5, start_color=2, friction=0.03, shape_fn=lambda r, c: "round")
+    objs += make_poly_grid("pf_B", 3, 2, 210, 473, 31, 31, gap=1.5, start_color=3, friction=0.03, shape_fn=lambda r, c: "round")
     return make_level_shell(
-        35, "菱形空中皮纳塔", "Diamond Hanging Pinatas", "normal", "asmr_carve", 5,
-        "爆汁连剪！4座菱形悬空果盘挂满天际，一刀连剪齐齐坠落！", "JUICY CARVE! 4 suspended fruit pinatas in a diamond — snip the ropes in sweeping arcs!",
+        35, "高空水果皮纳塔", "24-Fruit Diamond Pinatas", "normal", "asmr_carve", 6,
+        "爆汁皮纳塔！四座悬空果盘24颗鲜果连剪爆落！", "JUICY PINATAS! Burst all 4 hanging pods to rain 24 fruits!",
         static_walls=[
             {"x": 46, "y": 594, "w": 136, "h": 14, "angleDeg": 32, "friction": 0.01, "role": "funnel"},
             {"x": 374, "y": 594, "w": 136, "h": 14, "angleDeg": -32, "friction": 0.01, "role": "funnel"},
         ],
         ropes=[
-            {"id": "rp_T", "anchorX": 210, "anchorY": 100, "targetId": "pin_T", "color": "#FF6B2B"},
-            {"id": "rp_L", "anchorX": 98, "anchorY": 224, "targetId": "pin_L", "color": "#00D4FF"},
-            {"id": "rp_R", "anchorX": 322, "anchorY": 224, "targetId": "pin_R", "color": "#00D4FF"},
-            {"id": "rp_B", "anchorX": 210, "anchorY": 356, "targetId": "pin_B", "color": "#FF9F1C"},
+            {"id": "rp_T", "anchorX": 210, "anchorY": 64, "targetId": "pin_T", "color": "#FF6B2B"},
+            {"id": "rp_L", "anchorX": 92, "anchorY": 208, "targetId": "pin_L", "color": "#00D4FF"},
+            {"id": "rp_R", "anchorX": 328, "anchorY": 208, "targetId": "pin_R", "color": "#00D4FF"},
+            {"id": "rp_B", "anchorX": 210, "anchorY": 352, "targetId": "pin_B", "color": "#FF9F1C"},
         ],
         objects=objs,
     )
@@ -1482,12 +1493,12 @@ def lv_39():
 
 
 def lv_40():
-    # BONUS JUICY RELEASE: Grand Plinko + Twin-Windmill Arcade Carnival!
-    objs = [make_slab("carn40_bar", 210, 260, 268, 28, color_idx=1, friction=0.16)]
-    objs += make_poly_grid("cf40", 5, 4, 210, 240, 42, 42, gap=2.0, start_color=0, friction=0.04, shape_fn=lambda r, c: "round")
+    # BONUS JUICY RELEASE #6 (right after Lv.39 Hell Trial #3): Grand 30-Fruit Plinko + Twin-Windmill Carnival!
+    objs = [make_slab("carn40_bar", 210, 268, 274, 22, color_idx=1, friction=0.14, is_target=False)]
+    objs += make_poly_grid("cf40", 6, 5, 210, 252, 34, 34, gap=1.5, start_color=0, friction=0.03, shape_fn=lambda r, c: "round")
     return make_level_shell(
-        40, "风车弹珠嘉年华", "Plinko Windmill Carnival", "bonus", "avalanche", 5,
-        "第4章狂欢！20颗鲜果冲入钉阵+双旋转风车游乐场，尽享爆汁盛宴！", "CHAPTER 4 BONUS! 20 fruits tumble through pegs & twin spinning windmills!",
+        40, "风车弹珠百果嘉年华", "30-Fruit Windmill Carnival", "bonus", "avalanche", 6,
+        "爆汁嘉年华！30颗鲜果冲入钉阵与双风车！", "JUICY BONUS! 30 fruits cascade through pegs & twin windmills!",
         static_walls=[
             {"x": 24, "y": 390, "w": 14, "h": 420, "angleDeg": 0, "friction": 0.01, "role": "hopper_wall"},
             {"x": 396, "y": 390, "w": 14, "h": 420, "angleDeg": 0, "friction": 0.01, "role": "hopper_wall"},
@@ -1495,12 +1506,12 @@ def lv_40():
             {"x": 362, "y": 608, "w": 144, "h": 14, "angleDeg": -32, "friction": 0.01, "role": "funnel"},
         ],
         pegs=[
-            {"x": 96, "y": 286, "r": 9}, {"x": 324, "y": 286, "r": 9},
-            {"x": 140, "y": 358, "r": 10}, {"x": 210, "y": 358, "r": 10}, {"x": 280, "y": 358, "r": 10},
+            {"x": 96, "y": 290, "r": 8}, {"x": 324, "y": 290, "r": 8},
+            {"x": 140, "y": 362, "r": 9}, {"x": 210, "y": 362, "r": 9}, {"x": 280, "y": 362, "r": 9},
         ],
         windmills=[
-            {"id": "wm40_L", "x": 124, "y": 484, "bladeLength": 116, "bladeWidth": 13, "angularSpeed": 1.85, "initialAngleDeg": 10},
-            {"id": "wm40_R", "x": 296, "y": 484, "bladeLength": 116, "bladeWidth": 13, "angularSpeed": -1.85, "initialAngleDeg": -10},
+            {"id": "wm40_L", "x": 124, "y": 486, "bladeLength": 116, "bladeWidth": 13, "angularSpeed": 1.85, "initialAngleDeg": 10},
+            {"id": "wm40_R", "x": 296, "y": 486, "bladeLength": 116, "bladeWidth": 13, "angularSpeed": -1.85, "initialAngleDeg": -10},
         ],
         objects=objs,
     )
@@ -1624,8 +1635,8 @@ def lv_44():
 
 
 def lv_45():
-    # JUICY RELEASE: 5-Column Pipe Organ Arpeggio!
-    # 5 ascending fruit organ pipes (2-3-4-5-6 fruits) plugged by 5 stepped rope-hung shelves — 1 sweeping diagonal slash unleashes a 100% arpeggio waterfall!
+    # JUICY RELEASE #7 (right after Lv.44 Hard Spike): 25-Fruit 5-Column Pipe Organ Arpeggio!
+    # 5 ascending fruit organ pipes (3-4-5-6-7 = 25 fruits!) plugged by 5 stepped rope-hung shelves — 1 sweeping slash unleashes all 25!
     objs = []
     ropes = []
     walls = [
@@ -1633,19 +1644,19 @@ def lv_45():
         {"x": 378, "y": 594, "w": 136, "h": 14, "angleDeg": -32, "friction": 0.01, "role": "funnel"},
     ]
     xs = [82, 146, 210, 274, 338]
-    counts = [2, 3, 4, 5, 6]
+    counts = [3, 4, 5, 6, 7]
     rope_colors = ["#FF6B2B", "#FF1E8E", "#00D4FF", "#8CE619", "#9B51FF"]
     for dx in [50, 114, 178, 242, 306, 370]:
-        walls.append({"x": dx, "y": 292, "w": 8, "h": 270, "angleDeg": 0, "friction": 0.01, "role": "hopper_wall"})
+        walls.append({"x": dx, "y": 292, "w": 8, "h": 274, "angleDeg": 0, "friction": 0.01, "role": "hopper_wall"})
     for ci, (cx, cnt) in enumerate(zip(xs, counts)):
-        plug_y = 492 - ci * 18
-        objs.append(make_slab(f"org45_{ci}", cx, plug_y, 50, 20, color_idx=ci, friction=0.14, is_target=False))
+        plug_y = 498 - ci * 14
+        objs.append(make_slab(f"org45_{ci}", cx, plug_y, 50, 18, color_idx=ci, friction=0.14, is_target=False))
         ropes.append({"id": f"ro45_{ci}", "anchorX": cx, "anchorY": 62, "targetId": f"org45_{ci}", "color": rope_colors[ci]})
         for r in range(cnt):
-            objs.append(make_fruit(f"po45_{ci}_{r}", cx, plug_y - 34 - r * 42, 38, color_idx=ci + r, friction=0.04))
+            objs.append(make_fruit(f"po45_{ci}_{r}", cx, plug_y - 29 - r * 36, 34, color_idx=ci + r, friction=0.03))
     return make_level_shell(
-        45, "五管风琴·阶梯落果", "5-Pipe Organ Arpeggio", "normal", "asmr_carve", 4,
-        "爆汁管风琴！一刀斜斩横扫五根彩绳与阶梯底塞，五列鲜果奏响瀑布乐章！", "JUICY ARPEGGIO! Swipe diagonally across all 5 organ pipes in ONE sweep!",
+        45, "五管风琴·阶梯果瀑", "25-Fruit Pipe Organ", "normal", "asmr_carve", 5,
+        "爆汁管风琴！横扫五绳，25颗鲜果奏响瀑布乐章！", "JUICY ARPEGGIO! Swipe all 5 pipes to unleash 25 fruits!",
         static_walls=walls,
         ropes=ropes,
         objects=objs,
@@ -2244,9 +2255,9 @@ def lv_60():
         objs.append(make_fruit(f"f60_rm{i}", fx, 452, 40, color_idx=i + 1, friction=0.04))
     objs += make_poly_grid("f60_R", 3, 3, 296, 384, 40, 40, gap=2.0, start_color=2, friction=0.04, shape_fn=lambda r, c: "round")
     return make_level_shell(
-        60, "终极双仓·爆石疏流", "Lv.60 Dual-Vault Finale", "super_hard", "contraption_hybrid", 3,
-        "左仓硬石压顶、右仓密堆卡口——终章三刀，绝不留情！",
-        "LV.60 FINALE! Twin vaults, strict 3-cut budget.",
+        60, "终极双仓·爆石疏流", "Twin-Vault Over-Stack", "super_hard", "contraption_hybrid", 3,
+        "左仓硬石压顶、右仓密堆卡口，三刀破局",
+        "Twin vaults: stone-capped left, over-stacked right — 3 strict cuts!",
         strict_cuts=True,
         static_walls=[
             {"x": 24, "y": 310, "w": 12, "h": 340, "angleDeg": 0, "friction": 0.01, "role": "hopper_wall"},
@@ -2266,14 +2277,153 @@ def lv_60():
     )
 
 
+def lv_new_55():
+    # BRAND-NEW JUICY RELEASE #9 (right after Lv.54 Hard Spike): 28-Fruit Honeycomb Z-Cascade!
+    # 4 staggered rope-hung honeycomb fruit trays (7 fruits each = 28 explosive round fruits!)
+    # over playful center Plinko bounce pegs — 1-2 sweeping slashes unleash a 28-fruit waterfall!
+    objs = []
+    ropes = []
+    pods = [
+        ("hc55_0", 112, 224, "#FF6B2B", 0),
+        ("hc55_1", 308, 274, "#00D4FF", 2),
+        ("hc55_2", 112, 396, "#FF1E8E", 1),
+        ("hc55_3", 308, 446, "#8CE619", 3),
+    ]
+    for idx, (pid, cx, cy, rcol, cidx) in enumerate(pods):
+        objs.append(make_slab(f"tray_{pid}", cx, cy, 136, 18, color_idx=cidx, friction=0.14, is_target=False))
+        ropes.append({"id": f"rp_{pid}_L", "anchorX": cx - 48, "anchorY": cy - 116, "targetId": f"tray_{pid}", "color": rcol})
+        ropes.append({"id": f"rp_{pid}_R", "anchorX": cx + 48, "anchorY": cy - 116, "targetId": f"tray_{pid}", "color": rcol})
+        # 4 bottom + 3 top = 7 round fruits per pod (28 total!)
+        for k, dx in enumerate([-46.5, -15.5, 15.5, 46.5]):
+            objs.append(make_fruit(f"{pid}_b{k}", cx + dx, cy - 26, 30, color_idx=cidx + k, friction=0.025))
+        for k, dx in enumerate([-31.0, 0.0, 31.0]):
+            objs.append(make_fruit(f"{pid}_t{k}", cx + dx, cy - 58, 30, color_idx=cidx + k + 2, friction=0.025))
+    return make_level_shell(
+        55, "蜂巢果瀑·百果倾泻", "28-Fruit Honeycomb Cascade", "normal", "asmr_carve", 6,
+        "爆汁释放！四层蜂巢28颗鲜果，横扫彩绳倾泻！",
+        "JUICY RELEASE! Sweep the ropes to unleash 28 honeycomb fruits!",
+        static_walls=[
+            {"x": 18, "y": 380, "w": 12, "h": 380, "angleDeg": 0, "friction": 0.01, "role": "hopper_wall"},
+            {"x": 402, "y": 380, "w": 12, "h": 380, "angleDeg": 0, "friction": 0.01, "role": "hopper_wall"},
+            {"x": 52, "y": 604, "w": 146, "h": 14, "angleDeg": 32, "friction": 0.01, "role": "funnel"},
+            {"x": 368, "y": 604, "w": 146, "h": 14, "angleDeg": -32, "friction": 0.01, "role": "funnel"},
+        ],
+        pegs=[
+            {"x": 210, "y": 318, "r": 9},
+            {"x": 164, "y": 514, "r": 9},
+            {"x": 256, "y": 514, "r": 9},
+        ],
+        ropes=ropes,
+        objects=objs,
+    )
+
+
+def lv_new_60():
+    # GRAND FINALE MEGA JUICY RELEASE #10 (right after Lv.59 Final Hell Boss):
+    # 34-Fruit Grand Fireworks Fountain! Center 4x4 (16 fruits) + Left 3x3 (9 fruits) + Right 3x3 (9 fruits) = 34 FRUITS!
+    # Suspended over twin counter-rotating fireworks windmills -> 1 sweeping slash ignites a 34-fruit rainbow tsunami!
+    objs = [
+        make_slab("fw60_C", 210, 260, 134, 16, color_idx=0, friction=0.06, is_target=False),
+        make_slab("fw60_L", 82, 384, 102, 16, color_idx=2, friction=0.06, is_target=False),
+        make_slab("fw60_R", 338, 384, 102, 16, color_idx=1, friction=0.06, is_target=False),
+    ]
+    objs += make_poly_grid("f60C", 4, 4, 210, 248, 30, 30, gap=1.5, start_color=0, friction=0.02, shape_fn=lambda r, c: "round")
+    objs += make_poly_grid("f60L", 3, 3, 82, 372, 30, 30, gap=1.5, start_color=2, friction=0.02, shape_fn=lambda r, c: "round")
+    objs += make_poly_grid("f60R", 3, 3, 338, 372, 30, 30, gap=1.5, start_color=1, friction=0.02, shape_fn=lambda r, c: "round")
+    return make_level_shell(
+        60, "终极烟花·百果狂欢", "Lv.60 Grand 34-Fruit Fireworks", "bonus", "asmr_carve", 6,
+        "终极狂欢！横扫礼花彩绳，34颗鲜果满屏盛放！",
+        "GRAND FINALE! Sweep the fireworks ropes to rain 34 rainbow fruits!",
+        static_walls=[
+            {"x": 12, "y": 400, "w": 12, "h": 360, "angleDeg": 0, "friction": 0.01, "role": "hopper_wall"},
+            {"x": 408, "y": 400, "w": 12, "h": 360, "angleDeg": 0, "friction": 0.01, "role": "hopper_wall"},
+            {"x": 52, "y": 606, "w": 146, "h": 14, "angleDeg": 32, "friction": 0.01, "role": "funnel"},
+            {"x": 368, "y": 606, "w": 146, "h": 14, "angleDeg": -32, "friction": 0.01, "role": "funnel"},
+        ],
+        windmills=[
+            {"id": "wm60_L", "x": 138, "y": 514, "bladeLength": 96, "bladeWidth": 12, "angularSpeed": 2.3, "initialAngleDeg": 15},
+            {"id": "wm60_R", "x": 282, "y": 514, "bladeLength": 96, "bladeWidth": 12, "angularSpeed": -2.3, "initialAngleDeg": -15},
+        ],
+        ropes=[
+            {"id": "rp60_CL", "anchorX": 154, "anchorY": 70, "targetId": "fw60_C", "color": "#FF6B2B"},
+            {"id": "rp60_CR", "anchorX": 266, "anchorY": 70, "targetId": "fw60_C", "color": "#FF6B2B"},
+            {"id": "rp60_LL", "anchorX": 40, "anchorY": 92, "targetId": "fw60_L", "color": "#00D4FF"},
+            {"id": "rp60_LR", "anchorX": 124, "anchorY": 92, "targetId": "fw60_L", "color": "#00D4FF"},
+            {"id": "rp60_RL", "anchorX": 296, "anchorY": 92, "targetId": "fw60_R", "color": "#FF1E8E"},
+            {"id": "rp60_RR", "anchorX": 380, "anchorY": 92, "targetId": "fw60_R", "color": "#FF1E8E"},
+        ],
+        objects=objs,
+    )
+
+
+# 60-Level Hybrid-Casual Sawtooth Pacing Order (Option A):
+# - Ch.1 (1-10): Golden onboarding + Lv.04 & Lv.10 Juicy beats
+# - Ch.2-Ch.6: Every x4 = Mid-Chapter Hard Spike -> x5 = Explosive 24-28 Fruit Juicy Release!
+#              Every x9 = Brutal Hell Trial -> x0 = Explosive 26-34 Fruit Mega Juicy Release!
 BUILDERS = [
+    # Chapter 1 (1-10)
     lv_01, lv_02, lv_03, lv_04, lv_05, lv_06, lv_07, lv_08, lv_09, lv_10,
-    lv_11, lv_12, lv_13, lv_14, lv_15, lv_16, lv_17, lv_18, lv_19, lv_20,
-    lv_21, lv_22, lv_23, lv_24, lv_25, lv_26, lv_27, lv_28, lv_29, lv_30,
-    lv_31, lv_32, lv_33, lv_34, lv_35, lv_36, lv_37, lv_38, lv_39, lv_40,
-    lv_41, lv_42, lv_43, lv_44, lv_45, lv_46, lv_47, lv_48, lv_49, lv_50,
-    lv_51, lv_52, lv_53, lv_54, lv_55, lv_56, lv_57, lv_58, lv_59, lv_60,
+    # Chapter 2 (11-20): Lv.14 Hard #1 -> Lv.15 Juicy(24) | Lv.19 Hell #1 -> Lv.20 Juicy(26)
+    lv_11, lv_12, lv_13, lv_56, lv_15, lv_16, lv_17, lv_14, lv_53, lv_20,
+    # Chapter 3 (21-30): Lv.24 Hard #2 -> Lv.25 Juicy(24) | Lv.29 Hell #2 -> Lv.30 Juicy(24)
+    lv_21, lv_22, lv_23, lv_57, lv_25, lv_26, lv_27, lv_19, lv_52, lv_30,
+    # Chapter 4 (31-40): Lv.34 Hard #3 -> Lv.35 Juicy(24) | Lv.39 Hell #3 -> Lv.40 Juicy(30)
+    lv_31, lv_32, lv_33, lv_58, lv_35, lv_36, lv_37, lv_24, lv_51, lv_40,
+    # Chapter 5 (41-50): Lv.44 Hard #4 -> Lv.45 Juicy(25) | Lv.49 Hell #4 -> Lv.50 Juicy(26)
+    lv_41, lv_18, lv_28, lv_59, lv_45, lv_46, lv_47, lv_44, lv_54, lv_50,
+    # Chapter 6 (51-60): Lv.54 Hard #5 -> Lv.55 Juicy(28) | Lv.59 Hell #5 -> Lv.60 Finale Juicy(34)
+    lv_29, lv_39, lv_48, lv_60, lv_new_55, lv_42, lv_49, lv_34, lv_55, lv_new_60,
 ]
+
+# Non-spoiler concise hints (<= 18 Zh chars) for Lv.16-60 non-Juicy levels so nothing spoils or ellipsizes
+DESPOILED_HINTS = {
+    22: ("先稳妥隔离炸弹，再释放仓内鲜果", "NO BOMB! Secure the bomb path before releasing fruits."),
+    23: ("悬锤TNT与硬石闸近在咫尺", "Pendulum TNT meets the stone gate."),
+    26: ("重铁杠杆，一击撬动右侧果堆", "Heavy counterweight lever ready to tip."),
+    27: ("Z字机关藏雷，先破局再放果", "NO BOMB! Trigger the Z-chute bridge before dropping fruits."),
+    31: ("三绳悬空果篮，打破平衡即可倾泻", "Unbalance the 3-rope hammock to spill the fruits."),
+    32: ("三枚TNT隐于中轴，一触即发", "Three TNTs poised around twin ice vaults."),
+    33: ("双层跷跷板上下呼应，层层接力", "Twin seesaws stacked for a two-stage relay."),
+    36: ("皇冠金王欲过断崖，须先合桥", "KING MODE! Extend the bridge before releasing the King."),
+    37: ("双玻仓门连环封锁，铁球一穿而过", "Twin glass bunkers lined up for one heavy strike."),
+    38: ("双风车护钢伞，寻隙速降金王", "KING MODE! Thread the Golden King past steel & windmills."),
+    41: ("双级TNT接力，击碎左侧硬石闸", "Two-stage TNT chain aimed at the left stone vault."),
+    42: ("双色电路封锁错层V翼，双绳开闸", "Dual color circuits lock the staggered V-wing vaults."),
+    43: ("中轴双向液压蓄势待发", "Center hydraulic jack ready to push both columns."),
+    46: ("钢顶罩红钮，绕下击发开王座", "KING MODE! Strike the button under the steel canopy."),
+    47: ("双轨交叉滑道，解除双侧止挡", "Twin criss-cross zigzag rails ready to roll."),
+    48: ("斜冰叠玻墙，右锤蓄力破防", "Right pendulum faces angled glass & frozen ice."),
+    51: ("双球高悬双斜玻，一击定胜负", "Twin iron balls suspended above angled glass vaults."),
+    52: ("双钮连环控双闸，步步衔接", "Dual pressure buttons chained across two vaults."),
+    53: ("双天平联动，失手即坠雷入机", "NO BOMB! Twin seesaws — quarantine the bomb first."),
+    56: ("风车下暗藏炸弹，先封雷道", "NO BOMB! Lock down the bomb chute above the windmill."),
+    57: ("五环机关城堡，一触连锁引爆", "Master Rube-Goldberg citadel — trigger the chain!"),
+    58: ("悬空炸弹挡道，先排雷再倾篮", "NO BOMB! Clear the mid-air bomb before tipping the basket."),
+}
+
+
+def rebind_level(lv: dict, new_id: int) -> dict:
+    lv = copy.deepcopy(lv)
+    lv["id"] = new_id
+    lv["chapter"] = (new_id - 1) // 10 + 1
+    if new_id in JUICY_LEVEL_IDS:
+        lv["juicyRelease"] = True
+        lv.pop("strictCuts", None)
+    else:
+        lv.pop("juicyRelease", None)
+        if new_id in STRICT_CUT_IDS:
+            lv["strictCuts"] = True
+        else:
+            lv.pop("strictCuts", None)
+    if new_id in DESPOILED_HINTS:
+        zh, en = DESPOILED_HINTS[new_id]
+        lv["hint"] = zh
+        lv["hintEn"] = en
+    if new_id in BENCHMARK_IDS:
+        lv["benchmark"] = True
+    else:
+        lv.pop("benchmark", None)
+    return lv
 
 
 def upgrade_all_levels_to_fruits_and_jellies(lv: dict) -> dict:
@@ -2281,12 +2431,6 @@ def upgrade_all_levels_to_fruits_and_jellies(lv: dict) -> dict:
     lid = lv["id"]
     ch = lv.get("chapter") or ((lid - 1) // 10 + 1)
     arch = lv.get("archetype", "avalanche")
-    diff = lv.get("difficulty", "normal")
-
-    if lid in JUICY_LEVEL_IDS:
-        lv["juicyRelease"] = True
-    else:
-        lv.pop("juicyRelease", None)
 
     is_chute_or_hopper = (
         lv.get("hopperHeight", 0) > 0
@@ -2311,9 +2455,8 @@ def upgrade_all_levels_to_fruits_and_jellies(lv: dict) -> dict:
         is_slab = (
             aspect >= 1.55
             or oid in ("b1", "k1")
-            or oid.startswith(("plug", "cant_beam", "arch", "melon_hold", "c_base", "base", "db_", "v12_0", "wm_", "beam", "hold", "top_cap", "gold_bridge", "mid_plug", "tnt_hold", "ham", "pin_", "tray", "org", "plinko", "carn", "sp30", "bridge", "throne", "stop", "trap", "umb_deck", "x38_floor", "d21_base", "jam", "carve", "hammer", "tab", "shield", "shutter", "floor", "prop", "div", "spacer"))
+            or oid.startswith(("plug", "cant_beam", "arch", "melon_hold", "c_base", "base", "db_", "v12_0", "wm_", "beam", "hold", "top_cap", "gold_bridge", "mid_plug", "tnt_hold", "ham", "pin_", "tray", "org", "plinko", "carn", "sp30_plug", "fw60_", "bridge", "throne", "stop", "trap", "umb_deck", "x38_floor", "d21_base", "jam", "carve", "hammer", "tab", "shield", "shutter", "floor", "prop", "div", "spacer"))
             or (lid == 4 and oid.startswith("l"))
-            or (lid == 20 and oid in ("pc_0", "pc_1", "pc_2"))
         )
 
         can_be_round = (
@@ -2380,7 +2523,10 @@ def upgrade_all_levels_to_fruits_and_jellies(lv: dict) -> dict:
 
 if __name__ == "__main__":
     assert len(BUILDERS) == 60
-    all_levels = [upgrade_all_levels_to_fruits_and_jellies(fn()) for fn in BUILDERS]
+    all_levels = [
+        upgrade_all_levels_to_fruits_and_jellies(rebind_level(fn(), idx))
+        for idx, fn in enumerate(BUILDERS, 1)
+    ]
     for i, lv in enumerate(all_levels, 1):
         assert lv["id"] == i, f"Expected id {i}, got {lv['id']}"
 
@@ -2398,12 +2544,13 @@ if __name__ == "__main__":
     juicy_ids = [l["id"] for l in all_levels if l.get("juicyRelease")]
     nobomb_ids = [l["id"] for l in all_levels if l.get("winRule") == "avoid_hazard"]
     king_ids = [l["id"] for l in all_levels if l.get("winRule") == "golden_core"]
+    strict_ids = [l["id"] for l in all_levels if l.get("strictCuts")]
     print(f"Remaining sharp plain sliceable rects: {plain_rects} (target 0)")
     print(f"Unrealistic non-round fruits: {non_round_fruits} (target 0)")
     print(f"Juicy Release ({len(juicy_ids)}): {juicy_ids}")
     print(f"NO BOMB ({len(nobomb_ids)}): {nobomb_ids}")
     print(f"Golden Crown ({len(king_ids)}): {king_ids}")
-
+    print(f"Strict Cuts ({len(strict_ids)}): {strict_ids}")
     with open("src/levels/levels.json", "w", encoding="utf-8") as f:
         json.dump(all_levels, f, ensure_ascii=False, indent=2)
-    print("Saved 60 zero-duplicate placement-art levels to src/levels/levels.json!")
+    print("Saved 60 zero-duplicate Sawtooth-Curve levels to src/levels/levels.json!")
