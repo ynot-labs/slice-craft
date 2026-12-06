@@ -405,7 +405,7 @@ def std_funnels(y=624):
 
 def lv_01():
     objs = [make_slab("b1", 210, 509, 220, 44, color_idx=0, friction=0.30)]
-    objs += make_poly_grid("b", 4, 4, 210, 486, 48, 38, gap=1.5, start_color=1, friction=0.16, shape_fn=lambda r, c: "round")
+    objs += make_poly_grid("b", 4, 4, 210, 486, 48, 48, gap=1.5, start_color=1, friction=0.16, shape_fn=lambda r, c: "round")
     return make_level_shell(
         1, "甜蜜高塔初体验", "Sweet Tower Intro", "normal", "avalanche", 3,
         "斜切居中底座，整座鲜果塔瞬间坍塌入机！", "Slice the base cake to drop the fruit stack!",
