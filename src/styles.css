@@ -883,11 +883,11 @@ body {
   margin-bottom: 10px;
 }
 
-/* 5-Chapter Tab Bar for 100-Level Map */
+/* 6-Chapter Tab Bar for 60-Level Map */
 .sc-ch-tabs {
   display: grid;
-  grid-template-columns: repeat(5, 1fr);
-  gap: 5px;
+  grid-template-columns: repeat(6, 1fr);
+  gap: 4px;
   margin-bottom: 10px;
 }
 

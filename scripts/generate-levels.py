@@ -66,10 +66,18 @@ CHAPTER_GUMMY_PALETTES = {
         ["#8CE619", "#00F5A0"],
         ["#FFD000", "#FF6B2B"],
     ],
+    6: [
+        ["#FF2E63", "#FFD166"],
+        ["#06D6A0", "#D9FFF5"],
+        ["#118AB2", "#B8ECFF"],
+        ["#FF7F11", "#FFE5B4"],
+        ["#8338EC", "#E2CFFF"],
+        ["#FF006E", "#FFC2DC"],
+    ],
 }
 
 JUICY_LEVEL_IDS = {4, 10, 15, 20, 25, 30, 35, 40, 45, 50}
-BENCHMARK_IDS = {1, 4, 7, 10, 14, 19, 25, 27, 32, 49, 50}
+BENCHMARK_IDS = {1, 4, 7, 10, 14, 19, 25, 27, 32, 49, 50, 51, 60}
 
 
 # --- Convex Polygon Vertex Helpers ---
@@ -261,10 +269,11 @@ def make_fruit(oid: str, x: float, y: float, d: float = 42, color_idx=0, frictio
     )
 
 
-def make_slab(oid: str, x: float, y: float, w: float, h: float, angle_deg=0.0, color_idx=0, friction=0.22, otype="multi_layer", is_target=True):
+def make_slab(oid: str, x: float, y: float, w: float, h: float, angle_deg=0.0, color_idx=0, friction=0.22, otype="multi_layer", is_target=True, density=None):
+    kw = {"density": density} if density is not None else {}
     return make_obj(
         oid, x, y, w, h, otype=otype, shape="polygon", vertices=poly_chamfer_rect(w, h, min(8.0, h * 0.25)),
-        angle_deg=angle_deg, color_idx=color_idx, friction=friction, is_target=is_target
+        angle_deg=angle_deg, color_idx=color_idx, friction=friction, is_target=is_target, **kw
     )
 
 
@@ -1826,12 +1835,397 @@ def lv_50():
     )
 
 
+# =====================================================================
+# CHAPTER 6 (Lv.51 - Lv.60): MASTER TRIAL LAB (10 NEW CHALLENGING LEVELS)
+# =====================================================================
+
+def lv_51():
+    # OVER-STACKED BOTTLENECK JAM (过度堆叠卡关):
+    # Dense 3-tier fruit & cross-beam tower funneling into a tight choke throat!
+    # Naive bottom-only cut lets the wide upper cross-beams (jam51_mid & jam51_top) bridge & jam across the throat shoulders (~30% FAIL!).
+    # Strategic 3 cuts: split jam51_top, split jam51_mid, and split jam51_bot -> 100% drain with ZERO tools!
+    objs = [
+        # Bottom throat plug resting cleanly on pegs below the choke shoulders
+        make_slab("jam51_bot", 210, 504, 134, 24, color_idx=0, friction=0.14),
+        # Lower fruit tier (3 fruits)
+        make_fruit("j51_a0", 168, 468, 40, color_idx=0, friction=0.04),
+        make_fruit("j51_a1", 210, 468, 40, color_idx=1, friction=0.04),
+        make_fruit("j51_a2", 252, 468, 40, color_idx=2, friction=0.04),
+        # Mid jammer cross-beam (wide 178px -> bridges across the 146px choke shoulders if uncut!)
+        make_slab("jam51_mid", 210, 422, 178, 24, color_idx=1, friction=0.12),
+        # Middle densely over-stacked fruits (4 fruits)
+        make_fruit("j51_b0", 147, 386, 40, color_idx=2, friction=0.04),
+        make_fruit("j51_b1", 189, 386, 40, color_idx=3, friction=0.04),
+        make_fruit("j51_b2", 231, 386, 40, color_idx=0, friction=0.04),
+        make_fruit("j51_b3", 273, 386, 40, color_idx=1, friction=0.04),
+        # Upper heavy jammer beam (wide 198px -> bridges across upper shoulders if uncut!)
+        make_slab("jam51_top", 210, 342, 198, 24, color_idx=2, friction=0.12),
+    ]
+    # Top over-stacked dense fruit pile (2 rows × 4 fruits = 8 fruits -> 15 fruits + 3 beams total!)
+    objs += make_poly_grid("j51_c", 4, 2, 210, 324, 40, 40, gap=2.0, start_color=0, friction=0.04, shape_fn=lambda r, c: "round")
+    return make_level_shell(
+        51, "过度堆叠·狭口疏通", "Over-Stacked Bottleneck", "hard", "hopper_overflow", 3,
+        "狭口太窄、堆叠太密！盲目只切底板会把整塔卡死在瓶颈里，先疏通减压！",
+        "Dense over-stack above a tight throat! Cutting only the bottom jams the tower — decompress wisely!",
+        static_walls=[
+            # Tall upper silo walls narrowing cleanly into a 148px choke throat above jam51_bot
+            {"x": 92, "y": 286, "w": 14, "h": 270, "angleDeg": 0, "friction": 0.01, "role": "hopper_wall"},
+            {"x": 328, "y": 286, "w": 14, "h": 270, "angleDeg": 0, "friction": 0.01, "role": "hopper_wall"},
+            {"x": 116, "y": 438, "w": 66, "h": 14, "angleDeg": 36, "friction": 0.01, "role": "ramp"},
+            {"x": 304, "y": 438, "w": 66, "h": 14, "angleDeg": -36, "friction": 0.01, "role": "ramp"},
+            {"x": 58, "y": 608, "w": 148, "h": 14, "angleDeg": 32, "friction": 0.01, "role": "funnel"},
+            {"x": 362, "y": 608, "w": 148, "h": 14, "angleDeg": -32, "friction": 0.01, "role": "funnel"},
+        ],
+        pegs=[
+            {"x": 154, "y": 528, "r": 8},
+            {"x": 266, "y": 528, "r": 8},
+        ],
+        objects=objs,
+    )
+
+
+def lv_52():
+    # CARVE THE SLIDE · GOLDEN KING (斜切造坡·渡王越崖):
+    # Golden King sits on a tall thick jelly monolith wedged in a left cliff pocket!
+    # Flat horizontal cut traps the King on the flat shelf (0% FAIL).
+    # Diagonal downward-right cut carves a 32° slide that launches the King smoothly OVER the low bottom lip!
+    objs = [
+        make_slab("carve52", 122, 372, 134, 118, color_idx=1, friction=0.008, otype="jelly", is_target=False),
+        make_fruit("king52", 96, 284, 48, color_idx=0, friction=0.005, is_golden=True),
+    ]
+    return make_level_shell(
+        52, "斜切造坡·渡王越崖", "Carve the Royal Slide", "hard", "asmr_carve", 2,
+        "下方没有现成斜坡！用你的刀锋亲自削出一座滑梯，把金王送过右侧崖口！",
+        "No pre-built ramp here! Carve a slope directly out of the jelly block to launch the Golden King!",
+        win_percent=100, win_rule="golden_core",
+        static_walls=[
+            # Left cliff wall + flat pocket floor + SHORT bottom lip (pins carve52 bottom-right corner without blocking the slide!)
+            {"x": 44, "y": 330, "w": 14, "h": 230, "angleDeg": 0, "friction": 0.01, "role": "hopper_wall"},
+            {"x": 122, "y": 440, "w": 166, "h": 14, "angleDeg": 0, "friction": 0.45, "role": "pedestal"},
+            {"x": 198, "y": 428, "w": 14, "h": 34, "angleDeg": 0, "friction": 0.35, "role": "pedestal"},
+            # Right side guide rail & lower shredder funnels
+            {"x": 384, "y": 430, "w": 14, "h": 280, "angleDeg": 0, "friction": 0.01, "role": "hopper_wall"},
+            {"x": 58, "y": 608, "w": 146, "h": 14, "angleDeg": 32, "friction": 0.01, "role": "funnel"},
+            {"x": 362, "y": 608, "w": 146, "h": 14, "angleDeg": -32, "friction": 0.01, "role": "funnel"},
+        ],
+        steel_plates=[
+            {"x": 116, "y": 218, "w": 146, "h": 14, "angleDeg": 0},
+        ],
+        pegs=[],
+        objects=objs,
+    )
+
+
+def lv_53():
+    # COUNTERWEIGHT TAIL-CHOP (削尾翻梁·天平倾果):
+    # Wide cake beam balanced on a fulcrum peg, pinned level by a heavy iron ball on the LEFT tail.
+    # Cut 1 chops off the LEFT counterweight tail -> beam flips clockwise dumping ALL 5 upper fruits right!
+    # Cut 2 slices the lower right vault plug to drain all 8 fruits to 100%!
+    objs = [
+        make_slab("beam53", 196, 336, 236, 24, color_idx=0, friction=0.04, is_target=False),
+        make_obj("iron53", 104, 298, 44, 44, "iron_core", "circle", r=22, is_target=False, friction=0.05, density=0.024),
+        make_slab("plug53_low", 296, 514, 134, 24, color_idx=2, friction=0.14),
+    ]
+    for i, (fx, fy) in enumerate([(234, 300), (276, 300), (255, 260), (296, 260), (276, 220)]):
+        objs.append(make_fruit(f"bf53_{i}", fx, fy, 40, color_idx=i, friction=0.03))
+    for i, (fx, fy) in enumerate([(268, 478), (310, 478), (289, 438)]):
+        objs.append(make_fruit(f"lf53_{i}", fx, fy, 40, color_idx=i + 1, friction=0.03))
+    return make_level_shell(
+        53, "削尾翻梁·重心倾果", "Counterweight Tail-Chop", "hard", "contraption_hybrid", 2,
+        "重铁球压死左尾让整梁纹丝不动！巧借重心翻转把高台鲜果送进右仓，仅限两刀！",
+        "The iron counterweight pins the beam flat! Shift the center of mass and clear the right vault in 2 cuts!",
+        static_walls=[
+            {"x": 66, "y": 462, "w": 116, "h": 14, "angleDeg": 0, "friction": 0.25, "role": "pedestal"},
+            {"x": 124, "y": 414, "w": 12, "h": 106, "angleDeg": 0, "friction": 0.25, "role": "hopper_wall"},
+            # Angled catcher ramp steering any inner-tipping fruit cleanly right into lower vault
+            {"x": 184, "y": 424, "w": 92, "h": 12, "angleDeg": 30, "friction": 0.005, "role": "ramp"},
+            {"x": 384, "y": 384, "w": 14, "h": 340, "angleDeg": 0, "friction": 0.01, "role": "hopper_wall"},
+            {"x": 220, "y": 484, "w": 12, "h": 76, "angleDeg": 0, "friction": 0.01, "role": "hopper_wall"},
+            {"x": 54, "y": 608, "w": 148, "h": 14, "angleDeg": 32, "friction": 0.01, "role": "funnel"},
+            {"x": 366, "y": 608, "w": 148, "h": 14, "angleDeg": -32, "friction": 0.01, "role": "funnel"},
+        ],
+        pegs=[
+            {"x": 196, "y": 360, "r": 9},
+            {"x": 92, "y": 360, "r": 8},
+            {"x": 244, "y": 538, "r": 8},
+            {"x": 348, "y": 538, "r": 8},
+        ],
+        objects=objs,
+    )
+
+
+def lv_54():
+    # SACRIFICIAL PIT-BRIDGE (切块填坑·自建果桥):
+    # Upper-left fruit hopper sits above a 25° ramp leading across a deep closed trap pit into the right shredder chute!
+    # Naive Cut 1 (slice left fruit floor FIRST): all 6 fruits drop into the deep pit and stay trapped (0% FAIL!).
+    # Smart Cut 1 (snip overhead 104×62 tilted bridge block FIRST): drops straight into the pit, forming a smooth 14° downhill bridge!
+    # Smart Cut 2 (slice left fruit floor): all 6 fruits roll cleanly across your self-built bridge into the shredder (100% WIN)!
+    objs = [
+        make_slab("bridge54", 214, 304, 108, 62, color_idx=2, friction=0.002, angle_deg=20, is_target=False, density=0.020),
+        make_slab("plug54_f", 82, 240, 120, 18, color_idx=0, friction=0.002, otype="jelly", is_target=False),
+    ]
+    objs += make_poly_grid("pf54", 3, 2, 82, 224, 36, 36, gap=2.0, start_color=0, friction=0.002, shape_fn=lambda r, c: "round")
+    return make_level_shell(
+        54, "切块填坑·自建果桥", "Sacrificial Pit Bridge", "hard", "contraption_hybrid", 2,
+        "中段深坑会把所有鲜果吞进死胡同！先想办法把坑口填平搭桥，再放行果阵！",
+        "The central trap pit swallows every fruit! Drop a bridge across the gap BEFORE releasing the fruits!",
+        static_walls=[
+            {"x": 14, "y": 244, "w": 12, "h": 210, "angleDeg": 0, "friction": 0.01, "role": "hopper_wall"},
+            {"x": 82, "y": 350, "w": 152, "h": 14, "angleDeg": 28, "friction": 0.002, "role": "ramp"},
+            {"x": 146, "y": 442, "w": 14, "h": 76, "angleDeg": 0, "friction": 0.25, "role": "hopper_wall"},
+            {"x": 282, "y": 470, "w": 14, "h": 70, "angleDeg": 0, "friction": 0.25, "role": "hopper_wall"},
+            {"x": 214, "y": 478, "w": 150, "h": 14, "angleDeg": 20, "friction": 0.75, "role": "pedestal"},
+            {"x": 318, "y": 462, "w": 72, "h": 14, "angleDeg": 28, "friction": 0.002, "role": "ramp"},
+            {"x": 406, "y": 494, "w": 14, "h": 180, "angleDeg": 0, "friction": 0.01, "role": "hopper_wall"},
+            {"x": 344, "y": 608, "w": 156, "h": 14, "angleDeg": -32, "friction": 0.01, "role": "funnel"},
+        ],
+        pegs=[],
+        ropes=[
+            {"id": "r54_br", "anchorX": 214, "anchorY": 168, "targetId": "bridge54"},
+            {"id": "r54_fL", "anchorX": 32, "anchorY": 120, "targetId": "plug54_f", "offsetX": -50, "offsetY": 0},
+            {"id": "r54_fR", "anchorX": 132, "anchorY": 120, "targetId": "plug54_f", "offsetX": 50, "offsetY": 0},
+        ],
+        objects=objs,
+    )
+
+
+def lv_55():
+    # STEEL-GUARD SURGICAL CUT (钢片截刀·贴脸保雷) [NO BOMB]:
+    # Fruit tray (left) and Bomb tray (right) sit side-by-side at the EXACT SAME height (y=366),
+    # separated ONLY by a short vertical steel blade-stopper at x=216!
+    objs = [
+        make_slab("tray55_L", 122, 366, 146, 24, color_idx=0, friction=0.14, is_target=False),
+        make_slab("tray55_R", 304, 366, 128, 24, color_idx=3, friction=0.18, is_target=False),
+        make_obj("haz55", 304, 330, 42, 42, "hazard", "circle", r=21, is_target=False, friction=0.05),
+        make_slab("tray55_top", 296, 182, 146, 24, color_idx=1, friction=0.12, is_target=False),
+    ]
+    objs += make_poly_grid("f55_L", 3, 2, 122, 348, 38, 38, gap=2.0, start_color=0, friction=0.03, shape_fn=lambda r, c: "round")
+    objs += make_poly_grid("f55_T", 3, 2, 296, 164, 38, 38, gap=2.0, start_color=2, friction=0.03, shape_fn=lambda r, c: "round")
+    return make_level_shell(
+        55, "钢片截刀·贴脸保雷", "Steel-Guard Surgical Cut", "hard", "contraption_hybrid", 2,
+        "鲜果与炸弹肩并肩排布！善用中间防切钢片精准截停刀锋，切莫伤及炸弹托板！",
+        "NO BOMB! Fruits and bomb share the same line — use the center steel stopper to halt your blade safely!",
+        win_rule="avoid_hazard",
+        static_walls=[
+            {"x": 28, "y": 320, "w": 14, "h": 340, "angleDeg": 0, "friction": 0.01, "role": "hopper_wall"},
+            {"x": 392, "y": 300, "w": 14, "h": 380, "angleDeg": 0, "friction": 0.01, "role": "hopper_wall"},
+            {"x": 298, "y": 274, "w": 156, "h": 14, "angleDeg": -25, "friction": 0.004, "role": "ramp"},
+            {"x": 54, "y": 608, "w": 148, "h": 14, "angleDeg": 32, "friction": 0.01, "role": "funnel"},
+            {"x": 366, "y": 608, "w": 148, "h": 14, "angleDeg": -32, "friction": 0.01, "role": "funnel"},
+        ],
+        steel_plates=[
+            {"x": 216, "y": 374, "w": 14, "h": 92, "angleDeg": 0},
+        ],
+        pegs=[
+            {"x": 58, "y": 390, "r": 7}, {"x": 186, "y": 390, "r": 7},
+            {"x": 256, "y": 390, "r": 8}, {"x": 352, "y": 390, "r": 8},
+            {"x": 234, "y": 204, "r": 7}, {"x": 358, "y": 204, "r": 7},
+        ],
+        objects=objs,
+    )
+
+
+def lv_56():
+    # MASS-PRESERVING BLOCK HAMMER (留重破玻·少切为王):
+    # ZERO iron balls! Giant heavy 192×74 monolith (density=0.0132 -> shaved core mass ~121 >= 100 SMASH; center half-chop ~93 < 100 FAIL!)
+    objs = [
+        make_slab("hammer56", 210, 174, 192, 74, color_idx=0, friction=0.04, density=0.0132, is_target=False),
+    ]
+    # Left 2x3 fruit column (x=108..148) & Right 2x3 fruit column (x=272..312) — 100% clear center bullseye x=168..252!
+    objs += make_poly_grid("f56L", 2, 3, 122, 448, 38, 38, gap=2.0, start_color=0, friction=0.03, shape_fn=lambda r, c: "round")
+    objs += make_poly_grid("f56R", 2, 3, 298, 448, 38, 38, gap=2.0, start_color=2, friction=0.03, shape_fn=lambda r, c: "round")
+    return make_level_shell(
+        56, "留重破玻·少切为王", "Mass-Hammer Glass Vault", "hard", "contraption_hybrid", 2,
+        "没有铁球！下方防弹玻璃需要极大重量撞击才能击碎——切碎巨块反而砸不开！",
+        "No iron ball! The glass floor needs massive intact weight to shatter — keep the giant block whole!",
+        static_walls=[
+            {"x": 76, "y": 376, "w": 14, "h": 196, "angleDeg": 0, "friction": 0.01, "role": "hopper_wall"},
+            {"x": 344, "y": 376, "w": 14, "h": 196, "angleDeg": 0, "friction": 0.01, "role": "hopper_wall"},
+            {"x": 54, "y": 608, "w": 148, "h": 14, "angleDeg": 32, "friction": 0.01, "role": "funnel"},
+            {"x": 366, "y": 608, "w": 148, "h": 14, "angleDeg": -32, "friction": 0.01, "role": "funnel"},
+        ],
+        glass_walls=[
+            {"id": "g56_floor", "x": 210, "y": 466, "w": 254, "h": 14, "angleDeg": 0, "breakSpeed": 3.6},
+        ],
+        pegs=[
+            {"x": 132, "y": 222, "r": 9},
+            {"x": 288, "y": 222, "r": 9},
+        ],
+        objects=objs,
+    )
+
+
+def lv_57():
+    # CROSSROADS DELAY-SHIELD (借桥排雷·十字时序) [NO BOMB]:
+    # Bomb rests on the upper-left end of a 14° bridge board (shield57) right above the fruit hopper,
+    # held back by vertical candy stopper (stop57)!
+    # Naive Cut 1 (slice shield57 first): bomb falls straight down into the shredder (FAIL!).
+    # Smart Cut 1 (slice stop57 first while shield57 stays intact): bomb rolls RIGHT across shield57
+    # straight into the far-right closed quarantine cage! THEN Cut 2 slices the lower fruit plug!
+    ang = math.radians(14)
+    ca, sa = math.cos(ang), math.sin(ang)
+    # Place haz57 & stop57 strictly perpendicular above shield57 center (174, 264) with clean 2px clearance
+    hx = 174 + (-62) * ca + 33 * sa
+    hy = 264 + (-62) * sa - 33 * ca
+    sx = 174 + (-16) * ca + 40 * sa
+    sy = 264 + (-16) * sa - 40 * ca
+    # Support pegs strictly perpendicular BELOW shield57 (normal offset -22px from center line)
+    p1x = 174 + (-66) * ca - 22 * sa
+    p1y = 264 + (-66) * sa + 22 * ca
+    p2x = 174 + (66) * ca - 22 * sa
+    p2y = 264 + (66) * sa + 22 * ca
+    objs = [
+        make_slab("shield57", 174, 264, 210, 22, color_idx=1, friction=0.008, angle_deg=14, is_target=False),
+        make_obj("haz57", round(hx, 1), round(hy, 1), 40, 40, "hazard", "circle", r=20, is_target=False, friction=0.005),
+        make_slab("stop57", round(sx, 1), round(sy, 1), 22, 54, color_idx=0, friction=0.14, angle_deg=14, is_target=False),
+        make_slab("plug57", 174, 484, 152, 24, color_idx=2, friction=0.14),
+    ]
+    objs += make_poly_grid("f57", 3, 3, 174, 466, 42, 42, gap=2.0, start_color=0, friction=0.04, shape_fn=lambda r, c: "round")
+    return make_level_shell(
+        57, "借桥排雷·十字时序", "Crossroads Delay-Shield", "hard", "contraption_hybrid", 2,
+        "炸弹正停在果仓上方的斜桥上！早拆桥必炸，先放炸弹过桥进右坑，再拆下方果仓！",
+        "NO BOMB! The bomb rests on the bridge above your fruits — clear the stopper FIRST to route it into the right cage!",
+        win_rule="avoid_hazard",
+        static_walls=[
+            {"x": 66, "y": 196, "w": 14, "h": 116, "angleDeg": 0, "friction": 0.01, "role": "hopper_wall"},
+            # Far-right bomb quarantine cage
+            {"x": 356, "y": 430, "w": 106, "h": 14, "angleDeg": 0, "friction": 0.30, "role": "pedestal"},
+            {"x": 304, "y": 392, "w": 12, "h": 88, "angleDeg": 0, "friction": 0.20, "role": "hopper_wall"},
+            {"x": 406, "y": 356, "w": 12, "h": 162, "angleDeg": 0, "friction": 0.20, "role": "hopper_wall"},
+            # Lower fruit vault walls
+            {"x": 86, "y": 428, "w": 12, "h": 124, "angleDeg": 0, "friction": 0.01, "role": "hopper_wall"},
+            {"x": 262, "y": 428, "w": 12, "h": 124, "angleDeg": 0, "friction": 0.01, "role": "hopper_wall"},
+            {"x": 48, "y": 608, "w": 144, "h": 14, "angleDeg": 32, "friction": 0.01, "role": "funnel"},
+            {"x": 366, "y": 608, "w": 144, "h": 14, "angleDeg": -32, "friction": 0.01, "role": "funnel"},
+        ],
+        pegs=[
+            {"x": round(p1x, 1), "y": round(p1y, 1), "r": 8},
+            {"x": round(p2x, 1), "y": round(p2y, 1), "r": 8},
+            {"x": 114, "y": 508, "r": 8},
+            {"x": 234, "y": 508, "r": 8},
+        ],
+        objects=objs,
+    )
+
+
+def lv_58():
+    # COLLINEAR TWIN-ICE GAUNTLET (冰晶双锁·斜线贯通):
+    # Two staggered frozen_shell ice gates (each needs 2 cuts!) under steel baffles, with maxCuts = 3!
+    # Cutting them separately takes 4 cuts (IMPOSSIBLE within maxCuts = 3!).
+    # Steep ~58° collinear slash threads the open corridor between steel plates, piercing BOTH ice blocks cleanly between their pegs!
+    objs = [
+        make_obj("ice58_L", 156, 294, 134, 30, "frozen_shell", "polygon", poly_chamfer_rect(134, 30, 7), color_idx=2, is_target=False, friction=0.12),
+        make_obj("ice58_R", 264, 444, 134, 30, "frozen_shell", "polygon", poly_chamfer_rect(134, 30, 7), color_idx=2, is_target=False, friction=0.12),
+    ]
+    objs += make_poly_grid("f58_L", 3, 2, 156, 272, 38, 38, gap=2.0, start_color=0, friction=0.03, shape_fn=lambda r, c: "round")
+    objs += make_poly_grid("f58_R", 3, 2, 264, 422, 38, 38, gap=2.0, start_color=2, friction=0.03, shape_fn=lambda r, c: "round")
+    return make_level_shell(
+        58, "冰晶双锁·斜线贯通", "Collinear Twin-Ice Gauntlet", "super_hard", "contraption_hybrid", 3,
+        "两道冰门各需两刀才能劈开，但你只有 3 刀！寻找穿透双冰的唯一斜线！",
+        "Each ice gate takes 2 hits, yet you only have 3 cuts! Find the single diagonal line piercing BOTH gates!",
+        static_walls=[
+            {"x": 54, "y": 608, "w": 148, "h": 14, "angleDeg": 32, "friction": 0.01, "role": "funnel"},
+            {"x": 366, "y": 608, "w": 148, "h": 14, "angleDeg": -32, "friction": 0.01, "role": "funnel"},
+        ],
+        steel_plates=[
+            {"x": 318, "y": 294, "w": 112, "h": 14, "angleDeg": -28},
+            {"x": 102, "y": 462, "w": 112, "h": 14, "angleDeg": 28},
+        ],
+        pegs=[
+            {"x": 96, "y": 318, "r": 7}, {"x": 216, "y": 318, "r": 7},
+            {"x": 204, "y": 468, "r": 7}, {"x": 324, "y": 468, "r": 7},
+        ],
+        objects=objs,
+    )
+
+
+def lv_59():
+    # TWIN-WINDMILL SQUEEZE QUARANTINE (双风车液压排雷) [NO BOMB]:
+    # Moving hydraulic wall presses from the left + twin spinning windmills below + bomb poised on upper-right chute!
+    # Strict maxCuts = 2: Cut 1 snips left iron ball onto cyan button to snap shut the right bomb gate;
+    # Cut 2 slices the center fruit plug so fruits pour through the twin windmills before hydraulic compression!
+    objs = [
+        make_obj("iron59", 56, 174, 34, 34, "iron_core", "circle", r=17, is_target=False, friction=0.02),
+        make_obj("haz59", 334, 186, 40, 40, "hazard", "circle", r=20, is_target=False, friction=0.005),
+        make_fruit("guard59", 290, 206, 44, color_idx=2, friction=0.04),
+        make_slab("plug59", 216, 382, 152, 24, color_idx=1, friction=0.16),
+    ]
+    objs += make_poly_grid("f59", 3, 3, 216, 364, 42, 42, gap=2.0, start_color=0, friction=0.04, shape_fn=lambda r, c: "round")
+    return make_level_shell(
+        59, "双风车液压排雷", "Windmill Squeeze Quarantine", "super_hard", "active_squeeze", 2,
+        "液压墙步步紧逼，双风车在下方飞转！仅限两刀，先锁死右上雷道再切果仓！",
+        "NO BOMB! Hydraulic wall closing in above twin windmills — lock the bomb chute FIRST, only 2 cuts!",
+        win_rule="avoid_hazard",
+        static_walls=[
+            {"x": 56, "y": 264, "w": 64, "h": 14, "angleDeg": 0, "friction": 0.25, "role": "pedestal"},
+            {"x": 354, "y": 212, "w": 112, "h": 14, "angleDeg": -28, "friction": 0.005, "role": "ramp"},
+            {"x": 24, "y": 460, "w": 12, "h": 260, "angleDeg": 0, "friction": 0.01, "role": "hopper_wall"},
+            {"x": 396, "y": 460, "w": 12, "h": 260, "angleDeg": 0, "friction": 0.01, "role": "hopper_wall"},
+            {"x": 54, "y": 608, "w": 146, "h": 14, "angleDeg": 32, "friction": 0.01, "role": "funnel"},
+            {"x": 366, "y": 608, "w": 146, "h": 14, "angleDeg": -32, "friction": 0.01, "role": "funnel"},
+        ],
+        squeeze_walls=[
+            {"side": "left", "x": 118, "y": 310, "w": 18, "h": 148, "angleDeg": 0, "targetX": 148, "speed": 10, "maxPressure": 2.2, "trigger": "after_first_cut"},
+        ],
+        pegs=[{"x": 154, "y": 406, "r": 8}, {"x": 278, "y": 406, "r": 8}],
+        windmills=[
+            {"id": "wm59_L", "x": 126, "y": 512, "bladeLength": 112, "bladeWidth": 13, "angularSpeed": 1.65, "initialAngleDeg": 15},
+            {"id": "wm59_R", "x": 294, "y": 512, "bladeLength": 112, "bladeWidth": 13, "angularSpeed": -1.65, "initialAngleDeg": -15},
+        ],
+        ropes=[{"id": "r59_btn", "anchorX": 56, "anchorY": 96, "targetId": "iron59"}],
+        buttons=[{"id": "btn59", "x": 56, "y": 252, "w": 56, "h": 12, "gateIds": ["gate59_lock"], "color": "#00D4FF"}],
+        gates=[{"id": "gate59_lock", "x": 310, "y": 98, "w": 16, "h": 84, "angleDeg": 0, "openDx": 0, "openDy": 104, "speed": 14.0, "color": "#00D4FF"}],
+        objects=objs,
+    )
+
+
+def lv_60():
+    # LV.60 GRAND OVER-STACK VAULT FINALE (终极双仓·爆石疏流):
+    # Left chamber: Hanging TNT above twin stone plugs holding 6 fruits.
+    # Right chamber: Over-Stacked Bottleneck Vault (wide mid jammer beam + 12 fruits above choke throat)!
+    # Naive 1-cut (TNT only) gets ~30%; Naive 2-cut (TNT + bottom only) jams jam60_mid on the shoulders (~55% FAIL!).
+    # Smart 3 tight cuts (TNT + jam60_mid + jam60_bot) -> 100% WIN!
+    objs = [
+        make_obj("tnt60", 98, 224, 40, 40, "tnt", "circle", r=20, is_target=False, friction=0.01, blast_radius=112, detonate_speed=1.3),
+        make_obj("st60_L", 64, 466, 56, 34, "hard_shell", "polygon", poly_chamfer_rect(56, 34, 6), color_idx=1, is_target=False, friction=0.28),
+        make_obj("st60_R", 126, 466, 56, 34, "hard_shell", "polygon", poly_chamfer_rect(56, 34, 6), color_idx=2, is_target=False, friction=0.28),
+        make_slab("jam60_bot", 296, 488, 132, 24, color_idx=0, friction=0.12),
+        make_slab("jam60_mid", 296, 402, 166, 24, color_idx=1, friction=0.12),
+    ]
+    objs += make_poly_grid("f60_L", 2, 3, 95, 444, 42, 42, gap=2.0, start_color=0, friction=0.04, shape_fn=lambda r, c: "round")
+    for i, fx in enumerate([254, 296, 338]):
+        objs.append(make_fruit(f"f60_rm{i}", fx, 452, 40, color_idx=i + 1, friction=0.04))
+    objs += make_poly_grid("f60_R", 3, 3, 296, 384, 40, 40, gap=2.0, start_color=2, friction=0.04, shape_fn=lambda r, c: "round")
+    return make_level_shell(
+        60, "终极双仓·爆石疏流", "Lv.60 Dual-Vault Finale", "super_hard", "contraption_hybrid", 3,
+        "左仓硬石压顶、右仓密堆卡口！3 刀之内同时破开爆石仓与疏通右塔，迎接通关终章！",
+        "LV.60 FINALE! Blast the left stone vault AND decompress the over-stacked right silo within 3 tight cuts!",
+        static_walls=[
+            {"x": 24, "y": 310, "w": 12, "h": 340, "angleDeg": 0, "friction": 0.01, "role": "hopper_wall"},
+            {"x": 182, "y": 310, "w": 14, "h": 360, "angleDeg": 0, "friction": 0.01, "role": "hopper_wall"},
+            {"x": 396, "y": 290, "w": 12, "h": 340, "angleDeg": 0, "friction": 0.01, "role": "hopper_wall"},
+            # Narrowing choke shoulders cleanly ABOVE jam60_bot so jam60_mid bridges if uncut!
+            {"x": 208, "y": 420, "w": 56, "h": 14, "angleDeg": 36, "friction": 0.01, "role": "ramp"},
+            {"x": 384, "y": 420, "w": 56, "h": 14, "angleDeg": -36, "friction": 0.01, "role": "ramp"},
+            {"x": 54, "y": 608, "w": 148, "h": 14, "angleDeg": 32, "friction": 0.01, "role": "funnel"},
+            {"x": 366, "y": 608, "w": 148, "h": 14, "angleDeg": -32, "friction": 0.01, "role": "funnel"},
+        ],
+        pegs=[
+            {"x": 44, "y": 494, "r": 8}, {"x": 148, "y": 494, "r": 8},
+            {"x": 240, "y": 512, "r": 8}, {"x": 352, "y": 512, "r": 8},
+        ],
+        ropes=[{"id": "r60_tnt", "anchorX": 98, "anchorY": 120, "targetId": "tnt60"}],
+        objects=objs,
+    )
+
+
 BUILDERS = [
     lv_01, lv_02, lv_03, lv_04, lv_05, lv_06, lv_07, lv_08, lv_09, lv_10,
     lv_11, lv_12, lv_13, lv_14, lv_15, lv_16, lv_17, lv_18, lv_19, lv_20,
     lv_21, lv_22, lv_23, lv_24, lv_25, lv_26, lv_27, lv_28, lv_29, lv_30,
     lv_31, lv_32, lv_33, lv_34, lv_35, lv_36, lv_37, lv_38, lv_39, lv_40,
     lv_41, lv_42, lv_43, lv_44, lv_45, lv_46, lv_47, lv_48, lv_49, lv_50,
+    lv_51, lv_52, lv_53, lv_54, lv_55, lv_56, lv_57, lv_58, lv_59, lv_60,
 ]
 
 
@@ -1870,7 +2264,7 @@ def upgrade_all_levels_to_fruits_and_jellies(lv: dict) -> dict:
         is_slab = (
             aspect >= 1.55
             or oid in ("b1", "k1")
-            or oid.startswith(("plug", "cant_beam", "arch", "melon_hold", "c_base", "base", "db_", "v12_0", "wm_", "beam", "hold", "top_cap", "gold_bridge", "mid_plug", "tnt_hold", "ham", "pin_", "tray", "org", "plinko", "carn", "sp30", "bridge", "throne", "stop", "trap", "umb_deck", "x38_floor", "d21_base"))
+            or oid.startswith(("plug", "cant_beam", "arch", "melon_hold", "c_base", "base", "db_", "v12_0", "wm_", "beam", "hold", "top_cap", "gold_bridge", "mid_plug", "tnt_hold", "ham", "pin_", "tray", "org", "plinko", "carn", "sp30", "bridge", "throne", "stop", "trap", "umb_deck", "x38_floor", "d21_base", "jam", "carve", "hammer", "tab", "shield"))
             or (lid == 4 and oid.startswith("l"))
             or (lid == 20 and oid in ("pc_0", "pc_1", "pc_2"))
         )
@@ -1938,7 +2332,7 @@ def upgrade_all_levels_to_fruits_and_jellies(lv: dict) -> dict:
 
 
 if __name__ == "__main__":
-    assert len(BUILDERS) == 50
+    assert len(BUILDERS) == 60
     all_levels = [upgrade_all_levels_to_fruits_and_jellies(fn()) for fn in BUILDERS]
     for i, lv in enumerate(all_levels, 1):
         assert lv["id"] == i, f"Expected id {i}, got {lv['id']}"
@@ -1965,4 +2359,4 @@ if __name__ == "__main__":
 
     with open("src/levels/levels.json", "w", encoding="utf-8") as f:
         json.dump(all_levels, f, ensure_ascii=False, indent=2)
-    print("Saved 50 zero-duplicate placement-art levels to src/levels/levels.json!")
+    print("Saved 60 zero-duplicate placement-art levels to src/levels/levels.json!")

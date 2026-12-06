@@ -460,11 +460,17 @@ export function renderChapterEmblem(chapter: number, size = 18): string {
       <path d="M4 15.5 20 20" stroke="#FFD000" stroke-width="3.6" stroke-linecap="round"/>
       <path d="M4 15.5 20 20" stroke="${INK}" stroke-width="1.5" stroke-linecap="round"/>
     `;
-  } else {
+  } else if (chapter === 5) {
     // Ch.5 Master Slice Hall: Golden champion crown
     body = `
       <path d="M3.5 18.5 5 8l4.5 4.2L12 5.2l2.5 7L19 8l1.5 10.5z" fill="#FFD000" stroke="${INK}" stroke-width="2" stroke-linejoin="round"/>
       <circle cx="12" cy="14.6" r="1.6" fill="#FF1E8E"/>
+    `;
+  } else {
+    // Ch.6 Master Trial Lab: Crimson-cyan precision star badge
+    body = `
+      <polygon points="12,2.8 14.9,8.7 21.4,9.6 16.7,14.2 17.8,20.6 12,17.5 6.2,20.6 7.3,14.2 2.6,9.6 9.1,8.7" fill="#FF2E63" stroke="${INK}" stroke-width="1.9" stroke-linejoin="round"/>
+      <circle cx="12" cy="12.2" r="2.4" fill="#FFD166" stroke="${INK}" stroke-width="1.4"/>
     `;
   }
   return `<svg class="sc-svg-ico" viewBox="0 0 24 24" width="${size}" height="${size}" aria-hidden="true">${body}</svg>`;

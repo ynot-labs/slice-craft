@@ -271,22 +271,11 @@ export class UIController {
       this.elJuicyTag.textContent = i18n.t('goldenCoreBadge');
       this.elJuicyTag.classList.remove('hidden');
       this.elJuicyTag.style.background = 'linear-gradient(135deg, #FFB800, #FF6B00)';
-    } else if (hud.juicyRelease) {
-      this.elDiffTag.classList.add('hidden');
-      this.elJuicyTag.textContent = i18n.t('juicyBadge');
-      this.elJuicyTag.classList.remove('hidden');
-      this.elJuicyTag.style.background = '';
     } else {
+      // Never expose level difficulty (NORMAL / HARD / BOSS) on the HUD
+      this.elDiffTag.classList.add('hidden');
       this.elJuicyTag.classList.add('hidden');
       this.elJuicyTag.style.background = '';
-      this.elDiffTag.classList.remove('hidden');
-      this.elDiffTag.textContent =
-        hud.difficulty === 'super_hard'
-          ? i18n.getLang() === 'zh'
-            ? '极难'
-            : 'BOSS'
-          : this.diffLabel(hud.difficulty);
-      this.elDiffTag.className = `sc-diff-tag diff-${hud.difficulty}`;
     }
 
     const pct = Math.min(100, Math.floor(hud.progressPercent));
@@ -436,7 +425,7 @@ export class UIController {
           ${iconSvg('adPlay', 18)} ${i18n.t('claim2x')} (+${reward.totalCoins} ${iconSvg('coin', 16)})
         </button>
         <button class="sc-btn sc-btn-primary" id="btn-vic-next">
-          ${i18n.t('nextLevel')} →
+          ${level.id >= this.levels.length ? i18n.t('allClearCta') : `${i18n.t('nextLevel')} →`}
         </button>
       </div>
     `
@@ -460,6 +449,13 @@ export class UIController {
 
     document.getElementById('btn-vic-next')?.addEventListener('click', async () => {
       this.engine.sound.playClick();
+
+      // Final campaign level cleared -> pop up the warm "Thank You for Playing · More Updates Coming!" modal!
+      if (level.id >= this.levels.length) {
+        this.openAllClearModal();
+        return;
+      }
+
       const nextId = Math.min(this.levels.length, level.id + 1);
 
       // Interstitial guardrail: Lv.8+, 120s base cooldown, 150s post-RV protection
@@ -477,6 +473,47 @@ export class UIController {
       }
 
       this.startLevelWithGuards(nextId);
+    });
+  }
+
+  private openAllClearModal(): void {
+    const st = this.economy.getState();
+    const totalStars = this.economy.getTotalStars();
+    const maxStars = this.levels.length * 3;
+    this.engine.sound.playVictory();
+
+    this.openModal(
+      'all_clear',
+      `
+      ${renderModalArtBanner('bonus', i18n.t('allClearTitle'))}
+      <div class="sc-hero-stat">
+        <div class="sc-hero-big" style="font-size:22px;line-height:1.25;">${i18n.t('allClearHeadline')}</div>
+        <div class="sc-hero-sub" style="margin-top:6px;">
+          ${st.clearedLevels.length} / ${this.levels.length} · ★ ${totalStars} / ${maxStars}
+        </div>
+      </div>
+      <div class="sc-offer-desc" style="font-size:14px;line-height:1.65;padding:12px 14px;background:#f7f5ef;border-radius:14px;border:2px solid var(--ink);margin-bottom:14px;color:var(--ink);font-weight:700;">
+        ${i18n.t('allClearMessage')}
+      </div>
+      <div class="sc-stack">
+        <button class="sc-btn sc-btn-primary" id="btn-allclear-levels">
+          ${iconSvg('map', 18)} ${i18n.t('replayLevels')}
+        </button>
+        <button class="sc-btn sc-btn-ghost" id="btn-allclear-home">
+          ${iconSvg('home', 18)} ${i18n.t('backHome')}
+        </button>
+      </div>
+    `
+    );
+
+    document.getElementById('btn-allclear-levels')?.addEventListener('click', () => {
+      this.engine.sound.playClick();
+      this.openLevelsModal(6);
+    });
+    document.getElementById('btn-allclear-home')?.addEventListener('click', () => {
+      this.engine.sound.playClick();
+      this.closeModal();
+      this.showHome();
     });
   }
 
@@ -757,6 +794,8 @@ export class UIController {
         return i18n.t('chapter4');
       case 5:
         return i18n.t('chapter5');
+      case 6:
+        return i18n.t('chapter6');
       default:
         return i18n.t('chapter1');
     }
@@ -764,10 +803,11 @@ export class UIController {
 
   private openLevelsModal(chapterOverride?: number): void {
     const st = this.economy.getState();
+    const totalChapters = Math.max(1, Math.ceil(this.levels.length / 10));
     if (chapterOverride) {
-      this.selectedChapterTab = chapterOverride;
+      this.selectedChapterTab = Math.min(totalChapters, Math.max(1, chapterOverride));
     } else if (!this.activeModal || this.activeModal !== 'levels') {
-      this.selectedChapterTab = Math.min(5, Math.max(1, Math.ceil(st.currentLevel / 10)));
+      this.selectedChapterTab = Math.min(totalChapters, Math.max(1, Math.ceil(st.currentLevel / 10)));
     }
 
     const ch = this.selectedChapterTab;
@@ -776,7 +816,7 @@ export class UIController {
     const chapterLevels = this.levels.filter((lv) => lv.id >= minId && lv.id <= maxId);
     const clearedInCh = chapterLevels.filter((lv) => st.clearedLevels.includes(lv.id)).length;
 
-    const tabs = [1, 2, 3, 4, 5]
+    const tabs = Array.from({ length: totalChapters }, (_, idx) => idx + 1)
       .map(
         (c) =>
           `<button class="sc-ch-tab ${c === ch ? 'active' : ''}" data-ch="${c}">CH.${c}</button>`
@@ -789,19 +829,19 @@ export class UIController {
         const cleared = st.clearedLevels.includes(lv.id);
         const isCurrent = lv.id === st.currentLevel;
         const stars = st.levelStars[lv.id] ?? (cleared ? 3 : 0);
-        const starsRow = cleared
+        // Never leak difficulty labels (HARD/BOSS) on map cells!
+        const subRow = cleared
           ? `<span class="sc-lvl-stars">${'★'.repeat(stars)}${'☆'.repeat(Math.max(0, 3 - stars))}</span>`
-          : `<span class="sc-lvl-tag">${lv.juicyRelease ? i18n.t('juicyBadge') : this.shortDiffTag(lv.difficulty)}</span>`;
+          : `<span class="sc-lvl-tag">LV</span>`;
         return `
           <button
-            class="sc-lvl-cell diff-${lv.difficulty} ${lv.juicyRelease ? 'is-juicy' : ''} ${unlocked ? '' : 'locked'} ${cleared ? 'cleared' : ''} ${isCurrent ? 'current' : ''}"
+            class="sc-lvl-cell ${unlocked ? '' : 'locked'} ${cleared ? 'cleared' : ''} ${isCurrent ? 'current' : ''}"
             data-lvl="${lv.id}"
             ${unlocked ? '' : 'disabled'}
             title="Lv.${lv.id} ${lv.nameEn ?? lv.name}"
           >
-            ${lv.isBenchmark ? `<span class="sc-lvl-star">${iconSvg('star', 12)}</span>` : ''}
             <span class="sc-lvl-n">${lv.id}</span>
-            ${starsRow}
+            ${subRow}
           </button>
         `;
       })
@@ -850,9 +890,9 @@ export class UIController {
       </div>
       <div class="sc-level-grid">${cells}</div>
       <div class="sc-setting-row">
-        <span class="sc-ico-inline">${iconSvg('star', 15)} ${i18n.t('benchmarkBadge')} · 5 Chapters</span>
+        <span class="sc-ico-inline">${iconSvg('map', 15)} ${totalChapters} Chapters · ${this.levels.length} Levels</span>
         <button class="sc-mini-btn" id="btn-qa-unlock">
-          ${this.qaUnlockAll ? 'QA: ALL 50 OPEN' : 'QA Unlock All 50'}
+          ${this.qaUnlockAll ? `QA: ALL ${this.levels.length} OPEN` : `QA Unlock All ${this.levels.length}`}
         </button>
       </div>
     `
@@ -1303,8 +1343,10 @@ export class UIController {
     const ch = lvl.chapter ?? Math.ceil(lvl.id / 10);
     document.getElementById('home-chapter-chip')!.innerHTML = `${renderChapterEmblem(ch, 16)} <span>${this.chapterTitle(ch)} (${st.clearedLevels.length}/${this.levels.length})</span>`;
     const playBtn = document.getElementById('btn-play-main')!;
-    playBtn.className = `sc-play-cta diff-${lvl.difficulty}`;
-    document.getElementById('home-play-diff')!.textContent = this.diffLabel(lvl.difficulty);
+    playBtn.className = 'sc-play-cta';
+    const playDiffEl = document.getElementById('home-play-diff')!;
+    playDiffEl.textContent = '';
+    playDiffEl.classList.add('hidden');
     document.getElementById('home-play-label')!.textContent =
       i18n.getLang() === 'zh'
         ? `${i18n.t('play')} · 第 ${lvl.id} 关`
@@ -1323,14 +1365,14 @@ export class UIController {
       el.classList.toggle('active', unlocked && t <= activeTier);
     });
 
-    // LiveOps event chips across all 50 levels (100% custom vector icons)
+    // LiveOps event chips across all 60 levels (100% custom vector icons)
     const liveOps: string[] = [];
     const canClaimDaily = this.economy.canClaimDailyLogin();
     const dayIdx = Math.min(5, st.dailyLoginDay + (canClaimDaily ? 1 : 0));
     liveOps.push(
       `<button class="sc-event-pill daily ${canClaimDaily ? 'ready' : ''}" id="btn-open-daily">${iconSvg('sparkle', 14)} ${i18n.t('dailyGift')} ${dayIdx}/5</button>`
     );
-    if (st.clearedLevels.includes(50)) {
+    if (st.clearedLevels.includes(this.levels.length)) {
       liveOps.push(`<span class="sc-event-pill piggy">${iconSvg('trophy', 14)} ${i18n.t('championsLeague')}</span>`);
     } else if (st.highestUnlocked >= 30) {
       liveOps.push(`<span class="sc-event-pill race">${iconSvg('sparkle', 14)} ${i18n.t('weekendRush')}</span>`);
@@ -1417,6 +1459,8 @@ export class UIController {
       { id: 40, labelEn: 'Grand Plinko Carnival!', labelZh: '风车弹珠嘉年华！' },
       { id: 45, labelEn: '5-Pipe Organ Cascade!', labelZh: '五管风琴阶梯落果！' },
       { id: 50, labelEn: 'Lv.50 Master 3-Screen Festival!', labelZh: '50关大师三屏爆汁盛典！' },
+      { id: 51, labelEn: 'Ch.6 Master Trial Lab!', labelZh: '第6章 · 匠心试炼场开启！' },
+      { id: 60, labelEn: 'Lv.60 Grand Dual-Vault Finale!', labelZh: '60关终极双仓盛典！' },
     ];
     const next = milestones.find((m) => m.id > clearedLevelId);
     if (!next) return null;
@@ -1473,32 +1517,6 @@ export class UIController {
     document.getElementById('lbl-blower')!.textContent = i18n.t('blower');
     document.getElementById('lbl-laser')!.textContent = i18n.t('laser');
     document.getElementById('lbl-retry')!.textContent = i18n.t('retry');
-  }
-
-  private diffLabel(diff: LevelConfig['difficulty']): string {
-    switch (diff) {
-      case 'hard':
-        return i18n.t('hardBadge');
-      case 'super_hard':
-        return i18n.t('superHardBadge');
-      case 'bonus':
-        return i18n.t('bonusBadge');
-      default:
-        return i18n.t('normalBadge');
-    }
-  }
-
-  private shortDiffTag(diff: LevelConfig['difficulty']): string {
-    switch (diff) {
-      case 'hard':
-        return 'HARD';
-      case 'super_hard':
-        return 'BOSS';
-      case 'bonus':
-        return 'BONUS';
-      default:
-        return 'LV';
-    }
   }
 
   private findLevel(id: number): LevelConfig {

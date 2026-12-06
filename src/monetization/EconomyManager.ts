@@ -87,11 +87,11 @@ export interface StarMilestone {
 }
 
 export const STAR_MILESTONES: StarMilestone[] = [
-  { stars: 12, coins: 200, blower: 0, laser: 0 },
-  { stars: 30, coins: 0, blower: 0, laser: 1 },
-  { stars: 55, coins: 500, blower: 1, laser: 0 },
-  { stars: 90, coins: 0, blower: 0, laser: 2 },
-  { stars: 130, coins: 1200, blower: 2, laser: 2 },
+  { stars: 15, coins: 200, blower: 0, laser: 0 },
+  { stars: 36, coins: 0, blower: 0, laser: 1 },
+  { stars: 65, coins: 500, blower: 1, laser: 0 },
+  { stars: 105, coins: 0, blower: 0, laser: 2 },
+  { stars: 150, coins: 1500, blower: 2, laser: 2 },
 ];
 
 export interface DailyLoginReward {
@@ -110,7 +110,7 @@ export const DAILY_LOGIN_REWARDS: DailyLoginReward[] = [
   { day: 5, coins: 800, blower: 1, laser: 1, skinId: 'electric_cyan' },
 ];
 
-const MAX_CAMPAIGN_LEVEL = 50;
+const MAX_CAMPAIGN_LEVEL = 60;
 
 export class EconomyManager {
   private state: PlayerSaveData;

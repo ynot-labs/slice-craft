@@ -53370,5 +53370,9741 @@
       }
     ],
     "juicyRelease": true
+  },
+  {
+    "id": 51,
+    "chapter": 6,
+    "name": "过度堆叠·狭口疏通",
+    "nameEn": "Over-Stacked Bottleneck",
+    "difficulty": "hard",
+    "archetype": "hopper_overflow",
+    "maxCuts": 3,
+    "winPercent": 90,
+    "winRule": "percent",
+    "hopperHeight": 0,
+    "isBenchmark": true,
+    "hintText": "狭口太窄、堆叠太密！盲目只切底板会把整塔卡死在瓶颈里，先疏通减压！",
+    "hintTextEn": "Dense over-stack above a tight throat! Cutting only the bottom jams the tower — decompress wisely!",
+    "staticWalls": [
+      {
+        "x": 92,
+        "y": 286,
+        "w": 14,
+        "h": 270,
+        "angleDeg": 0,
+        "friction": 0.01,
+        "role": "hopper_wall"
+      },
+      {
+        "x": 328,
+        "y": 286,
+        "w": 14,
+        "h": 270,
+        "angleDeg": 0,
+        "friction": 0.01,
+        "role": "hopper_wall"
+      },
+      {
+        "x": 116,
+        "y": 438,
+        "w": 66,
+        "h": 14,
+        "angleDeg": 36,
+        "friction": 0.01,
+        "role": "ramp"
+      },
+      {
+        "x": 304,
+        "y": 438,
+        "w": 66,
+        "h": 14,
+        "angleDeg": -36,
+        "friction": 0.01,
+        "role": "ramp"
+      },
+      {
+        "x": 58,
+        "y": 608,
+        "w": 148,
+        "h": 14,
+        "angleDeg": 32,
+        "friction": 0.01,
+        "role": "funnel"
+      },
+      {
+        "x": 362,
+        "y": 608,
+        "w": 148,
+        "h": 14,
+        "angleDeg": -32,
+        "friction": 0.01,
+        "role": "funnel"
+      }
+    ],
+    "steelPlates": [],
+    "glassWalls": [],
+    "pegs": [
+      {
+        "x": 154,
+        "y": 528,
+        "r": 8
+      },
+      {
+        "x": 266,
+        "y": 528,
+        "r": 8
+      }
+    ],
+    "seesaws": [],
+    "windmills": [],
+    "squeezeWalls": [],
+    "ropes": [],
+    "buttons": [],
+    "gates": [],
+    "objects": [
+      {
+        "id": "jam51_bot",
+        "type": "multi_layer",
+        "shape": "polygon",
+        "x": 210,
+        "y": 504,
+        "w": 134,
+        "h": 24,
+        "r": null,
+        "angleDeg": 0.0,
+        "density": 0.0022,
+        "friction": 0.14,
+        "restitution": 0.015,
+        "isTarget": true,
+        "theme": "cake",
+        "layers": [
+          "#FF7F11",
+          "#FFE5B4"
+        ],
+        "vertices": [
+          {
+            "x": -61.0,
+            "y": -12.0
+          },
+          {
+            "x": 61.0,
+            "y": -12.0
+          },
+          {
+            "x": 67.0,
+            "y": -6.0
+          },
+          {
+            "x": 67.0,
+            "y": 6.0
+          },
+          {
+            "x": 61.0,
+            "y": 12.0
+          },
+          {
+            "x": -61.0,
+            "y": 12.0
+          },
+          {
+            "x": -67.0,
+            "y": 6.0
+          },
+          {
+            "x": -67.0,
+            "y": -6.0
+          }
+        ],
+        "fruitKind": "cake"
+      },
+      {
+        "id": "j51_a0",
+        "type": "sliceable",
+        "shape": "polygon",
+        "x": 168,
+        "y": 468,
+        "w": 40,
+        "h": 40,
+        "r": null,
+        "angleDeg": 0.0,
+        "density": 0.0022,
+        "friction": 0.04,
+        "restitution": 0.015,
+        "isTarget": true,
+        "theme": "macaron",
+        "layers": [
+          "#8CE619",
+          "#65A30D"
+        ],
+        "vertices": [
+          {
+            "x": 5.18,
+            "y": -20.0
+          },
+          {
+            "x": 14.14,
+            "y": -14.64
+          },
+          {
+            "x": 19.32,
+            "y": -5.36
+          },
+          {
+            "x": 19.32,
+            "y": 5.36
+          },
+          {
+            "x": 14.14,
+            "y": 14.64
+          },
+          {
+            "x": 5.18,
+            "y": 20.0
+          },
+          {
+            "x": -5.18,
+            "y": 20.0
+          },
+          {
+            "x": -14.14,
+            "y": 14.64
+          },
+          {
+            "x": -19.32,
+            "y": 5.36
+          },
+          {
+            "x": -19.32,
+            "y": -5.36
+          },
+          {
+            "x": -14.14,
+            "y": -14.64
+          },
+          {
+            "x": -5.18,
+            "y": -20.0
+          }
+        ],
+        "fruitKind": "kiwi"
+      },
+      {
+        "id": "j51_a1",
+        "type": "sliceable",
+        "shape": "polygon",
+        "x": 210,
+        "y": 468,
+        "w": 40,
+        "h": 40,
+        "r": null,
+        "angleDeg": 0.0,
+        "density": 0.0022,
+        "friction": 0.04,
+        "restitution": 0.015,
+        "isTarget": true,
+        "theme": "macaron",
+        "layers": [
+          "#FF1E8E",
+          "#FFF5FA"
+        ],
+        "vertices": [
+          {
+            "x": 5.18,
+            "y": -20.0
+          },
+          {
+            "x": 14.14,
+            "y": -14.64
+          },
+          {
+            "x": 19.32,
+            "y": -5.36
+          },
+          {
+            "x": 19.32,
+            "y": 5.36
+          },
+          {
+            "x": 14.14,
+            "y": 14.64
+          },
+          {
+            "x": 5.18,
+            "y": 20.0
+          },
+          {
+            "x": -5.18,
+            "y": 20.0
+          },
+          {
+            "x": -14.14,
+            "y": 14.64
+          },
+          {
+            "x": -19.32,
+            "y": 5.36
+          },
+          {
+            "x": -19.32,
+            "y": -5.36
+          },
+          {
+            "x": -14.14,
+            "y": -14.64
+          },
+          {
+            "x": -5.18,
+            "y": -20.0
+          }
+        ],
+        "fruitKind": "dragonfruit"
+      },
+      {
+        "id": "j51_a2",
+        "type": "sliceable",
+        "shape": "polygon",
+        "x": 252,
+        "y": 468,
+        "w": 40,
+        "h": 40,
+        "r": null,
+        "angleDeg": 0.0,
+        "density": 0.0022,
+        "friction": 0.04,
+        "restitution": 0.015,
+        "isTarget": true,
+        "theme": "jelly",
+        "layers": [
+          "#FF2E63",
+          "#FFD166"
+        ],
+        "vertices": [
+          {
+            "x": 5.18,
+            "y": -20.0
+          },
+          {
+            "x": 14.14,
+            "y": -14.64
+          },
+          {
+            "x": 19.32,
+            "y": -5.36
+          },
+          {
+            "x": 19.32,
+            "y": 5.36
+          },
+          {
+            "x": 14.14,
+            "y": 14.64
+          },
+          {
+            "x": 5.18,
+            "y": 20.0
+          },
+          {
+            "x": -5.18,
+            "y": 20.0
+          },
+          {
+            "x": -14.14,
+            "y": 14.64
+          },
+          {
+            "x": -19.32,
+            "y": 5.36
+          },
+          {
+            "x": -19.32,
+            "y": -5.36
+          },
+          {
+            "x": -14.14,
+            "y": -14.64
+          },
+          {
+            "x": -5.18,
+            "y": -20.0
+          }
+        ],
+        "fruitKind": "berry"
+      },
+      {
+        "id": "jam51_mid",
+        "type": "multi_layer",
+        "shape": "polygon",
+        "x": 210,
+        "y": 422,
+        "w": 178,
+        "h": 24,
+        "r": null,
+        "angleDeg": 0.0,
+        "density": 0.0022,
+        "friction": 0.12,
+        "restitution": 0.015,
+        "isTarget": true,
+        "theme": "cake",
+        "layers": [
+          "#06D6A0",
+          "#D9FFF5"
+        ],
+        "vertices": [
+          {
+            "x": -83.0,
+            "y": -12.0
+          },
+          {
+            "x": 83.0,
+            "y": -12.0
+          },
+          {
+            "x": 89.0,
+            "y": -6.0
+          },
+          {
+            "x": 89.0,
+            "y": 6.0
+          },
+          {
+            "x": 83.0,
+            "y": 12.0
+          },
+          {
+            "x": -83.0,
+            "y": 12.0
+          },
+          {
+            "x": -89.0,
+            "y": 6.0
+          },
+          {
+            "x": -89.0,
+            "y": -6.0
+          }
+        ],
+        "fruitKind": "cake"
+      },
+      {
+        "id": "j51_b0",
+        "type": "sliceable",
+        "shape": "polygon",
+        "x": 147,
+        "y": 386,
+        "w": 40,
+        "h": 40,
+        "r": null,
+        "angleDeg": 0.0,
+        "density": 0.0022,
+        "friction": 0.04,
+        "restitution": 0.015,
+        "isTarget": true,
+        "theme": "watermelon",
+        "layers": [
+          "#FF3B5C",
+          "#22C55E"
+        ],
+        "vertices": [
+          {
+            "x": 5.18,
+            "y": -20.0
+          },
+          {
+            "x": 14.14,
+            "y": -14.64
+          },
+          {
+            "x": 19.32,
+            "y": -5.36
+          },
+          {
+            "x": 19.32,
+            "y": 5.36
+          },
+          {
+            "x": 14.14,
+            "y": 14.64
+          },
+          {
+            "x": 5.18,
+            "y": 20.0
+          },
+          {
+            "x": -5.18,
+            "y": 20.0
+          },
+          {
+            "x": -14.14,
+            "y": 14.64
+          },
+          {
+            "x": -19.32,
+            "y": 5.36
+          },
+          {
+            "x": -19.32,
+            "y": -5.36
+          },
+          {
+            "x": -14.14,
+            "y": -14.64
+          },
+          {
+            "x": -5.18,
+            "y": -20.0
+          }
+        ],
+        "fruitKind": "watermelon"
+      },
+      {
+        "id": "j51_b1",
+        "type": "sliceable",
+        "shape": "polygon",
+        "x": 189,
+        "y": 386,
+        "w": 40,
+        "h": 40,
+        "r": null,
+        "angleDeg": 0.0,
+        "density": 0.0022,
+        "friction": 0.04,
+        "restitution": 0.015,
+        "isTarget": true,
+        "theme": "macaron",
+        "layers": [
+          "#FF8800",
+          "#FFD480"
+        ],
+        "vertices": [
+          {
+            "x": 5.18,
+            "y": -20.0
+          },
+          {
+            "x": 14.14,
+            "y": -14.64
+          },
+          {
+            "x": 19.32,
+            "y": -5.36
+          },
+          {
+            "x": 19.32,
+            "y": 5.36
+          },
+          {
+            "x": 14.14,
+            "y": 14.64
+          },
+          {
+            "x": 5.18,
+            "y": 20.0
+          },
+          {
+            "x": -5.18,
+            "y": 20.0
+          },
+          {
+            "x": -14.14,
+            "y": 14.64
+          },
+          {
+            "x": -19.32,
+            "y": 5.36
+          },
+          {
+            "x": -19.32,
+            "y": -5.36
+          },
+          {
+            "x": -14.14,
+            "y": -14.64
+          },
+          {
+            "x": -5.18,
+            "y": -20.0
+          }
+        ],
+        "fruitKind": "orange"
+      },
+      {
+        "id": "j51_b2",
+        "type": "sliceable",
+        "shape": "polygon",
+        "x": 231,
+        "y": 386,
+        "w": 40,
+        "h": 40,
+        "r": null,
+        "angleDeg": 0.0,
+        "density": 0.0022,
+        "friction": 0.04,
+        "restitution": 0.015,
+        "isTarget": true,
+        "theme": "macaron",
+        "layers": [
+          "#FFE047",
+          "#FFF6B8"
+        ],
+        "vertices": [
+          {
+            "x": 5.18,
+            "y": -20.0
+          },
+          {
+            "x": 14.14,
+            "y": -14.64
+          },
+          {
+            "x": 19.32,
+            "y": -5.36
+          },
+          {
+            "x": 19.32,
+            "y": 5.36
+          },
+          {
+            "x": 14.14,
+            "y": 14.64
+          },
+          {
+            "x": 5.18,
+            "y": 20.0
+          },
+          {
+            "x": -5.18,
+            "y": 20.0
+          },
+          {
+            "x": -14.14,
+            "y": 14.64
+          },
+          {
+            "x": -19.32,
+            "y": 5.36
+          },
+          {
+            "x": -19.32,
+            "y": -5.36
+          },
+          {
+            "x": -14.14,
+            "y": -14.64
+          },
+          {
+            "x": -5.18,
+            "y": -20.0
+          }
+        ],
+        "fruitKind": "lemon"
+      },
+      {
+        "id": "j51_b3",
+        "type": "sliceable",
+        "shape": "polygon",
+        "x": 273,
+        "y": 386,
+        "w": 40,
+        "h": 40,
+        "r": null,
+        "angleDeg": 0.0,
+        "density": 0.0022,
+        "friction": 0.04,
+        "restitution": 0.015,
+        "isTarget": true,
+        "theme": "macaron",
+        "layers": [
+          "#8CE619",
+          "#65A30D"
+        ],
+        "vertices": [
+          {
+            "x": 5.18,
+            "y": -20.0
+          },
+          {
+            "x": 14.14,
+            "y": -14.64
+          },
+          {
+            "x": 19.32,
+            "y": -5.36
+          },
+          {
+            "x": 19.32,
+            "y": 5.36
+          },
+          {
+            "x": 14.14,
+            "y": 14.64
+          },
+          {
+            "x": 5.18,
+            "y": 20.0
+          },
+          {
+            "x": -5.18,
+            "y": 20.0
+          },
+          {
+            "x": -14.14,
+            "y": 14.64
+          },
+          {
+            "x": -19.32,
+            "y": 5.36
+          },
+          {
+            "x": -19.32,
+            "y": -5.36
+          },
+          {
+            "x": -14.14,
+            "y": -14.64
+          },
+          {
+            "x": -5.18,
+            "y": -20.0
+          }
+        ],
+        "fruitKind": "kiwi"
+      },
+      {
+        "id": "jam51_top",
+        "type": "multi_layer",
+        "shape": "polygon",
+        "x": 210,
+        "y": 342,
+        "w": 198,
+        "h": 24,
+        "r": null,
+        "angleDeg": 0.0,
+        "density": 0.0022,
+        "friction": 0.12,
+        "restitution": 0.015,
+        "isTarget": true,
+        "theme": "cake",
+        "layers": [
+          "#FF2E63",
+          "#FFD166"
+        ],
+        "vertices": [
+          {
+            "x": -93.0,
+            "y": -12.0
+          },
+          {
+            "x": 93.0,
+            "y": -12.0
+          },
+          {
+            "x": 99.0,
+            "y": -6.0
+          },
+          {
+            "x": 99.0,
+            "y": 6.0
+          },
+          {
+            "x": 93.0,
+            "y": 12.0
+          },
+          {
+            "x": -93.0,
+            "y": 12.0
+          },
+          {
+            "x": -99.0,
+            "y": 6.0
+          },
+          {
+            "x": -99.0,
+            "y": -6.0
+          }
+        ],
+        "fruitKind": "cake"
+      },
+      {
+        "id": "j51_c_0_0",
+        "type": "jelly",
+        "shape": "polygon",
+        "x": 147.0,
+        "y": 304.0,
+        "w": 40,
+        "h": 40,
+        "r": null,
+        "angleDeg": 0.0,
+        "density": 0.0022,
+        "friction": 0.04,
+        "restitution": 0.015,
+        "isTarget": true,
+        "theme": "jelly",
+        "layers": [
+          "#06D6A0",
+          "#D9FFF5"
+        ],
+        "vertices": [
+          {
+            "x": 5.18,
+            "y": -20.0
+          },
+          {
+            "x": 14.14,
+            "y": -14.64
+          },
+          {
+            "x": 19.32,
+            "y": -5.36
+          },
+          {
+            "x": 19.32,
+            "y": 5.36
+          },
+          {
+            "x": 14.14,
+            "y": 14.64
+          },
+          {
+            "x": 5.18,
+            "y": 20.0
+          },
+          {
+            "x": -5.18,
+            "y": 20.0
+          },
+          {
+            "x": -14.14,
+            "y": 14.64
+          },
+          {
+            "x": -19.32,
+            "y": 5.36
+          },
+          {
+            "x": -19.32,
+            "y": -5.36
+          },
+          {
+            "x": -14.14,
+            "y": -14.64
+          },
+          {
+            "x": -5.18,
+            "y": -20.0
+          }
+        ],
+        "fruitKind": "berry"
+      },
+      {
+        "id": "j51_c_0_1",
+        "type": "sliceable",
+        "shape": "polygon",
+        "x": 189.0,
+        "y": 304.0,
+        "w": 40,
+        "h": 40,
+        "r": null,
+        "angleDeg": 0.0,
+        "density": 0.0022,
+        "friction": 0.04,
+        "restitution": 0.015,
+        "isTarget": true,
+        "theme": "jelly",
+        "layers": [
+          "#8338EC",
+          "#E2CFFF"
+        ],
+        "vertices": [
+          {
+            "x": 5.18,
+            "y": -20.0
+          },
+          {
+            "x": 14.14,
+            "y": -14.64
+          },
+          {
+            "x": 19.32,
+            "y": -5.36
+          },
+          {
+            "x": 19.32,
+            "y": 5.36
+          },
+          {
+            "x": 14.14,
+            "y": 14.64
+          },
+          {
+            "x": 5.18,
+            "y": 20.0
+          },
+          {
+            "x": -5.18,
+            "y": 20.0
+          },
+          {
+            "x": -14.14,
+            "y": 14.64
+          },
+          {
+            "x": -19.32,
+            "y": 5.36
+          },
+          {
+            "x": -19.32,
+            "y": -5.36
+          },
+          {
+            "x": -14.14,
+            "y": -14.64
+          },
+          {
+            "x": -5.18,
+            "y": -20.0
+          }
+        ],
+        "fruitKind": "jelly"
+      },
+      {
+        "id": "j51_c_0_2",
+        "type": "jelly",
+        "shape": "polygon",
+        "x": 231.0,
+        "y": 304.0,
+        "w": 40,
+        "h": 40,
+        "r": null,
+        "angleDeg": 0.0,
+        "density": 0.0022,
+        "friction": 0.04,
+        "restitution": 0.015,
+        "isTarget": true,
+        "theme": "watermelon",
+        "layers": [
+          "#FF3B5C",
+          "#22C55E"
+        ],
+        "vertices": [
+          {
+            "x": 5.18,
+            "y": -20.0
+          },
+          {
+            "x": 14.14,
+            "y": -14.64
+          },
+          {
+            "x": 19.32,
+            "y": -5.36
+          },
+          {
+            "x": 19.32,
+            "y": 5.36
+          },
+          {
+            "x": 14.14,
+            "y": 14.64
+          },
+          {
+            "x": 5.18,
+            "y": 20.0
+          },
+          {
+            "x": -5.18,
+            "y": 20.0
+          },
+          {
+            "x": -14.14,
+            "y": 14.64
+          },
+          {
+            "x": -19.32,
+            "y": 5.36
+          },
+          {
+            "x": -19.32,
+            "y": -5.36
+          },
+          {
+            "x": -14.14,
+            "y": -14.64
+          },
+          {
+            "x": -5.18,
+            "y": -20.0
+          }
+        ],
+        "fruitKind": "watermelon"
+      },
+      {
+        "id": "j51_c_0_3",
+        "type": "sliceable",
+        "shape": "polygon",
+        "x": 273.0,
+        "y": 304.0,
+        "w": 40,
+        "h": 40,
+        "r": null,
+        "angleDeg": 0.0,
+        "density": 0.0022,
+        "friction": 0.04,
+        "restitution": 0.015,
+        "isTarget": true,
+        "theme": "macaron",
+        "layers": [
+          "#FF8800",
+          "#FFD480"
+        ],
+        "vertices": [
+          {
+            "x": 5.18,
+            "y": -20.0
+          },
+          {
+            "x": 14.14,
+            "y": -14.64
+          },
+          {
+            "x": 19.32,
+            "y": -5.36
+          },
+          {
+            "x": 19.32,
+            "y": 5.36
+          },
+          {
+            "x": 14.14,
+            "y": 14.64
+          },
+          {
+            "x": 5.18,
+            "y": 20.0
+          },
+          {
+            "x": -5.18,
+            "y": 20.0
+          },
+          {
+            "x": -14.14,
+            "y": 14.64
+          },
+          {
+            "x": -19.32,
+            "y": 5.36
+          },
+          {
+            "x": -19.32,
+            "y": -5.36
+          },
+          {
+            "x": -14.14,
+            "y": -14.64
+          },
+          {
+            "x": -5.18,
+            "y": -20.0
+          }
+        ],
+        "fruitKind": "orange"
+      },
+      {
+        "id": "j51_c_1_0",
+        "type": "sliceable",
+        "shape": "polygon",
+        "x": 147.0,
+        "y": 262.0,
+        "w": 40,
+        "h": 40,
+        "r": null,
+        "angleDeg": 0.0,
+        "density": 0.0022,
+        "friction": 0.04,
+        "restitution": 0.015,
+        "isTarget": true,
+        "theme": "macaron",
+        "layers": [
+          "#FFE047",
+          "#FFF6B8"
+        ],
+        "vertices": [
+          {
+            "x": 5.18,
+            "y": -20.0
+          },
+          {
+            "x": 14.14,
+            "y": -14.64
+          },
+          {
+            "x": 19.32,
+            "y": -5.36
+          },
+          {
+            "x": 19.32,
+            "y": 5.36
+          },
+          {
+            "x": 14.14,
+            "y": 14.64
+          },
+          {
+            "x": 5.18,
+            "y": 20.0
+          },
+          {
+            "x": -5.18,
+            "y": 20.0
+          },
+          {
+            "x": -14.14,
+            "y": 14.64
+          },
+          {
+            "x": -19.32,
+            "y": 5.36
+          },
+          {
+            "x": -19.32,
+            "y": -5.36
+          },
+          {
+            "x": -14.14,
+            "y": -14.64
+          },
+          {
+            "x": -5.18,
+            "y": -20.0
+          }
+        ],
+        "fruitKind": "lemon"
+      },
+      {
+        "id": "j51_c_1_1",
+        "type": "jelly",
+        "shape": "polygon",
+        "x": 189.0,
+        "y": 262.0,
+        "w": 40,
+        "h": 40,
+        "r": null,
+        "angleDeg": 0.0,
+        "density": 0.0022,
+        "friction": 0.04,
+        "restitution": 0.015,
+        "isTarget": true,
+        "theme": "macaron",
+        "layers": [
+          "#8CE619",
+          "#65A30D"
+        ],
+        "vertices": [
+          {
+            "x": 5.18,
+            "y": -20.0
+          },
+          {
+            "x": 14.14,
+            "y": -14.64
+          },
+          {
+            "x": 19.32,
+            "y": -5.36
+          },
+          {
+            "x": 19.32,
+            "y": 5.36
+          },
+          {
+            "x": 14.14,
+            "y": 14.64
+          },
+          {
+            "x": 5.18,
+            "y": 20.0
+          },
+          {
+            "x": -5.18,
+            "y": 20.0
+          },
+          {
+            "x": -14.14,
+            "y": 14.64
+          },
+          {
+            "x": -19.32,
+            "y": 5.36
+          },
+          {
+            "x": -19.32,
+            "y": -5.36
+          },
+          {
+            "x": -14.14,
+            "y": -14.64
+          },
+          {
+            "x": -5.18,
+            "y": -20.0
+          }
+        ],
+        "fruitKind": "kiwi"
+      },
+      {
+        "id": "j51_c_1_2",
+        "type": "sliceable",
+        "shape": "polygon",
+        "x": 231.0,
+        "y": 262.0,
+        "w": 40,
+        "h": 40,
+        "r": null,
+        "angleDeg": 0.0,
+        "density": 0.0022,
+        "friction": 0.04,
+        "restitution": 0.015,
+        "isTarget": true,
+        "theme": "macaron",
+        "layers": [
+          "#FF1E8E",
+          "#FFF5FA"
+        ],
+        "vertices": [
+          {
+            "x": 5.18,
+            "y": -20.0
+          },
+          {
+            "x": 14.14,
+            "y": -14.64
+          },
+          {
+            "x": 19.32,
+            "y": -5.36
+          },
+          {
+            "x": 19.32,
+            "y": 5.36
+          },
+          {
+            "x": 14.14,
+            "y": 14.64
+          },
+          {
+            "x": 5.18,
+            "y": 20.0
+          },
+          {
+            "x": -5.18,
+            "y": 20.0
+          },
+          {
+            "x": -14.14,
+            "y": 14.64
+          },
+          {
+            "x": -19.32,
+            "y": 5.36
+          },
+          {
+            "x": -19.32,
+            "y": -5.36
+          },
+          {
+            "x": -14.14,
+            "y": -14.64
+          },
+          {
+            "x": -5.18,
+            "y": -20.0
+          }
+        ],
+        "fruitKind": "dragonfruit"
+      },
+      {
+        "id": "j51_c_1_3",
+        "type": "jelly",
+        "shape": "polygon",
+        "x": 273.0,
+        "y": 262.0,
+        "w": 40,
+        "h": 40,
+        "r": null,
+        "angleDeg": 0.0,
+        "density": 0.0022,
+        "friction": 0.04,
+        "restitution": 0.015,
+        "isTarget": true,
+        "theme": "jelly",
+        "layers": [
+          "#118AB2",
+          "#B8ECFF"
+        ],
+        "vertices": [
+          {
+            "x": 5.18,
+            "y": -20.0
+          },
+          {
+            "x": 14.14,
+            "y": -14.64
+          },
+          {
+            "x": 19.32,
+            "y": -5.36
+          },
+          {
+            "x": 19.32,
+            "y": 5.36
+          },
+          {
+            "x": 14.14,
+            "y": 14.64
+          },
+          {
+            "x": 5.18,
+            "y": 20.0
+          },
+          {
+            "x": -5.18,
+            "y": 20.0
+          },
+          {
+            "x": -14.14,
+            "y": 14.64
+          },
+          {
+            "x": -19.32,
+            "y": 5.36
+          },
+          {
+            "x": -19.32,
+            "y": -5.36
+          },
+          {
+            "x": -14.14,
+            "y": -14.64
+          },
+          {
+            "x": -5.18,
+            "y": -20.0
+          }
+        ],
+        "fruitKind": "berry"
+      }
+    ]
+  },
+  {
+    "id": 52,
+    "chapter": 6,
+    "name": "斜切造坡·渡王越崖",
+    "nameEn": "Carve the Royal Slide",
+    "difficulty": "hard",
+    "archetype": "asmr_carve",
+    "maxCuts": 2,
+    "winPercent": 100,
+    "winRule": "golden_core",
+    "hopperHeight": 0,
+    "isBenchmark": false,
+    "hintText": "下方没有现成斜坡！用你的刀锋亲自削出一座滑梯，把金王送过右侧崖口！",
+    "hintTextEn": "No pre-built ramp here! Carve a slope directly out of the jelly block to launch the Golden King!",
+    "staticWalls": [
+      {
+        "x": 44,
+        "y": 330,
+        "w": 14,
+        "h": 230,
+        "angleDeg": 0,
+        "friction": 0.01,
+        "role": "hopper_wall"
+      },
+      {
+        "x": 122,
+        "y": 440,
+        "w": 166,
+        "h": 14,
+        "angleDeg": 0,
+        "friction": 0.45,
+        "role": "pedestal"
+      },
+      {
+        "x": 198,
+        "y": 428,
+        "w": 14,
+        "h": 34,
+        "angleDeg": 0,
+        "friction": 0.35,
+        "role": "pedestal"
+      },
+      {
+        "x": 384,
+        "y": 430,
+        "w": 14,
+        "h": 280,
+        "angleDeg": 0,
+        "friction": 0.01,
+        "role": "hopper_wall"
+      },
+      {
+        "x": 58,
+        "y": 608,
+        "w": 146,
+        "h": 14,
+        "angleDeg": 32,
+        "friction": 0.01,
+        "role": "funnel"
+      },
+      {
+        "x": 362,
+        "y": 608,
+        "w": 146,
+        "h": 14,
+        "angleDeg": -32,
+        "friction": 0.01,
+        "role": "funnel"
+      }
+    ],
+    "steelPlates": [
+      {
+        "x": 116,
+        "y": 218,
+        "w": 146,
+        "h": 14,
+        "angleDeg": 0
+      }
+    ],
+    "glassWalls": [],
+    "pegs": [],
+    "seesaws": [],
+    "windmills": [],
+    "squeezeWalls": [],
+    "ropes": [],
+    "buttons": [],
+    "gates": [],
+    "objects": [
+      {
+        "id": "carve52",
+        "type": "jelly",
+        "shape": "polygon",
+        "x": 122,
+        "y": 372,
+        "w": 134,
+        "h": 118,
+        "r": null,
+        "angleDeg": 0.0,
+        "density": 0.0022,
+        "friction": 0.008,
+        "restitution": 0.015,
+        "isTarget": false,
+        "theme": "cake",
+        "layers": [
+          "#8338EC",
+          "#E2CFFF"
+        ],
+        "vertices": [
+          {
+            "x": -59.0,
+            "y": -59.0
+          },
+          {
+            "x": 59.0,
+            "y": -59.0
+          },
+          {
+            "x": 67.0,
+            "y": -51.0
+          },
+          {
+            "x": 67.0,
+            "y": 51.0
+          },
+          {
+            "x": 59.0,
+            "y": 59.0
+          },
+          {
+            "x": -59.0,
+            "y": 59.0
+          },
+          {
+            "x": -67.0,
+            "y": 51.0
+          },
+          {
+            "x": -67.0,
+            "y": -51.0
+          }
+        ],
+        "fruitKind": "cake"
+      },
+      {
+        "id": "king52",
+        "type": "sliceable",
+        "shape": "polygon",
+        "x": 96,
+        "y": 284,
+        "w": 48,
+        "h": 48,
+        "r": null,
+        "angleDeg": 0.0,
+        "density": 0.0022,
+        "friction": 0.005,
+        "restitution": 0.015,
+        "isTarget": true,
+        "theme": "macaron",
+        "layers": [
+          "#FF8800",
+          "#FFD480"
+        ],
+        "isGoldenCore": true,
+        "vertices": [
+          {
+            "x": 6.21,
+            "y": -24.0
+          },
+          {
+            "x": 16.97,
+            "y": -17.57
+          },
+          {
+            "x": 23.18,
+            "y": -6.43
+          },
+          {
+            "x": 23.18,
+            "y": 6.43
+          },
+          {
+            "x": 16.97,
+            "y": 17.57
+          },
+          {
+            "x": 6.21,
+            "y": 24.0
+          },
+          {
+            "x": -6.21,
+            "y": 24.0
+          },
+          {
+            "x": -16.97,
+            "y": 17.57
+          },
+          {
+            "x": -23.18,
+            "y": 6.43
+          },
+          {
+            "x": -23.18,
+            "y": -6.43
+          },
+          {
+            "x": -16.97,
+            "y": -17.57
+          },
+          {
+            "x": -6.21,
+            "y": -24.0
+          }
+        ],
+        "fruitKind": "orange"
+      }
+    ]
+  },
+  {
+    "id": 53,
+    "chapter": 6,
+    "name": "削尾翻梁·重心倾果",
+    "nameEn": "Counterweight Tail-Chop",
+    "difficulty": "hard",
+    "archetype": "contraption_hybrid",
+    "maxCuts": 2,
+    "winPercent": 90,
+    "winRule": "percent",
+    "hopperHeight": 0,
+    "isBenchmark": false,
+    "hintText": "重铁球压死左尾让整梁纹丝不动！巧借重心翻转把高台鲜果送进右仓，仅限两刀！",
+    "hintTextEn": "The iron counterweight pins the beam flat! Shift the center of mass and clear the right vault in 2 cuts!",
+    "staticWalls": [
+      {
+        "x": 66,
+        "y": 462,
+        "w": 116,
+        "h": 14,
+        "angleDeg": 0,
+        "friction": 0.25,
+        "role": "pedestal"
+      },
+      {
+        "x": 124,
+        "y": 414,
+        "w": 12,
+        "h": 106,
+        "angleDeg": 0,
+        "friction": 0.25,
+        "role": "hopper_wall"
+      },
+      {
+        "x": 184,
+        "y": 424,
+        "w": 92,
+        "h": 12,
+        "angleDeg": 30,
+        "friction": 0.005,
+        "role": "ramp"
+      },
+      {
+        "x": 384,
+        "y": 384,
+        "w": 14,
+        "h": 340,
+        "angleDeg": 0,
+        "friction": 0.01,
+        "role": "hopper_wall"
+      },
+      {
+        "x": 220,
+        "y": 484,
+        "w": 12,
+        "h": 76,
+        "angleDeg": 0,
+        "friction": 0.01,
+        "role": "hopper_wall"
+      },
+      {
+        "x": 54,
+        "y": 608,
+        "w": 148,
+        "h": 14,
+        "angleDeg": 32,
+        "friction": 0.01,
+        "role": "funnel"
+      },
+      {
+        "x": 366,
+        "y": 608,
+        "w": 148,
+        "h": 14,
+        "angleDeg": -32,
+        "friction": 0.01,
+        "role": "funnel"
+      }
+    ],
+    "steelPlates": [],
+    "glassWalls": [],
+    "pegs": [
+      {
+        "x": 196,
+        "y": 360,
+        "r": 9
+      },
+      {
+        "x": 92,
+        "y": 360,
+        "r": 8
+      },
+      {
+        "x": 244,
+        "y": 538,
+        "r": 8
+      },
+      {
+        "x": 348,
+        "y": 538,
+        "r": 8
+      }
+    ],
+    "seesaws": [],
+    "windmills": [],
+    "squeezeWalls": [],
+    "ropes": [],
+    "buttons": [],
+    "gates": [],
+    "objects": [
+      {
+        "id": "beam53",
+        "type": "multi_layer",
+        "shape": "polygon",
+        "x": 196,
+        "y": 336,
+        "w": 236,
+        "h": 24,
+        "r": null,
+        "angleDeg": 0.0,
+        "density": 0.0022,
+        "friction": 0.04,
+        "restitution": 0.015,
+        "isTarget": false,
+        "theme": "cake",
+        "layers": [
+          "#FF006E",
+          "#FFC2DC"
+        ],
+        "vertices": [
+          {
+            "x": -112.0,
+            "y": -12.0
+          },
+          {
+            "x": 112.0,
+            "y": -12.0
+          },
+          {
+            "x": 118.0,
+            "y": -6.0
+          },
+          {
+            "x": 118.0,
+            "y": 6.0
+          },
+          {
+            "x": 112.0,
+            "y": 12.0
+          },
+          {
+            "x": -112.0,
+            "y": 12.0
+          },
+          {
+            "x": -118.0,
+            "y": 6.0
+          },
+          {
+            "x": -118.0,
+            "y": -6.0
+          }
+        ],
+        "fruitKind": "cake"
+      },
+      {
+        "id": "iron53",
+        "type": "iron_core",
+        "shape": "circle",
+        "x": 104,
+        "y": 298,
+        "w": 44,
+        "h": 44,
+        "r": 22,
+        "angleDeg": 0.0,
+        "density": 0.024,
+        "friction": 0.05,
+        "restitution": 0.06,
+        "isTarget": false,
+        "theme": "jelly",
+        "layers": [
+          "#323A46",
+          "#5E6B7E"
+        ]
+      },
+      {
+        "id": "plug53_low",
+        "type": "multi_layer",
+        "shape": "polygon",
+        "x": 296,
+        "y": 514,
+        "w": 134,
+        "h": 24,
+        "r": null,
+        "angleDeg": 0.0,
+        "density": 0.0022,
+        "friction": 0.14,
+        "restitution": 0.015,
+        "isTarget": true,
+        "theme": "cake",
+        "layers": [
+          "#06D6A0",
+          "#D9FFF5"
+        ],
+        "vertices": [
+          {
+            "x": -61.0,
+            "y": -12.0
+          },
+          {
+            "x": 61.0,
+            "y": -12.0
+          },
+          {
+            "x": 67.0,
+            "y": -6.0
+          },
+          {
+            "x": 67.0,
+            "y": 6.0
+          },
+          {
+            "x": 61.0,
+            "y": 12.0
+          },
+          {
+            "x": -61.0,
+            "y": 12.0
+          },
+          {
+            "x": -67.0,
+            "y": 6.0
+          },
+          {
+            "x": -67.0,
+            "y": -6.0
+          }
+        ],
+        "fruitKind": "cake"
+      },
+      {
+        "id": "bf53_0",
+        "type": "sliceable",
+        "shape": "polygon",
+        "x": 234,
+        "y": 300,
+        "w": 40,
+        "h": 40,
+        "r": null,
+        "angleDeg": 0.0,
+        "density": 0.0022,
+        "friction": 0.03,
+        "restitution": 0.015,
+        "isTarget": true,
+        "theme": "macaron",
+        "layers": [
+          "#FF1E8E",
+          "#FFF5FA"
+        ],
+        "vertices": [
+          {
+            "x": 5.18,
+            "y": -20.0
+          },
+          {
+            "x": 14.14,
+            "y": -14.64
+          },
+          {
+            "x": 19.32,
+            "y": -5.36
+          },
+          {
+            "x": 19.32,
+            "y": 5.36
+          },
+          {
+            "x": 14.14,
+            "y": 14.64
+          },
+          {
+            "x": 5.18,
+            "y": 20.0
+          },
+          {
+            "x": -5.18,
+            "y": 20.0
+          },
+          {
+            "x": -14.14,
+            "y": 14.64
+          },
+          {
+            "x": -19.32,
+            "y": 5.36
+          },
+          {
+            "x": -19.32,
+            "y": -5.36
+          },
+          {
+            "x": -14.14,
+            "y": -14.64
+          },
+          {
+            "x": -5.18,
+            "y": -20.0
+          }
+        ],
+        "fruitKind": "dragonfruit"
+      },
+      {
+        "id": "bf53_1",
+        "type": "sliceable",
+        "shape": "polygon",
+        "x": 276,
+        "y": 300,
+        "w": 40,
+        "h": 40,
+        "r": null,
+        "angleDeg": 0.0,
+        "density": 0.0022,
+        "friction": 0.03,
+        "restitution": 0.015,
+        "isTarget": true,
+        "theme": "jelly",
+        "layers": [
+          "#FF7F11",
+          "#FFE5B4"
+        ],
+        "vertices": [
+          {
+            "x": 5.18,
+            "y": -20.0
+          },
+          {
+            "x": 14.14,
+            "y": -14.64
+          },
+          {
+            "x": 19.32,
+            "y": -5.36
+          },
+          {
+            "x": 19.32,
+            "y": 5.36
+          },
+          {
+            "x": 14.14,
+            "y": 14.64
+          },
+          {
+            "x": 5.18,
+            "y": 20.0
+          },
+          {
+            "x": -5.18,
+            "y": 20.0
+          },
+          {
+            "x": -14.14,
+            "y": 14.64
+          },
+          {
+            "x": -19.32,
+            "y": 5.36
+          },
+          {
+            "x": -19.32,
+            "y": -5.36
+          },
+          {
+            "x": -14.14,
+            "y": -14.64
+          },
+          {
+            "x": -5.18,
+            "y": -20.0
+          }
+        ],
+        "fruitKind": "berry"
+      },
+      {
+        "id": "bf53_2",
+        "type": "sliceable",
+        "shape": "polygon",
+        "x": 255,
+        "y": 260,
+        "w": 40,
+        "h": 40,
+        "r": null,
+        "angleDeg": 0.0,
+        "density": 0.0022,
+        "friction": 0.03,
+        "restitution": 0.015,
+        "isTarget": true,
+        "theme": "jelly",
+        "layers": [
+          "#FF2E63",
+          "#FFD166"
+        ],
+        "vertices": [
+          {
+            "x": 5.18,
+            "y": -20.0
+          },
+          {
+            "x": 14.14,
+            "y": -14.64
+          },
+          {
+            "x": 19.32,
+            "y": -5.36
+          },
+          {
+            "x": 19.32,
+            "y": 5.36
+          },
+          {
+            "x": 14.14,
+            "y": 14.64
+          },
+          {
+            "x": 5.18,
+            "y": 20.0
+          },
+          {
+            "x": -5.18,
+            "y": 20.0
+          },
+          {
+            "x": -14.14,
+            "y": 14.64
+          },
+          {
+            "x": -19.32,
+            "y": 5.36
+          },
+          {
+            "x": -19.32,
+            "y": -5.36
+          },
+          {
+            "x": -14.14,
+            "y": -14.64
+          },
+          {
+            "x": -5.18,
+            "y": -20.0
+          }
+        ],
+        "fruitKind": "jelly"
+      },
+      {
+        "id": "bf53_3",
+        "type": "sliceable",
+        "shape": "polygon",
+        "x": 296,
+        "y": 260,
+        "w": 40,
+        "h": 40,
+        "r": null,
+        "angleDeg": 0.0,
+        "density": 0.0022,
+        "friction": 0.03,
+        "restitution": 0.015,
+        "isTarget": true,
+        "theme": "watermelon",
+        "layers": [
+          "#FF3B5C",
+          "#22C55E"
+        ],
+        "vertices": [
+          {
+            "x": 5.18,
+            "y": -20.0
+          },
+          {
+            "x": 14.14,
+            "y": -14.64
+          },
+          {
+            "x": 19.32,
+            "y": -5.36
+          },
+          {
+            "x": 19.32,
+            "y": 5.36
+          },
+          {
+            "x": 14.14,
+            "y": 14.64
+          },
+          {
+            "x": 5.18,
+            "y": 20.0
+          },
+          {
+            "x": -5.18,
+            "y": 20.0
+          },
+          {
+            "x": -14.14,
+            "y": 14.64
+          },
+          {
+            "x": -19.32,
+            "y": 5.36
+          },
+          {
+            "x": -19.32,
+            "y": -5.36
+          },
+          {
+            "x": -14.14,
+            "y": -14.64
+          },
+          {
+            "x": -5.18,
+            "y": -20.0
+          }
+        ],
+        "fruitKind": "watermelon"
+      },
+      {
+        "id": "bf53_4",
+        "type": "sliceable",
+        "shape": "polygon",
+        "x": 276,
+        "y": 220,
+        "w": 40,
+        "h": 40,
+        "r": null,
+        "angleDeg": 0.0,
+        "density": 0.0022,
+        "friction": 0.03,
+        "restitution": 0.015,
+        "isTarget": true,
+        "theme": "macaron",
+        "layers": [
+          "#FF8800",
+          "#FFD480"
+        ],
+        "vertices": [
+          {
+            "x": 5.18,
+            "y": -20.0
+          },
+          {
+            "x": 14.14,
+            "y": -14.64
+          },
+          {
+            "x": 19.32,
+            "y": -5.36
+          },
+          {
+            "x": 19.32,
+            "y": 5.36
+          },
+          {
+            "x": 14.14,
+            "y": 14.64
+          },
+          {
+            "x": 5.18,
+            "y": 20.0
+          },
+          {
+            "x": -5.18,
+            "y": 20.0
+          },
+          {
+            "x": -14.14,
+            "y": 14.64
+          },
+          {
+            "x": -19.32,
+            "y": 5.36
+          },
+          {
+            "x": -19.32,
+            "y": -5.36
+          },
+          {
+            "x": -14.14,
+            "y": -14.64
+          },
+          {
+            "x": -5.18,
+            "y": -20.0
+          }
+        ],
+        "fruitKind": "orange"
+      },
+      {
+        "id": "lf53_0",
+        "type": "sliceable",
+        "shape": "polygon",
+        "x": 268,
+        "y": 478,
+        "w": 40,
+        "h": 40,
+        "r": null,
+        "angleDeg": 0.0,
+        "density": 0.0022,
+        "friction": 0.03,
+        "restitution": 0.015,
+        "isTarget": true,
+        "theme": "macaron",
+        "layers": [
+          "#FFE047",
+          "#FFF6B8"
+        ],
+        "vertices": [
+          {
+            "x": 5.18,
+            "y": -20.0
+          },
+          {
+            "x": 14.14,
+            "y": -14.64
+          },
+          {
+            "x": 19.32,
+            "y": -5.36
+          },
+          {
+            "x": 19.32,
+            "y": 5.36
+          },
+          {
+            "x": 14.14,
+            "y": 14.64
+          },
+          {
+            "x": 5.18,
+            "y": 20.0
+          },
+          {
+            "x": -5.18,
+            "y": 20.0
+          },
+          {
+            "x": -14.14,
+            "y": 14.64
+          },
+          {
+            "x": -19.32,
+            "y": 5.36
+          },
+          {
+            "x": -19.32,
+            "y": -5.36
+          },
+          {
+            "x": -14.14,
+            "y": -14.64
+          },
+          {
+            "x": -5.18,
+            "y": -20.0
+          }
+        ],
+        "fruitKind": "lemon"
+      },
+      {
+        "id": "lf53_1",
+        "type": "sliceable",
+        "shape": "polygon",
+        "x": 310,
+        "y": 478,
+        "w": 40,
+        "h": 40,
+        "r": null,
+        "angleDeg": 0.0,
+        "density": 0.0022,
+        "friction": 0.03,
+        "restitution": 0.015,
+        "isTarget": true,
+        "theme": "macaron",
+        "layers": [
+          "#8CE619",
+          "#65A30D"
+        ],
+        "vertices": [
+          {
+            "x": 5.18,
+            "y": -20.0
+          },
+          {
+            "x": 14.14,
+            "y": -14.64
+          },
+          {
+            "x": 19.32,
+            "y": -5.36
+          },
+          {
+            "x": 19.32,
+            "y": 5.36
+          },
+          {
+            "x": 14.14,
+            "y": 14.64
+          },
+          {
+            "x": 5.18,
+            "y": 20.0
+          },
+          {
+            "x": -5.18,
+            "y": 20.0
+          },
+          {
+            "x": -14.14,
+            "y": 14.64
+          },
+          {
+            "x": -19.32,
+            "y": 5.36
+          },
+          {
+            "x": -19.32,
+            "y": -5.36
+          },
+          {
+            "x": -14.14,
+            "y": -14.64
+          },
+          {
+            "x": -5.18,
+            "y": -20.0
+          }
+        ],
+        "fruitKind": "kiwi"
+      },
+      {
+        "id": "lf53_2",
+        "type": "sliceable",
+        "shape": "polygon",
+        "x": 289,
+        "y": 438,
+        "w": 40,
+        "h": 40,
+        "r": null,
+        "angleDeg": 0.0,
+        "density": 0.0022,
+        "friction": 0.03,
+        "restitution": 0.015,
+        "isTarget": true,
+        "theme": "macaron",
+        "layers": [
+          "#FF1E8E",
+          "#FFF5FA"
+        ],
+        "vertices": [
+          {
+            "x": 5.18,
+            "y": -20.0
+          },
+          {
+            "x": 14.14,
+            "y": -14.64
+          },
+          {
+            "x": 19.32,
+            "y": -5.36
+          },
+          {
+            "x": 19.32,
+            "y": 5.36
+          },
+          {
+            "x": 14.14,
+            "y": 14.64
+          },
+          {
+            "x": 5.18,
+            "y": 20.0
+          },
+          {
+            "x": -5.18,
+            "y": 20.0
+          },
+          {
+            "x": -14.14,
+            "y": 14.64
+          },
+          {
+            "x": -19.32,
+            "y": 5.36
+          },
+          {
+            "x": -19.32,
+            "y": -5.36
+          },
+          {
+            "x": -14.14,
+            "y": -14.64
+          },
+          {
+            "x": -5.18,
+            "y": -20.0
+          }
+        ],
+        "fruitKind": "dragonfruit"
+      }
+    ]
+  },
+  {
+    "id": 54,
+    "chapter": 6,
+    "name": "切块填坑·自建果桥",
+    "nameEn": "Sacrificial Pit Bridge",
+    "difficulty": "hard",
+    "archetype": "contraption_hybrid",
+    "maxCuts": 2,
+    "winPercent": 90,
+    "winRule": "percent",
+    "hopperHeight": 0,
+    "isBenchmark": false,
+    "hintText": "中段深坑会把所有鲜果吞进死胡同！先想办法把坑口填平搭桥，再放行果阵！",
+    "hintTextEn": "The central trap pit swallows every fruit! Drop a bridge across the gap BEFORE releasing the fruits!",
+    "staticWalls": [
+      {
+        "x": 14,
+        "y": 244,
+        "w": 12,
+        "h": 210,
+        "angleDeg": 0,
+        "friction": 0.01,
+        "role": "hopper_wall"
+      },
+      {
+        "x": 82,
+        "y": 350,
+        "w": 152,
+        "h": 14,
+        "angleDeg": 28,
+        "friction": 0.002,
+        "role": "ramp"
+      },
+      {
+        "x": 146,
+        "y": 442,
+        "w": 14,
+        "h": 76,
+        "angleDeg": 0,
+        "friction": 0.25,
+        "role": "hopper_wall"
+      },
+      {
+        "x": 282,
+        "y": 470,
+        "w": 14,
+        "h": 70,
+        "angleDeg": 0,
+        "friction": 0.25,
+        "role": "hopper_wall"
+      },
+      {
+        "x": 214,
+        "y": 478,
+        "w": 150,
+        "h": 14,
+        "angleDeg": 20,
+        "friction": 0.75,
+        "role": "pedestal"
+      },
+      {
+        "x": 318,
+        "y": 462,
+        "w": 72,
+        "h": 14,
+        "angleDeg": 28,
+        "friction": 0.002,
+        "role": "ramp"
+      },
+      {
+        "x": 406,
+        "y": 494,
+        "w": 14,
+        "h": 180,
+        "angleDeg": 0,
+        "friction": 0.01,
+        "role": "hopper_wall"
+      },
+      {
+        "x": 344,
+        "y": 608,
+        "w": 156,
+        "h": 14,
+        "angleDeg": -32,
+        "friction": 0.01,
+        "role": "funnel"
+      }
+    ],
+    "steelPlates": [],
+    "glassWalls": [],
+    "pegs": [],
+    "seesaws": [],
+    "windmills": [],
+    "squeezeWalls": [],
+    "ropes": [
+      {
+        "id": "r54_br",
+        "anchorX": 214,
+        "anchorY": 168,
+        "targetId": "bridge54"
+      },
+      {
+        "id": "r54_fL",
+        "anchorX": 32,
+        "anchorY": 120,
+        "targetId": "plug54_f",
+        "offsetX": -50,
+        "offsetY": 0
+      },
+      {
+        "id": "r54_fR",
+        "anchorX": 132,
+        "anchorY": 120,
+        "targetId": "plug54_f",
+        "offsetX": 50,
+        "offsetY": 0
+      }
+    ],
+    "buttons": [],
+    "gates": [],
+    "objects": [
+      {
+        "id": "bridge54",
+        "type": "multi_layer",
+        "shape": "polygon",
+        "x": 214,
+        "y": 304,
+        "w": 108,
+        "h": 62,
+        "r": null,
+        "angleDeg": 20,
+        "density": 0.02,
+        "friction": 0.002,
+        "restitution": 0.015,
+        "isTarget": false,
+        "theme": "cake",
+        "layers": [
+          "#FF2E63",
+          "#FFD166"
+        ],
+        "vertices": [
+          {
+            "x": -46.0,
+            "y": -31.0
+          },
+          {
+            "x": 46.0,
+            "y": -31.0
+          },
+          {
+            "x": 54.0,
+            "y": -23.0
+          },
+          {
+            "x": 54.0,
+            "y": 23.0
+          },
+          {
+            "x": 46.0,
+            "y": 31.0
+          },
+          {
+            "x": -46.0,
+            "y": 31.0
+          },
+          {
+            "x": -54.0,
+            "y": 23.0
+          },
+          {
+            "x": -54.0,
+            "y": -23.0
+          }
+        ],
+        "fruitKind": "cake"
+      },
+      {
+        "id": "plug54_f",
+        "type": "jelly",
+        "shape": "polygon",
+        "x": 82,
+        "y": 240,
+        "w": 120,
+        "h": 18,
+        "r": null,
+        "angleDeg": 0.0,
+        "density": 0.0022,
+        "friction": 0.002,
+        "restitution": 0.015,
+        "isTarget": false,
+        "theme": "cake",
+        "layers": [
+          "#06D6A0",
+          "#D9FFF5"
+        ],
+        "vertices": [
+          {
+            "x": -55.5,
+            "y": -9.0
+          },
+          {
+            "x": 55.5,
+            "y": -9.0
+          },
+          {
+            "x": 60.0,
+            "y": -4.5
+          },
+          {
+            "x": 60.0,
+            "y": 4.5
+          },
+          {
+            "x": 55.5,
+            "y": 9.0
+          },
+          {
+            "x": -55.5,
+            "y": 9.0
+          },
+          {
+            "x": -60.0,
+            "y": 4.5
+          },
+          {
+            "x": -60.0,
+            "y": -4.5
+          }
+        ],
+        "fruitKind": "cake"
+      },
+      {
+        "id": "pf54_0_0",
+        "type": "jelly",
+        "shape": "polygon",
+        "x": 44.0,
+        "y": 206.0,
+        "w": 36,
+        "h": 36,
+        "r": null,
+        "angleDeg": 0.0,
+        "density": 0.0022,
+        "friction": 0.002,
+        "restitution": 0.015,
+        "isTarget": true,
+        "theme": "jelly",
+        "layers": [
+          "#8338EC",
+          "#E2CFFF"
+        ],
+        "vertices": [
+          {
+            "x": 4.66,
+            "y": -18.0
+          },
+          {
+            "x": 12.73,
+            "y": -13.18
+          },
+          {
+            "x": 17.39,
+            "y": -4.82
+          },
+          {
+            "x": 17.39,
+            "y": 4.82
+          },
+          {
+            "x": 12.73,
+            "y": 13.18
+          },
+          {
+            "x": 4.66,
+            "y": 18.0
+          },
+          {
+            "x": -4.66,
+            "y": 18.0
+          },
+          {
+            "x": -12.73,
+            "y": 13.18
+          },
+          {
+            "x": -17.39,
+            "y": 4.82
+          },
+          {
+            "x": -17.39,
+            "y": -4.82
+          },
+          {
+            "x": -12.73,
+            "y": -13.18
+          },
+          {
+            "x": -4.66,
+            "y": -18.0
+          }
+        ],
+        "fruitKind": "jelly"
+      },
+      {
+        "id": "pf54_0_1",
+        "type": "sliceable",
+        "shape": "polygon",
+        "x": 82.0,
+        "y": 206.0,
+        "w": 36,
+        "h": 36,
+        "r": null,
+        "angleDeg": 0.0,
+        "density": 0.0022,
+        "friction": 0.002,
+        "restitution": 0.015,
+        "isTarget": true,
+        "theme": "watermelon",
+        "layers": [
+          "#FF3B5C",
+          "#22C55E"
+        ],
+        "vertices": [
+          {
+            "x": 4.66,
+            "y": -18.0
+          },
+          {
+            "x": 12.73,
+            "y": -13.18
+          },
+          {
+            "x": 17.39,
+            "y": -4.82
+          },
+          {
+            "x": 17.39,
+            "y": 4.82
+          },
+          {
+            "x": 12.73,
+            "y": 13.18
+          },
+          {
+            "x": 4.66,
+            "y": 18.0
+          },
+          {
+            "x": -4.66,
+            "y": 18.0
+          },
+          {
+            "x": -12.73,
+            "y": 13.18
+          },
+          {
+            "x": -17.39,
+            "y": 4.82
+          },
+          {
+            "x": -17.39,
+            "y": -4.82
+          },
+          {
+            "x": -12.73,
+            "y": -13.18
+          },
+          {
+            "x": -4.66,
+            "y": -18.0
+          }
+        ],
+        "fruitKind": "watermelon"
+      },
+      {
+        "id": "pf54_0_2",
+        "type": "jelly",
+        "shape": "polygon",
+        "x": 120.0,
+        "y": 206.0,
+        "w": 36,
+        "h": 36,
+        "r": null,
+        "angleDeg": 0.0,
+        "density": 0.0022,
+        "friction": 0.002,
+        "restitution": 0.015,
+        "isTarget": true,
+        "theme": "macaron",
+        "layers": [
+          "#FF8800",
+          "#FFD480"
+        ],
+        "vertices": [
+          {
+            "x": 4.66,
+            "y": -18.0
+          },
+          {
+            "x": 12.73,
+            "y": -13.18
+          },
+          {
+            "x": 17.39,
+            "y": -4.82
+          },
+          {
+            "x": 17.39,
+            "y": 4.82
+          },
+          {
+            "x": 12.73,
+            "y": 13.18
+          },
+          {
+            "x": 4.66,
+            "y": 18.0
+          },
+          {
+            "x": -4.66,
+            "y": 18.0
+          },
+          {
+            "x": -12.73,
+            "y": 13.18
+          },
+          {
+            "x": -17.39,
+            "y": 4.82
+          },
+          {
+            "x": -17.39,
+            "y": -4.82
+          },
+          {
+            "x": -12.73,
+            "y": -13.18
+          },
+          {
+            "x": -4.66,
+            "y": -18.0
+          }
+        ],
+        "fruitKind": "orange"
+      },
+      {
+        "id": "pf54_1_0",
+        "type": "sliceable",
+        "shape": "polygon",
+        "x": 44.0,
+        "y": 168.0,
+        "w": 36,
+        "h": 36,
+        "r": null,
+        "angleDeg": 0.0,
+        "density": 0.0022,
+        "friction": 0.002,
+        "restitution": 0.015,
+        "isTarget": true,
+        "theme": "macaron",
+        "layers": [
+          "#FFE047",
+          "#FFF6B8"
+        ],
+        "vertices": [
+          {
+            "x": 4.66,
+            "y": -18.0
+          },
+          {
+            "x": 12.73,
+            "y": -13.18
+          },
+          {
+            "x": 17.39,
+            "y": -4.82
+          },
+          {
+            "x": 17.39,
+            "y": 4.82
+          },
+          {
+            "x": 12.73,
+            "y": 13.18
+          },
+          {
+            "x": 4.66,
+            "y": 18.0
+          },
+          {
+            "x": -4.66,
+            "y": 18.0
+          },
+          {
+            "x": -12.73,
+            "y": 13.18
+          },
+          {
+            "x": -17.39,
+            "y": 4.82
+          },
+          {
+            "x": -17.39,
+            "y": -4.82
+          },
+          {
+            "x": -12.73,
+            "y": -13.18
+          },
+          {
+            "x": -4.66,
+            "y": -18.0
+          }
+        ],
+        "fruitKind": "lemon"
+      },
+      {
+        "id": "pf54_1_1",
+        "type": "jelly",
+        "shape": "polygon",
+        "x": 82.0,
+        "y": 168.0,
+        "w": 36,
+        "h": 36,
+        "r": null,
+        "angleDeg": 0.0,
+        "density": 0.0022,
+        "friction": 0.002,
+        "restitution": 0.015,
+        "isTarget": true,
+        "theme": "macaron",
+        "layers": [
+          "#8CE619",
+          "#65A30D"
+        ],
+        "vertices": [
+          {
+            "x": 4.66,
+            "y": -18.0
+          },
+          {
+            "x": 12.73,
+            "y": -13.18
+          },
+          {
+            "x": 17.39,
+            "y": -4.82
+          },
+          {
+            "x": 17.39,
+            "y": 4.82
+          },
+          {
+            "x": 12.73,
+            "y": 13.18
+          },
+          {
+            "x": 4.66,
+            "y": 18.0
+          },
+          {
+            "x": -4.66,
+            "y": 18.0
+          },
+          {
+            "x": -12.73,
+            "y": 13.18
+          },
+          {
+            "x": -17.39,
+            "y": 4.82
+          },
+          {
+            "x": -17.39,
+            "y": -4.82
+          },
+          {
+            "x": -12.73,
+            "y": -13.18
+          },
+          {
+            "x": -4.66,
+            "y": -18.0
+          }
+        ],
+        "fruitKind": "kiwi"
+      },
+      {
+        "id": "pf54_1_2",
+        "type": "sliceable",
+        "shape": "polygon",
+        "x": 120.0,
+        "y": 168.0,
+        "w": 36,
+        "h": 36,
+        "r": null,
+        "angleDeg": 0.0,
+        "density": 0.0022,
+        "friction": 0.002,
+        "restitution": 0.015,
+        "isTarget": true,
+        "theme": "macaron",
+        "layers": [
+          "#FF1E8E",
+          "#FFF5FA"
+        ],
+        "vertices": [
+          {
+            "x": 4.66,
+            "y": -18.0
+          },
+          {
+            "x": 12.73,
+            "y": -13.18
+          },
+          {
+            "x": 17.39,
+            "y": -4.82
+          },
+          {
+            "x": 17.39,
+            "y": 4.82
+          },
+          {
+            "x": 12.73,
+            "y": 13.18
+          },
+          {
+            "x": 4.66,
+            "y": 18.0
+          },
+          {
+            "x": -4.66,
+            "y": 18.0
+          },
+          {
+            "x": -12.73,
+            "y": 13.18
+          },
+          {
+            "x": -17.39,
+            "y": 4.82
+          },
+          {
+            "x": -17.39,
+            "y": -4.82
+          },
+          {
+            "x": -12.73,
+            "y": -13.18
+          },
+          {
+            "x": -4.66,
+            "y": -18.0
+          }
+        ],
+        "fruitKind": "dragonfruit"
+      }
+    ]
+  },
+  {
+    "id": 55,
+    "chapter": 6,
+    "name": "钢片截刀·贴脸保雷",
+    "nameEn": "Steel-Guard Surgical Cut",
+    "difficulty": "hard",
+    "archetype": "contraption_hybrid",
+    "maxCuts": 2,
+    "winPercent": 90,
+    "winRule": "avoid_hazard",
+    "hopperHeight": 0,
+    "isBenchmark": false,
+    "hintText": "鲜果与炸弹肩并肩排布！善用中间防切钢片精准截停刀锋，切莫伤及炸弹托板！",
+    "hintTextEn": "NO BOMB! Fruits and bomb share the same line — use the center steel stopper to halt your blade safely!",
+    "staticWalls": [
+      {
+        "x": 28,
+        "y": 320,
+        "w": 14,
+        "h": 340,
+        "angleDeg": 0,
+        "friction": 0.01,
+        "role": "hopper_wall"
+      },
+      {
+        "x": 392,
+        "y": 300,
+        "w": 14,
+        "h": 380,
+        "angleDeg": 0,
+        "friction": 0.01,
+        "role": "hopper_wall"
+      },
+      {
+        "x": 298,
+        "y": 274,
+        "w": 156,
+        "h": 14,
+        "angleDeg": -25,
+        "friction": 0.004,
+        "role": "ramp"
+      },
+      {
+        "x": 54,
+        "y": 608,
+        "w": 148,
+        "h": 14,
+        "angleDeg": 32,
+        "friction": 0.01,
+        "role": "funnel"
+      },
+      {
+        "x": 366,
+        "y": 608,
+        "w": 148,
+        "h": 14,
+        "angleDeg": -32,
+        "friction": 0.01,
+        "role": "funnel"
+      }
+    ],
+    "steelPlates": [
+      {
+        "x": 216,
+        "y": 374,
+        "w": 14,
+        "h": 92,
+        "angleDeg": 0
+      }
+    ],
+    "glassWalls": [],
+    "pegs": [
+      {
+        "x": 58,
+        "y": 390,
+        "r": 7
+      },
+      {
+        "x": 186,
+        "y": 390,
+        "r": 7
+      },
+      {
+        "x": 256,
+        "y": 390,
+        "r": 8
+      },
+      {
+        "x": 352,
+        "y": 390,
+        "r": 8
+      },
+      {
+        "x": 234,
+        "y": 204,
+        "r": 7
+      },
+      {
+        "x": 358,
+        "y": 204,
+        "r": 7
+      }
+    ],
+    "seesaws": [],
+    "windmills": [],
+    "squeezeWalls": [],
+    "ropes": [],
+    "buttons": [],
+    "gates": [],
+    "objects": [
+      {
+        "id": "tray55_L",
+        "type": "multi_layer",
+        "shape": "polygon",
+        "x": 122,
+        "y": 366,
+        "w": 146,
+        "h": 24,
+        "r": null,
+        "angleDeg": 0.0,
+        "density": 0.0022,
+        "friction": 0.14,
+        "restitution": 0.015,
+        "isTarget": false,
+        "theme": "cake",
+        "layers": [
+          "#06D6A0",
+          "#D9FFF5"
+        ],
+        "vertices": [
+          {
+            "x": -67.0,
+            "y": -12.0
+          },
+          {
+            "x": 67.0,
+            "y": -12.0
+          },
+          {
+            "x": 73.0,
+            "y": -6.0
+          },
+          {
+            "x": 73.0,
+            "y": 6.0
+          },
+          {
+            "x": 67.0,
+            "y": 12.0
+          },
+          {
+            "x": -67.0,
+            "y": 12.0
+          },
+          {
+            "x": -73.0,
+            "y": 6.0
+          },
+          {
+            "x": -73.0,
+            "y": -6.0
+          }
+        ],
+        "fruitKind": "cake"
+      },
+      {
+        "id": "tray55_R",
+        "type": "multi_layer",
+        "shape": "polygon",
+        "x": 304,
+        "y": 366,
+        "w": 128,
+        "h": 24,
+        "r": null,
+        "angleDeg": 0.0,
+        "density": 0.0022,
+        "friction": 0.18,
+        "restitution": 0.015,
+        "isTarget": false,
+        "theme": "cake",
+        "layers": [
+          "#118AB2",
+          "#B8ECFF"
+        ],
+        "vertices": [
+          {
+            "x": -58.0,
+            "y": -12.0
+          },
+          {
+            "x": 58.0,
+            "y": -12.0
+          },
+          {
+            "x": 64.0,
+            "y": -6.0
+          },
+          {
+            "x": 64.0,
+            "y": 6.0
+          },
+          {
+            "x": 58.0,
+            "y": 12.0
+          },
+          {
+            "x": -58.0,
+            "y": 12.0
+          },
+          {
+            "x": -64.0,
+            "y": 6.0
+          },
+          {
+            "x": -64.0,
+            "y": -6.0
+          }
+        ],
+        "fruitKind": "cake"
+      },
+      {
+        "id": "haz55",
+        "type": "hazard",
+        "shape": "circle",
+        "x": 304,
+        "y": 330,
+        "w": 42,
+        "h": 42,
+        "r": 21,
+        "angleDeg": 0.0,
+        "density": 0.005,
+        "friction": 0.05,
+        "restitution": 0.015,
+        "isTarget": false,
+        "theme": "jelly",
+        "layers": [
+          "#1F2937",
+          "#EF4444"
+        ]
+      },
+      {
+        "id": "tray55_top",
+        "type": "multi_layer",
+        "shape": "polygon",
+        "x": 296,
+        "y": 182,
+        "w": 146,
+        "h": 24,
+        "r": null,
+        "angleDeg": 0.0,
+        "density": 0.0022,
+        "friction": 0.12,
+        "restitution": 0.015,
+        "isTarget": false,
+        "theme": "cake",
+        "layers": [
+          "#8338EC",
+          "#E2CFFF"
+        ],
+        "vertices": [
+          {
+            "x": -67.0,
+            "y": -12.0
+          },
+          {
+            "x": 67.0,
+            "y": -12.0
+          },
+          {
+            "x": 73.0,
+            "y": -6.0
+          },
+          {
+            "x": 73.0,
+            "y": 6.0
+          },
+          {
+            "x": 67.0,
+            "y": 12.0
+          },
+          {
+            "x": -67.0,
+            "y": 12.0
+          },
+          {
+            "x": -73.0,
+            "y": 6.0
+          },
+          {
+            "x": -73.0,
+            "y": -6.0
+          }
+        ],
+        "fruitKind": "cake"
+      },
+      {
+        "id": "f55_L_0_0",
+        "type": "jelly",
+        "shape": "polygon",
+        "x": 82.0,
+        "y": 329.0,
+        "w": 38,
+        "h": 38,
+        "r": null,
+        "angleDeg": 0.0,
+        "density": 0.0022,
+        "friction": 0.03,
+        "restitution": 0.015,
+        "isTarget": true,
+        "theme": "macaron",
+        "layers": [
+          "#FF1E8E",
+          "#FFF5FA"
+        ],
+        "vertices": [
+          {
+            "x": 4.92,
+            "y": -19.0
+          },
+          {
+            "x": 13.44,
+            "y": -13.91
+          },
+          {
+            "x": 18.35,
+            "y": -5.09
+          },
+          {
+            "x": 18.35,
+            "y": 5.09
+          },
+          {
+            "x": 13.44,
+            "y": 13.91
+          },
+          {
+            "x": 4.92,
+            "y": 19.0
+          },
+          {
+            "x": -4.92,
+            "y": 19.0
+          },
+          {
+            "x": -13.44,
+            "y": 13.91
+          },
+          {
+            "x": -18.35,
+            "y": 5.09
+          },
+          {
+            "x": -18.35,
+            "y": -5.09
+          },
+          {
+            "x": -13.44,
+            "y": -13.91
+          },
+          {
+            "x": -4.92,
+            "y": -19.0
+          }
+        ],
+        "fruitKind": "dragonfruit"
+      },
+      {
+        "id": "f55_L_0_1",
+        "type": "sliceable",
+        "shape": "polygon",
+        "x": 122.0,
+        "y": 329.0,
+        "w": 38,
+        "h": 38,
+        "r": null,
+        "angleDeg": 0.0,
+        "density": 0.0022,
+        "friction": 0.03,
+        "restitution": 0.015,
+        "isTarget": true,
+        "theme": "jelly",
+        "layers": [
+          "#FF2E63",
+          "#FFD166"
+        ],
+        "vertices": [
+          {
+            "x": 4.92,
+            "y": -19.0
+          },
+          {
+            "x": 13.44,
+            "y": -13.91
+          },
+          {
+            "x": 18.35,
+            "y": -5.09
+          },
+          {
+            "x": 18.35,
+            "y": 5.09
+          },
+          {
+            "x": 13.44,
+            "y": 13.91
+          },
+          {
+            "x": 4.92,
+            "y": 19.0
+          },
+          {
+            "x": -4.92,
+            "y": 19.0
+          },
+          {
+            "x": -13.44,
+            "y": 13.91
+          },
+          {
+            "x": -18.35,
+            "y": 5.09
+          },
+          {
+            "x": -18.35,
+            "y": -5.09
+          },
+          {
+            "x": -13.44,
+            "y": -13.91
+          },
+          {
+            "x": -4.92,
+            "y": -19.0
+          }
+        ],
+        "fruitKind": "berry"
+      },
+      {
+        "id": "f55_L_0_2",
+        "type": "jelly",
+        "shape": "polygon",
+        "x": 162.0,
+        "y": 329.0,
+        "w": 38,
+        "h": 38,
+        "r": null,
+        "angleDeg": 0.0,
+        "density": 0.0022,
+        "friction": 0.03,
+        "restitution": 0.015,
+        "isTarget": true,
+        "theme": "jelly",
+        "layers": [
+          "#FF7F11",
+          "#FFE5B4"
+        ],
+        "vertices": [
+          {
+            "x": 4.92,
+            "y": -19.0
+          },
+          {
+            "x": 13.44,
+            "y": -13.91
+          },
+          {
+            "x": 18.35,
+            "y": -5.09
+          },
+          {
+            "x": 18.35,
+            "y": 5.09
+          },
+          {
+            "x": 13.44,
+            "y": 13.91
+          },
+          {
+            "x": 4.92,
+            "y": 19.0
+          },
+          {
+            "x": -4.92,
+            "y": 19.0
+          },
+          {
+            "x": -13.44,
+            "y": 13.91
+          },
+          {
+            "x": -18.35,
+            "y": 5.09
+          },
+          {
+            "x": -18.35,
+            "y": -5.09
+          },
+          {
+            "x": -13.44,
+            "y": -13.91
+          },
+          {
+            "x": -4.92,
+            "y": -19.0
+          }
+        ],
+        "fruitKind": "jelly"
+      },
+      {
+        "id": "f55_L_1_0",
+        "type": "sliceable",
+        "shape": "polygon",
+        "x": 82.0,
+        "y": 289.0,
+        "w": 38,
+        "h": 38,
+        "r": null,
+        "angleDeg": 0.0,
+        "density": 0.0022,
+        "friction": 0.03,
+        "restitution": 0.015,
+        "isTarget": true,
+        "theme": "watermelon",
+        "layers": [
+          "#FF3B5C",
+          "#22C55E"
+        ],
+        "vertices": [
+          {
+            "x": 4.92,
+            "y": -19.0
+          },
+          {
+            "x": 13.44,
+            "y": -13.91
+          },
+          {
+            "x": 18.35,
+            "y": -5.09
+          },
+          {
+            "x": 18.35,
+            "y": 5.09
+          },
+          {
+            "x": 13.44,
+            "y": 13.91
+          },
+          {
+            "x": 4.92,
+            "y": 19.0
+          },
+          {
+            "x": -4.92,
+            "y": 19.0
+          },
+          {
+            "x": -13.44,
+            "y": 13.91
+          },
+          {
+            "x": -18.35,
+            "y": 5.09
+          },
+          {
+            "x": -18.35,
+            "y": -5.09
+          },
+          {
+            "x": -13.44,
+            "y": -13.91
+          },
+          {
+            "x": -4.92,
+            "y": -19.0
+          }
+        ],
+        "fruitKind": "watermelon"
+      },
+      {
+        "id": "f55_L_1_1",
+        "type": "jelly",
+        "shape": "polygon",
+        "x": 122.0,
+        "y": 289.0,
+        "w": 38,
+        "h": 38,
+        "r": null,
+        "angleDeg": 0.0,
+        "density": 0.0022,
+        "friction": 0.03,
+        "restitution": 0.015,
+        "isTarget": true,
+        "theme": "macaron",
+        "layers": [
+          "#FF8800",
+          "#FFD480"
+        ],
+        "vertices": [
+          {
+            "x": 4.92,
+            "y": -19.0
+          },
+          {
+            "x": 13.44,
+            "y": -13.91
+          },
+          {
+            "x": 18.35,
+            "y": -5.09
+          },
+          {
+            "x": 18.35,
+            "y": 5.09
+          },
+          {
+            "x": 13.44,
+            "y": 13.91
+          },
+          {
+            "x": 4.92,
+            "y": 19.0
+          },
+          {
+            "x": -4.92,
+            "y": 19.0
+          },
+          {
+            "x": -13.44,
+            "y": 13.91
+          },
+          {
+            "x": -18.35,
+            "y": 5.09
+          },
+          {
+            "x": -18.35,
+            "y": -5.09
+          },
+          {
+            "x": -13.44,
+            "y": -13.91
+          },
+          {
+            "x": -4.92,
+            "y": -19.0
+          }
+        ],
+        "fruitKind": "orange"
+      },
+      {
+        "id": "f55_L_1_2",
+        "type": "sliceable",
+        "shape": "polygon",
+        "x": 162.0,
+        "y": 289.0,
+        "w": 38,
+        "h": 38,
+        "r": null,
+        "angleDeg": 0.0,
+        "density": 0.0022,
+        "friction": 0.03,
+        "restitution": 0.015,
+        "isTarget": true,
+        "theme": "macaron",
+        "layers": [
+          "#FFE047",
+          "#FFF6B8"
+        ],
+        "vertices": [
+          {
+            "x": 4.92,
+            "y": -19.0
+          },
+          {
+            "x": 13.44,
+            "y": -13.91
+          },
+          {
+            "x": 18.35,
+            "y": -5.09
+          },
+          {
+            "x": 18.35,
+            "y": 5.09
+          },
+          {
+            "x": 13.44,
+            "y": 13.91
+          },
+          {
+            "x": 4.92,
+            "y": 19.0
+          },
+          {
+            "x": -4.92,
+            "y": 19.0
+          },
+          {
+            "x": -13.44,
+            "y": 13.91
+          },
+          {
+            "x": -18.35,
+            "y": 5.09
+          },
+          {
+            "x": -18.35,
+            "y": -5.09
+          },
+          {
+            "x": -13.44,
+            "y": -13.91
+          },
+          {
+            "x": -4.92,
+            "y": -19.0
+          }
+        ],
+        "fruitKind": "lemon"
+      },
+      {
+        "id": "f55_T_0_0",
+        "type": "jelly",
+        "shape": "polygon",
+        "x": 256.0,
+        "y": 145.0,
+        "w": 38,
+        "h": 38,
+        "r": null,
+        "angleDeg": 0.0,
+        "density": 0.0022,
+        "friction": 0.03,
+        "restitution": 0.015,
+        "isTarget": true,
+        "theme": "macaron",
+        "layers": [
+          "#8CE619",
+          "#65A30D"
+        ],
+        "vertices": [
+          {
+            "x": 4.92,
+            "y": -19.0
+          },
+          {
+            "x": 13.44,
+            "y": -13.91
+          },
+          {
+            "x": 18.35,
+            "y": -5.09
+          },
+          {
+            "x": 18.35,
+            "y": 5.09
+          },
+          {
+            "x": 13.44,
+            "y": 13.91
+          },
+          {
+            "x": 4.92,
+            "y": 19.0
+          },
+          {
+            "x": -4.92,
+            "y": 19.0
+          },
+          {
+            "x": -13.44,
+            "y": 13.91
+          },
+          {
+            "x": -18.35,
+            "y": 5.09
+          },
+          {
+            "x": -18.35,
+            "y": -5.09
+          },
+          {
+            "x": -13.44,
+            "y": -13.91
+          },
+          {
+            "x": -4.92,
+            "y": -19.0
+          }
+        ],
+        "fruitKind": "kiwi"
+      },
+      {
+        "id": "f55_T_0_1",
+        "type": "sliceable",
+        "shape": "polygon",
+        "x": 296.0,
+        "y": 145.0,
+        "w": 38,
+        "h": 38,
+        "r": null,
+        "angleDeg": 0.0,
+        "density": 0.0022,
+        "friction": 0.03,
+        "restitution": 0.015,
+        "isTarget": true,
+        "theme": "macaron",
+        "layers": [
+          "#FF1E8E",
+          "#FFF5FA"
+        ],
+        "vertices": [
+          {
+            "x": 4.92,
+            "y": -19.0
+          },
+          {
+            "x": 13.44,
+            "y": -13.91
+          },
+          {
+            "x": 18.35,
+            "y": -5.09
+          },
+          {
+            "x": 18.35,
+            "y": 5.09
+          },
+          {
+            "x": 13.44,
+            "y": 13.91
+          },
+          {
+            "x": 4.92,
+            "y": 19.0
+          },
+          {
+            "x": -4.92,
+            "y": 19.0
+          },
+          {
+            "x": -13.44,
+            "y": 13.91
+          },
+          {
+            "x": -18.35,
+            "y": 5.09
+          },
+          {
+            "x": -18.35,
+            "y": -5.09
+          },
+          {
+            "x": -13.44,
+            "y": -13.91
+          },
+          {
+            "x": -4.92,
+            "y": -19.0
+          }
+        ],
+        "fruitKind": "dragonfruit"
+      },
+      {
+        "id": "f55_T_0_2",
+        "type": "jelly",
+        "shape": "polygon",
+        "x": 336.0,
+        "y": 145.0,
+        "w": 38,
+        "h": 38,
+        "r": null,
+        "angleDeg": 0.0,
+        "density": 0.0022,
+        "friction": 0.03,
+        "restitution": 0.015,
+        "isTarget": true,
+        "theme": "jelly",
+        "layers": [
+          "#06D6A0",
+          "#D9FFF5"
+        ],
+        "vertices": [
+          {
+            "x": 4.92,
+            "y": -19.0
+          },
+          {
+            "x": 13.44,
+            "y": -13.91
+          },
+          {
+            "x": 18.35,
+            "y": -5.09
+          },
+          {
+            "x": 18.35,
+            "y": 5.09
+          },
+          {
+            "x": 13.44,
+            "y": 13.91
+          },
+          {
+            "x": 4.92,
+            "y": 19.0
+          },
+          {
+            "x": -4.92,
+            "y": 19.0
+          },
+          {
+            "x": -13.44,
+            "y": 13.91
+          },
+          {
+            "x": -18.35,
+            "y": 5.09
+          },
+          {
+            "x": -18.35,
+            "y": -5.09
+          },
+          {
+            "x": -13.44,
+            "y": -13.91
+          },
+          {
+            "x": -4.92,
+            "y": -19.0
+          }
+        ],
+        "fruitKind": "berry"
+      },
+      {
+        "id": "f55_T_1_0",
+        "type": "sliceable",
+        "shape": "polygon",
+        "x": 256.0,
+        "y": 105.0,
+        "w": 38,
+        "h": 38,
+        "r": null,
+        "angleDeg": 0.0,
+        "density": 0.0022,
+        "friction": 0.03,
+        "restitution": 0.015,
+        "isTarget": true,
+        "theme": "jelly",
+        "layers": [
+          "#8338EC",
+          "#E2CFFF"
+        ],
+        "vertices": [
+          {
+            "x": 4.92,
+            "y": -19.0
+          },
+          {
+            "x": 13.44,
+            "y": -13.91
+          },
+          {
+            "x": 18.35,
+            "y": -5.09
+          },
+          {
+            "x": 18.35,
+            "y": 5.09
+          },
+          {
+            "x": 13.44,
+            "y": 13.91
+          },
+          {
+            "x": 4.92,
+            "y": 19.0
+          },
+          {
+            "x": -4.92,
+            "y": 19.0
+          },
+          {
+            "x": -13.44,
+            "y": 13.91
+          },
+          {
+            "x": -18.35,
+            "y": 5.09
+          },
+          {
+            "x": -18.35,
+            "y": -5.09
+          },
+          {
+            "x": -13.44,
+            "y": -13.91
+          },
+          {
+            "x": -4.92,
+            "y": -19.0
+          }
+        ],
+        "fruitKind": "jelly"
+      },
+      {
+        "id": "f55_T_1_1",
+        "type": "jelly",
+        "shape": "polygon",
+        "x": 296.0,
+        "y": 105.0,
+        "w": 38,
+        "h": 38,
+        "r": null,
+        "angleDeg": 0.0,
+        "density": 0.0022,
+        "friction": 0.03,
+        "restitution": 0.015,
+        "isTarget": true,
+        "theme": "watermelon",
+        "layers": [
+          "#FF3B5C",
+          "#22C55E"
+        ],
+        "vertices": [
+          {
+            "x": 4.92,
+            "y": -19.0
+          },
+          {
+            "x": 13.44,
+            "y": -13.91
+          },
+          {
+            "x": 18.35,
+            "y": -5.09
+          },
+          {
+            "x": 18.35,
+            "y": 5.09
+          },
+          {
+            "x": 13.44,
+            "y": 13.91
+          },
+          {
+            "x": 4.92,
+            "y": 19.0
+          },
+          {
+            "x": -4.92,
+            "y": 19.0
+          },
+          {
+            "x": -13.44,
+            "y": 13.91
+          },
+          {
+            "x": -18.35,
+            "y": 5.09
+          },
+          {
+            "x": -18.35,
+            "y": -5.09
+          },
+          {
+            "x": -13.44,
+            "y": -13.91
+          },
+          {
+            "x": -4.92,
+            "y": -19.0
+          }
+        ],
+        "fruitKind": "watermelon"
+      },
+      {
+        "id": "f55_T_1_2",
+        "type": "sliceable",
+        "shape": "polygon",
+        "x": 336.0,
+        "y": 105.0,
+        "w": 38,
+        "h": 38,
+        "r": null,
+        "angleDeg": 0.0,
+        "density": 0.0022,
+        "friction": 0.03,
+        "restitution": 0.015,
+        "isTarget": true,
+        "theme": "macaron",
+        "layers": [
+          "#FF8800",
+          "#FFD480"
+        ],
+        "vertices": [
+          {
+            "x": 4.92,
+            "y": -19.0
+          },
+          {
+            "x": 13.44,
+            "y": -13.91
+          },
+          {
+            "x": 18.35,
+            "y": -5.09
+          },
+          {
+            "x": 18.35,
+            "y": 5.09
+          },
+          {
+            "x": 13.44,
+            "y": 13.91
+          },
+          {
+            "x": 4.92,
+            "y": 19.0
+          },
+          {
+            "x": -4.92,
+            "y": 19.0
+          },
+          {
+            "x": -13.44,
+            "y": 13.91
+          },
+          {
+            "x": -18.35,
+            "y": 5.09
+          },
+          {
+            "x": -18.35,
+            "y": -5.09
+          },
+          {
+            "x": -13.44,
+            "y": -13.91
+          },
+          {
+            "x": -4.92,
+            "y": -19.0
+          }
+        ],
+        "fruitKind": "orange"
+      }
+    ]
+  },
+  {
+    "id": 56,
+    "chapter": 6,
+    "name": "留重破玻·少切为王",
+    "nameEn": "Mass-Hammer Glass Vault",
+    "difficulty": "hard",
+    "archetype": "contraption_hybrid",
+    "maxCuts": 2,
+    "winPercent": 90,
+    "winRule": "percent",
+    "hopperHeight": 0,
+    "isBenchmark": false,
+    "hintText": "没有铁球！下方防弹玻璃需要极大重量撞击才能击碎——切碎巨块反而砸不开！",
+    "hintTextEn": "No iron ball! The glass floor needs massive intact weight to shatter — keep the giant block whole!",
+    "staticWalls": [
+      {
+        "x": 76,
+        "y": 376,
+        "w": 14,
+        "h": 196,
+        "angleDeg": 0,
+        "friction": 0.01,
+        "role": "hopper_wall"
+      },
+      {
+        "x": 344,
+        "y": 376,
+        "w": 14,
+        "h": 196,
+        "angleDeg": 0,
+        "friction": 0.01,
+        "role": "hopper_wall"
+      },
+      {
+        "x": 54,
+        "y": 608,
+        "w": 148,
+        "h": 14,
+        "angleDeg": 32,
+        "friction": 0.01,
+        "role": "funnel"
+      },
+      {
+        "x": 366,
+        "y": 608,
+        "w": 148,
+        "h": 14,
+        "angleDeg": -32,
+        "friction": 0.01,
+        "role": "funnel"
+      }
+    ],
+    "steelPlates": [],
+    "glassWalls": [
+      {
+        "id": "g56_floor",
+        "x": 210,
+        "y": 466,
+        "w": 254,
+        "h": 14,
+        "angleDeg": 0,
+        "breakSpeed": 3.6
+      }
+    ],
+    "pegs": [
+      {
+        "x": 132,
+        "y": 222,
+        "r": 9
+      },
+      {
+        "x": 288,
+        "y": 222,
+        "r": 9
+      }
+    ],
+    "seesaws": [],
+    "windmills": [],
+    "squeezeWalls": [],
+    "ropes": [],
+    "buttons": [],
+    "gates": [],
+    "objects": [
+      {
+        "id": "hammer56",
+        "type": "multi_layer",
+        "shape": "polygon",
+        "x": 210,
+        "y": 174,
+        "w": 192,
+        "h": 74,
+        "r": null,
+        "angleDeg": 0.0,
+        "density": 0.0132,
+        "friction": 0.04,
+        "restitution": 0.015,
+        "isTarget": false,
+        "theme": "cake",
+        "layers": [
+          "#118AB2",
+          "#B8ECFF"
+        ],
+        "vertices": [
+          {
+            "x": -88.0,
+            "y": -37.0
+          },
+          {
+            "x": 88.0,
+            "y": -37.0
+          },
+          {
+            "x": 96.0,
+            "y": -29.0
+          },
+          {
+            "x": 96.0,
+            "y": 29.0
+          },
+          {
+            "x": 88.0,
+            "y": 37.0
+          },
+          {
+            "x": -88.0,
+            "y": 37.0
+          },
+          {
+            "x": -96.0,
+            "y": 29.0
+          },
+          {
+            "x": -96.0,
+            "y": -29.0
+          }
+        ],
+        "fruitKind": "cake"
+      },
+      {
+        "id": "f56L_0_0",
+        "type": "jelly",
+        "shape": "polygon",
+        "x": 102.0,
+        "y": 429.0,
+        "w": 38,
+        "h": 38,
+        "r": null,
+        "angleDeg": 0.0,
+        "density": 0.0022,
+        "friction": 0.03,
+        "restitution": 0.015,
+        "isTarget": true,
+        "theme": "macaron",
+        "layers": [
+          "#FF1E8E",
+          "#FFF5FA"
+        ],
+        "vertices": [
+          {
+            "x": 4.92,
+            "y": -19.0
+          },
+          {
+            "x": 13.44,
+            "y": -13.91
+          },
+          {
+            "x": 18.35,
+            "y": -5.09
+          },
+          {
+            "x": 18.35,
+            "y": 5.09
+          },
+          {
+            "x": 13.44,
+            "y": 13.91
+          },
+          {
+            "x": 4.92,
+            "y": 19.0
+          },
+          {
+            "x": -4.92,
+            "y": 19.0
+          },
+          {
+            "x": -13.44,
+            "y": 13.91
+          },
+          {
+            "x": -18.35,
+            "y": 5.09
+          },
+          {
+            "x": -18.35,
+            "y": -5.09
+          },
+          {
+            "x": -13.44,
+            "y": -13.91
+          },
+          {
+            "x": -4.92,
+            "y": -19.0
+          }
+        ],
+        "fruitKind": "dragonfruit"
+      },
+      {
+        "id": "f56L_0_1",
+        "type": "sliceable",
+        "shape": "polygon",
+        "x": 142.0,
+        "y": 429.0,
+        "w": 38,
+        "h": 38,
+        "r": null,
+        "angleDeg": 0.0,
+        "density": 0.0022,
+        "friction": 0.03,
+        "restitution": 0.015,
+        "isTarget": true,
+        "theme": "jelly",
+        "layers": [
+          "#8338EC",
+          "#E2CFFF"
+        ],
+        "vertices": [
+          {
+            "x": 4.92,
+            "y": -19.0
+          },
+          {
+            "x": 13.44,
+            "y": -13.91
+          },
+          {
+            "x": 18.35,
+            "y": -5.09
+          },
+          {
+            "x": 18.35,
+            "y": 5.09
+          },
+          {
+            "x": 13.44,
+            "y": 13.91
+          },
+          {
+            "x": 4.92,
+            "y": 19.0
+          },
+          {
+            "x": -4.92,
+            "y": 19.0
+          },
+          {
+            "x": -13.44,
+            "y": 13.91
+          },
+          {
+            "x": -18.35,
+            "y": 5.09
+          },
+          {
+            "x": -18.35,
+            "y": -5.09
+          },
+          {
+            "x": -13.44,
+            "y": -13.91
+          },
+          {
+            "x": -4.92,
+            "y": -19.0
+          }
+        ],
+        "fruitKind": "berry"
+      },
+      {
+        "id": "f56L_1_0",
+        "type": "sliceable",
+        "shape": "polygon",
+        "x": 102.0,
+        "y": 389.0,
+        "w": 38,
+        "h": 38,
+        "r": null,
+        "angleDeg": 0.0,
+        "density": 0.0022,
+        "friction": 0.03,
+        "restitution": 0.015,
+        "isTarget": true,
+        "theme": "jelly",
+        "layers": [
+          "#06D6A0",
+          "#D9FFF5"
+        ],
+        "vertices": [
+          {
+            "x": 4.92,
+            "y": -19.0
+          },
+          {
+            "x": 13.44,
+            "y": -13.91
+          },
+          {
+            "x": 18.35,
+            "y": -5.09
+          },
+          {
+            "x": 18.35,
+            "y": 5.09
+          },
+          {
+            "x": 13.44,
+            "y": 13.91
+          },
+          {
+            "x": 4.92,
+            "y": 19.0
+          },
+          {
+            "x": -4.92,
+            "y": 19.0
+          },
+          {
+            "x": -13.44,
+            "y": 13.91
+          },
+          {
+            "x": -18.35,
+            "y": 5.09
+          },
+          {
+            "x": -18.35,
+            "y": -5.09
+          },
+          {
+            "x": -13.44,
+            "y": -13.91
+          },
+          {
+            "x": -4.92,
+            "y": -19.0
+          }
+        ],
+        "fruitKind": "jelly"
+      },
+      {
+        "id": "f56L_1_1",
+        "type": "jelly",
+        "shape": "polygon",
+        "x": 142.0,
+        "y": 389.0,
+        "w": 38,
+        "h": 38,
+        "r": null,
+        "angleDeg": 0.0,
+        "density": 0.0022,
+        "friction": 0.03,
+        "restitution": 0.015,
+        "isTarget": true,
+        "theme": "watermelon",
+        "layers": [
+          "#FF3B5C",
+          "#22C55E"
+        ],
+        "vertices": [
+          {
+            "x": 4.92,
+            "y": -19.0
+          },
+          {
+            "x": 13.44,
+            "y": -13.91
+          },
+          {
+            "x": 18.35,
+            "y": -5.09
+          },
+          {
+            "x": 18.35,
+            "y": 5.09
+          },
+          {
+            "x": 13.44,
+            "y": 13.91
+          },
+          {
+            "x": 4.92,
+            "y": 19.0
+          },
+          {
+            "x": -4.92,
+            "y": 19.0
+          },
+          {
+            "x": -13.44,
+            "y": 13.91
+          },
+          {
+            "x": -18.35,
+            "y": 5.09
+          },
+          {
+            "x": -18.35,
+            "y": -5.09
+          },
+          {
+            "x": -13.44,
+            "y": -13.91
+          },
+          {
+            "x": -4.92,
+            "y": -19.0
+          }
+        ],
+        "fruitKind": "watermelon"
+      },
+      {
+        "id": "f56L_2_0",
+        "type": "jelly",
+        "shape": "polygon",
+        "x": 102.0,
+        "y": 349.0,
+        "w": 38,
+        "h": 38,
+        "r": null,
+        "angleDeg": 0.0,
+        "density": 0.0022,
+        "friction": 0.03,
+        "restitution": 0.015,
+        "isTarget": true,
+        "theme": "macaron",
+        "layers": [
+          "#FF8800",
+          "#FFD480"
+        ],
+        "vertices": [
+          {
+            "x": 4.92,
+            "y": -19.0
+          },
+          {
+            "x": 13.44,
+            "y": -13.91
+          },
+          {
+            "x": 18.35,
+            "y": -5.09
+          },
+          {
+            "x": 18.35,
+            "y": 5.09
+          },
+          {
+            "x": 13.44,
+            "y": 13.91
+          },
+          {
+            "x": 4.92,
+            "y": 19.0
+          },
+          {
+            "x": -4.92,
+            "y": 19.0
+          },
+          {
+            "x": -13.44,
+            "y": 13.91
+          },
+          {
+            "x": -18.35,
+            "y": 5.09
+          },
+          {
+            "x": -18.35,
+            "y": -5.09
+          },
+          {
+            "x": -13.44,
+            "y": -13.91
+          },
+          {
+            "x": -4.92,
+            "y": -19.0
+          }
+        ],
+        "fruitKind": "orange"
+      },
+      {
+        "id": "f56L_2_1",
+        "type": "sliceable",
+        "shape": "polygon",
+        "x": 142.0,
+        "y": 349.0,
+        "w": 38,
+        "h": 38,
+        "r": null,
+        "angleDeg": 0.0,
+        "density": 0.0022,
+        "friction": 0.03,
+        "restitution": 0.015,
+        "isTarget": true,
+        "theme": "macaron",
+        "layers": [
+          "#FFE047",
+          "#FFF6B8"
+        ],
+        "vertices": [
+          {
+            "x": 4.92,
+            "y": -19.0
+          },
+          {
+            "x": 13.44,
+            "y": -13.91
+          },
+          {
+            "x": 18.35,
+            "y": -5.09
+          },
+          {
+            "x": 18.35,
+            "y": 5.09
+          },
+          {
+            "x": 13.44,
+            "y": 13.91
+          },
+          {
+            "x": 4.92,
+            "y": 19.0
+          },
+          {
+            "x": -4.92,
+            "y": 19.0
+          },
+          {
+            "x": -13.44,
+            "y": 13.91
+          },
+          {
+            "x": -18.35,
+            "y": 5.09
+          },
+          {
+            "x": -18.35,
+            "y": -5.09
+          },
+          {
+            "x": -13.44,
+            "y": -13.91
+          },
+          {
+            "x": -4.92,
+            "y": -19.0
+          }
+        ],
+        "fruitKind": "lemon"
+      },
+      {
+        "id": "f56R_0_0",
+        "type": "jelly",
+        "shape": "polygon",
+        "x": 278.0,
+        "y": 429.0,
+        "w": 38,
+        "h": 38,
+        "r": null,
+        "angleDeg": 0.0,
+        "density": 0.0022,
+        "friction": 0.03,
+        "restitution": 0.015,
+        "isTarget": true,
+        "theme": "macaron",
+        "layers": [
+          "#8CE619",
+          "#65A30D"
+        ],
+        "vertices": [
+          {
+            "x": 4.92,
+            "y": -19.0
+          },
+          {
+            "x": 13.44,
+            "y": -13.91
+          },
+          {
+            "x": 18.35,
+            "y": -5.09
+          },
+          {
+            "x": 18.35,
+            "y": 5.09
+          },
+          {
+            "x": 13.44,
+            "y": 13.91
+          },
+          {
+            "x": 4.92,
+            "y": 19.0
+          },
+          {
+            "x": -4.92,
+            "y": 19.0
+          },
+          {
+            "x": -13.44,
+            "y": 13.91
+          },
+          {
+            "x": -18.35,
+            "y": 5.09
+          },
+          {
+            "x": -18.35,
+            "y": -5.09
+          },
+          {
+            "x": -13.44,
+            "y": -13.91
+          },
+          {
+            "x": -4.92,
+            "y": -19.0
+          }
+        ],
+        "fruitKind": "kiwi"
+      },
+      {
+        "id": "f56R_0_1",
+        "type": "sliceable",
+        "shape": "polygon",
+        "x": 318.0,
+        "y": 429.0,
+        "w": 38,
+        "h": 38,
+        "r": null,
+        "angleDeg": 0.0,
+        "density": 0.0022,
+        "friction": 0.03,
+        "restitution": 0.015,
+        "isTarget": true,
+        "theme": "macaron",
+        "layers": [
+          "#FF1E8E",
+          "#FFF5FA"
+        ],
+        "vertices": [
+          {
+            "x": 4.92,
+            "y": -19.0
+          },
+          {
+            "x": 13.44,
+            "y": -13.91
+          },
+          {
+            "x": 18.35,
+            "y": -5.09
+          },
+          {
+            "x": 18.35,
+            "y": 5.09
+          },
+          {
+            "x": 13.44,
+            "y": 13.91
+          },
+          {
+            "x": 4.92,
+            "y": 19.0
+          },
+          {
+            "x": -4.92,
+            "y": 19.0
+          },
+          {
+            "x": -13.44,
+            "y": 13.91
+          },
+          {
+            "x": -18.35,
+            "y": 5.09
+          },
+          {
+            "x": -18.35,
+            "y": -5.09
+          },
+          {
+            "x": -13.44,
+            "y": -13.91
+          },
+          {
+            "x": -4.92,
+            "y": -19.0
+          }
+        ],
+        "fruitKind": "dragonfruit"
+      },
+      {
+        "id": "f56R_1_0",
+        "type": "sliceable",
+        "shape": "polygon",
+        "x": 278.0,
+        "y": 389.0,
+        "w": 38,
+        "h": 38,
+        "r": null,
+        "angleDeg": 0.0,
+        "density": 0.0022,
+        "friction": 0.03,
+        "restitution": 0.015,
+        "isTarget": true,
+        "theme": "jelly",
+        "layers": [
+          "#FF006E",
+          "#FFC2DC"
+        ],
+        "vertices": [
+          {
+            "x": 4.92,
+            "y": -19.0
+          },
+          {
+            "x": 13.44,
+            "y": -13.91
+          },
+          {
+            "x": 18.35,
+            "y": -5.09
+          },
+          {
+            "x": 18.35,
+            "y": 5.09
+          },
+          {
+            "x": 13.44,
+            "y": 13.91
+          },
+          {
+            "x": 4.92,
+            "y": 19.0
+          },
+          {
+            "x": -4.92,
+            "y": 19.0
+          },
+          {
+            "x": -13.44,
+            "y": 13.91
+          },
+          {
+            "x": -18.35,
+            "y": 5.09
+          },
+          {
+            "x": -18.35,
+            "y": -5.09
+          },
+          {
+            "x": -13.44,
+            "y": -13.91
+          },
+          {
+            "x": -4.92,
+            "y": -19.0
+          }
+        ],
+        "fruitKind": "berry"
+      },
+      {
+        "id": "f56R_1_1",
+        "type": "jelly",
+        "shape": "polygon",
+        "x": 318.0,
+        "y": 389.0,
+        "w": 38,
+        "h": 38,
+        "r": null,
+        "angleDeg": 0.0,
+        "density": 0.0022,
+        "friction": 0.03,
+        "restitution": 0.015,
+        "isTarget": true,
+        "theme": "jelly",
+        "layers": [
+          "#118AB2",
+          "#B8ECFF"
+        ],
+        "vertices": [
+          {
+            "x": 4.92,
+            "y": -19.0
+          },
+          {
+            "x": 13.44,
+            "y": -13.91
+          },
+          {
+            "x": 18.35,
+            "y": -5.09
+          },
+          {
+            "x": 18.35,
+            "y": 5.09
+          },
+          {
+            "x": 13.44,
+            "y": 13.91
+          },
+          {
+            "x": 4.92,
+            "y": 19.0
+          },
+          {
+            "x": -4.92,
+            "y": 19.0
+          },
+          {
+            "x": -13.44,
+            "y": 13.91
+          },
+          {
+            "x": -18.35,
+            "y": 5.09
+          },
+          {
+            "x": -18.35,
+            "y": -5.09
+          },
+          {
+            "x": -13.44,
+            "y": -13.91
+          },
+          {
+            "x": -4.92,
+            "y": -19.0
+          }
+        ],
+        "fruitKind": "jelly"
+      },
+      {
+        "id": "f56R_2_0",
+        "type": "jelly",
+        "shape": "polygon",
+        "x": 278.0,
+        "y": 349.0,
+        "w": 38,
+        "h": 38,
+        "r": null,
+        "angleDeg": 0.0,
+        "density": 0.0022,
+        "friction": 0.03,
+        "restitution": 0.015,
+        "isTarget": true,
+        "theme": "watermelon",
+        "layers": [
+          "#FF3B5C",
+          "#22C55E"
+        ],
+        "vertices": [
+          {
+            "x": 4.92,
+            "y": -19.0
+          },
+          {
+            "x": 13.44,
+            "y": -13.91
+          },
+          {
+            "x": 18.35,
+            "y": -5.09
+          },
+          {
+            "x": 18.35,
+            "y": 5.09
+          },
+          {
+            "x": 13.44,
+            "y": 13.91
+          },
+          {
+            "x": 4.92,
+            "y": 19.0
+          },
+          {
+            "x": -4.92,
+            "y": 19.0
+          },
+          {
+            "x": -13.44,
+            "y": 13.91
+          },
+          {
+            "x": -18.35,
+            "y": 5.09
+          },
+          {
+            "x": -18.35,
+            "y": -5.09
+          },
+          {
+            "x": -13.44,
+            "y": -13.91
+          },
+          {
+            "x": -4.92,
+            "y": -19.0
+          }
+        ],
+        "fruitKind": "watermelon"
+      },
+      {
+        "id": "f56R_2_1",
+        "type": "sliceable",
+        "shape": "polygon",
+        "x": 318.0,
+        "y": 349.0,
+        "w": 38,
+        "h": 38,
+        "r": null,
+        "angleDeg": 0.0,
+        "density": 0.0022,
+        "friction": 0.03,
+        "restitution": 0.015,
+        "isTarget": true,
+        "theme": "macaron",
+        "layers": [
+          "#FF8800",
+          "#FFD480"
+        ],
+        "vertices": [
+          {
+            "x": 4.92,
+            "y": -19.0
+          },
+          {
+            "x": 13.44,
+            "y": -13.91
+          },
+          {
+            "x": 18.35,
+            "y": -5.09
+          },
+          {
+            "x": 18.35,
+            "y": 5.09
+          },
+          {
+            "x": 13.44,
+            "y": 13.91
+          },
+          {
+            "x": 4.92,
+            "y": 19.0
+          },
+          {
+            "x": -4.92,
+            "y": 19.0
+          },
+          {
+            "x": -13.44,
+            "y": 13.91
+          },
+          {
+            "x": -18.35,
+            "y": 5.09
+          },
+          {
+            "x": -18.35,
+            "y": -5.09
+          },
+          {
+            "x": -13.44,
+            "y": -13.91
+          },
+          {
+            "x": -4.92,
+            "y": -19.0
+          }
+        ],
+        "fruitKind": "orange"
+      }
+    ]
+  },
+  {
+    "id": 57,
+    "chapter": 6,
+    "name": "借桥排雷·十字时序",
+    "nameEn": "Crossroads Delay-Shield",
+    "difficulty": "hard",
+    "archetype": "contraption_hybrid",
+    "maxCuts": 2,
+    "winPercent": 90,
+    "winRule": "avoid_hazard",
+    "hopperHeight": 0,
+    "isBenchmark": false,
+    "hintText": "炸弹正停在果仓上方的斜桥上！早拆桥必炸，先放炸弹过桥进右坑，再拆下方果仓！",
+    "hintTextEn": "NO BOMB! The bomb rests on the bridge above your fruits — clear the stopper FIRST to route it into the right cage!",
+    "staticWalls": [
+      {
+        "x": 66,
+        "y": 196,
+        "w": 14,
+        "h": 116,
+        "angleDeg": 0,
+        "friction": 0.01,
+        "role": "hopper_wall"
+      },
+      {
+        "x": 356,
+        "y": 430,
+        "w": 106,
+        "h": 14,
+        "angleDeg": 0,
+        "friction": 0.3,
+        "role": "pedestal"
+      },
+      {
+        "x": 304,
+        "y": 392,
+        "w": 12,
+        "h": 88,
+        "angleDeg": 0,
+        "friction": 0.2,
+        "role": "hopper_wall"
+      },
+      {
+        "x": 406,
+        "y": 356,
+        "w": 12,
+        "h": 162,
+        "angleDeg": 0,
+        "friction": 0.2,
+        "role": "hopper_wall"
+      },
+      {
+        "x": 86,
+        "y": 428,
+        "w": 12,
+        "h": 124,
+        "angleDeg": 0,
+        "friction": 0.01,
+        "role": "hopper_wall"
+      },
+      {
+        "x": 262,
+        "y": 428,
+        "w": 12,
+        "h": 124,
+        "angleDeg": 0,
+        "friction": 0.01,
+        "role": "hopper_wall"
+      },
+      {
+        "x": 48,
+        "y": 608,
+        "w": 144,
+        "h": 14,
+        "angleDeg": 32,
+        "friction": 0.01,
+        "role": "funnel"
+      },
+      {
+        "x": 366,
+        "y": 608,
+        "w": 144,
+        "h": 14,
+        "angleDeg": -32,
+        "friction": 0.01,
+        "role": "funnel"
+      }
+    ],
+    "steelPlates": [],
+    "glassWalls": [],
+    "pegs": [
+      {
+        "x": 104.6,
+        "y": 269.4,
+        "r": 8
+      },
+      {
+        "x": 232.7,
+        "y": 301.3,
+        "r": 8
+      },
+      {
+        "x": 114,
+        "y": 508,
+        "r": 8
+      },
+      {
+        "x": 234,
+        "y": 508,
+        "r": 8
+      }
+    ],
+    "seesaws": [],
+    "windmills": [],
+    "squeezeWalls": [],
+    "ropes": [],
+    "buttons": [],
+    "gates": [],
+    "objects": [
+      {
+        "id": "shield57",
+        "type": "multi_layer",
+        "shape": "polygon",
+        "x": 174,
+        "y": 264,
+        "w": 210,
+        "h": 22,
+        "r": null,
+        "angleDeg": 14,
+        "density": 0.0022,
+        "friction": 0.008,
+        "restitution": 0.015,
+        "isTarget": false,
+        "theme": "cake",
+        "layers": [
+          "#FF7F11",
+          "#FFE5B4"
+        ],
+        "vertices": [
+          {
+            "x": -99.5,
+            "y": -11.0
+          },
+          {
+            "x": 99.5,
+            "y": -11.0
+          },
+          {
+            "x": 105.0,
+            "y": -5.5
+          },
+          {
+            "x": 105.0,
+            "y": 5.5
+          },
+          {
+            "x": 99.5,
+            "y": 11.0
+          },
+          {
+            "x": -99.5,
+            "y": 11.0
+          },
+          {
+            "x": -105.0,
+            "y": 5.5
+          },
+          {
+            "x": -105.0,
+            "y": -5.5
+          }
+        ],
+        "fruitKind": "cake"
+      },
+      {
+        "id": "haz57",
+        "type": "hazard",
+        "shape": "circle",
+        "x": 121.8,
+        "y": 217.0,
+        "w": 40,
+        "h": 40,
+        "r": 20,
+        "angleDeg": 0.0,
+        "density": 0.005,
+        "friction": 0.005,
+        "restitution": 0.015,
+        "isTarget": false,
+        "theme": "jelly",
+        "layers": [
+          "#1F2937",
+          "#EF4444"
+        ]
+      },
+      {
+        "id": "stop57",
+        "type": "multi_layer",
+        "shape": "polygon",
+        "x": 168.2,
+        "y": 221.3,
+        "w": 22,
+        "h": 54,
+        "r": null,
+        "angleDeg": 14,
+        "density": 0.0022,
+        "friction": 0.14,
+        "restitution": 0.015,
+        "isTarget": false,
+        "theme": "cake",
+        "layers": [
+          "#FF006E",
+          "#FFC2DC"
+        ],
+        "vertices": [
+          {
+            "x": -6.16,
+            "y": -27.0
+          },
+          {
+            "x": 6.16,
+            "y": -27.0
+          },
+          {
+            "x": 11.0,
+            "y": -19.0
+          },
+          {
+            "x": 11.0,
+            "y": 19.0
+          },
+          {
+            "x": 6.16,
+            "y": 27.0
+          },
+          {
+            "x": -6.16,
+            "y": 27.0
+          },
+          {
+            "x": -11.0,
+            "y": 19.0
+          },
+          {
+            "x": -11.0,
+            "y": -19.0
+          }
+        ],
+        "fruitKind": "cake"
+      },
+      {
+        "id": "plug57",
+        "type": "multi_layer",
+        "shape": "polygon",
+        "x": 174,
+        "y": 484,
+        "w": 152,
+        "h": 24,
+        "r": null,
+        "angleDeg": 0.0,
+        "density": 0.0022,
+        "friction": 0.14,
+        "restitution": 0.015,
+        "isTarget": true,
+        "theme": "cake",
+        "layers": [
+          "#FF2E63",
+          "#FFD166"
+        ],
+        "vertices": [
+          {
+            "x": -70.0,
+            "y": -12.0
+          },
+          {
+            "x": 70.0,
+            "y": -12.0
+          },
+          {
+            "x": 76.0,
+            "y": -6.0
+          },
+          {
+            "x": 76.0,
+            "y": 6.0
+          },
+          {
+            "x": 70.0,
+            "y": 12.0
+          },
+          {
+            "x": -70.0,
+            "y": 12.0
+          },
+          {
+            "x": -76.0,
+            "y": 6.0
+          },
+          {
+            "x": -76.0,
+            "y": -6.0
+          }
+        ],
+        "fruitKind": "cake"
+      },
+      {
+        "id": "f57_0_0",
+        "type": "jelly",
+        "shape": "polygon",
+        "x": 130.0,
+        "y": 445.0,
+        "w": 42,
+        "h": 42,
+        "r": null,
+        "angleDeg": 0.0,
+        "density": 0.0022,
+        "friction": 0.04,
+        "restitution": 0.015,
+        "isTarget": true,
+        "theme": "macaron",
+        "layers": [
+          "#8CE619",
+          "#65A30D"
+        ],
+        "vertices": [
+          {
+            "x": 5.44,
+            "y": -21.0
+          },
+          {
+            "x": 14.85,
+            "y": -15.37
+          },
+          {
+            "x": 20.28,
+            "y": -5.63
+          },
+          {
+            "x": 20.28,
+            "y": 5.63
+          },
+          {
+            "x": 14.85,
+            "y": 15.37
+          },
+          {
+            "x": 5.44,
+            "y": 21.0
+          },
+          {
+            "x": -5.44,
+            "y": 21.0
+          },
+          {
+            "x": -14.85,
+            "y": 15.37
+          },
+          {
+            "x": -20.28,
+            "y": 5.63
+          },
+          {
+            "x": -20.28,
+            "y": -5.63
+          },
+          {
+            "x": -14.85,
+            "y": -15.37
+          },
+          {
+            "x": -5.44,
+            "y": -21.0
+          }
+        ],
+        "fruitKind": "kiwi"
+      },
+      {
+        "id": "f57_0_1",
+        "type": "sliceable",
+        "shape": "polygon",
+        "x": 174.0,
+        "y": 445.0,
+        "w": 42,
+        "h": 42,
+        "r": null,
+        "angleDeg": 0.0,
+        "density": 0.0022,
+        "friction": 0.04,
+        "restitution": 0.015,
+        "isTarget": true,
+        "theme": "macaron",
+        "layers": [
+          "#FF1E8E",
+          "#FFF5FA"
+        ],
+        "vertices": [
+          {
+            "x": 5.44,
+            "y": -21.0
+          },
+          {
+            "x": 14.85,
+            "y": -15.37
+          },
+          {
+            "x": 20.28,
+            "y": -5.63
+          },
+          {
+            "x": 20.28,
+            "y": 5.63
+          },
+          {
+            "x": 14.85,
+            "y": 15.37
+          },
+          {
+            "x": 5.44,
+            "y": 21.0
+          },
+          {
+            "x": -5.44,
+            "y": 21.0
+          },
+          {
+            "x": -14.85,
+            "y": 15.37
+          },
+          {
+            "x": -20.28,
+            "y": 5.63
+          },
+          {
+            "x": -20.28,
+            "y": -5.63
+          },
+          {
+            "x": -14.85,
+            "y": -15.37
+          },
+          {
+            "x": -5.44,
+            "y": -21.0
+          }
+        ],
+        "fruitKind": "dragonfruit"
+      },
+      {
+        "id": "f57_0_2",
+        "type": "jelly",
+        "shape": "polygon",
+        "x": 218.0,
+        "y": 445.0,
+        "w": 42,
+        "h": 42,
+        "r": null,
+        "angleDeg": 0.0,
+        "density": 0.0022,
+        "friction": 0.04,
+        "restitution": 0.015,
+        "isTarget": true,
+        "theme": "jelly",
+        "layers": [
+          "#FF7F11",
+          "#FFE5B4"
+        ],
+        "vertices": [
+          {
+            "x": 5.44,
+            "y": -21.0
+          },
+          {
+            "x": 14.85,
+            "y": -15.37
+          },
+          {
+            "x": 20.28,
+            "y": -5.63
+          },
+          {
+            "x": 20.28,
+            "y": 5.63
+          },
+          {
+            "x": 14.85,
+            "y": 15.37
+          },
+          {
+            "x": 5.44,
+            "y": 21.0
+          },
+          {
+            "x": -5.44,
+            "y": 21.0
+          },
+          {
+            "x": -14.85,
+            "y": 15.37
+          },
+          {
+            "x": -20.28,
+            "y": 5.63
+          },
+          {
+            "x": -20.28,
+            "y": -5.63
+          },
+          {
+            "x": -14.85,
+            "y": -15.37
+          },
+          {
+            "x": -5.44,
+            "y": -21.0
+          }
+        ],
+        "fruitKind": "berry"
+      },
+      {
+        "id": "f57_1_0",
+        "type": "sliceable",
+        "shape": "polygon",
+        "x": 130.0,
+        "y": 401.0,
+        "w": 42,
+        "h": 42,
+        "r": null,
+        "angleDeg": 0.0,
+        "density": 0.0022,
+        "friction": 0.04,
+        "restitution": 0.015,
+        "isTarget": true,
+        "theme": "jelly",
+        "layers": [
+          "#FF2E63",
+          "#FFD166"
+        ],
+        "vertices": [
+          {
+            "x": 5.44,
+            "y": -21.0
+          },
+          {
+            "x": 14.85,
+            "y": -15.37
+          },
+          {
+            "x": 20.28,
+            "y": -5.63
+          },
+          {
+            "x": 20.28,
+            "y": 5.63
+          },
+          {
+            "x": 14.85,
+            "y": 15.37
+          },
+          {
+            "x": 5.44,
+            "y": 21.0
+          },
+          {
+            "x": -5.44,
+            "y": 21.0
+          },
+          {
+            "x": -14.85,
+            "y": 15.37
+          },
+          {
+            "x": -20.28,
+            "y": 5.63
+          },
+          {
+            "x": -20.28,
+            "y": -5.63
+          },
+          {
+            "x": -14.85,
+            "y": -15.37
+          },
+          {
+            "x": -5.44,
+            "y": -21.0
+          }
+        ],
+        "fruitKind": "jelly"
+      },
+      {
+        "id": "f57_1_1",
+        "type": "jelly",
+        "shape": "polygon",
+        "x": 174.0,
+        "y": 401.0,
+        "w": 42,
+        "h": 42,
+        "r": null,
+        "angleDeg": 0.0,
+        "density": 0.0022,
+        "friction": 0.04,
+        "restitution": 0.015,
+        "isTarget": true,
+        "theme": "watermelon",
+        "layers": [
+          "#FF3B5C",
+          "#22C55E"
+        ],
+        "vertices": [
+          {
+            "x": 5.44,
+            "y": -21.0
+          },
+          {
+            "x": 14.85,
+            "y": -15.37
+          },
+          {
+            "x": 20.28,
+            "y": -5.63
+          },
+          {
+            "x": 20.28,
+            "y": 5.63
+          },
+          {
+            "x": 14.85,
+            "y": 15.37
+          },
+          {
+            "x": 5.44,
+            "y": 21.0
+          },
+          {
+            "x": -5.44,
+            "y": 21.0
+          },
+          {
+            "x": -14.85,
+            "y": 15.37
+          },
+          {
+            "x": -20.28,
+            "y": 5.63
+          },
+          {
+            "x": -20.28,
+            "y": -5.63
+          },
+          {
+            "x": -14.85,
+            "y": -15.37
+          },
+          {
+            "x": -5.44,
+            "y": -21.0
+          }
+        ],
+        "fruitKind": "watermelon"
+      },
+      {
+        "id": "f57_1_2",
+        "type": "sliceable",
+        "shape": "polygon",
+        "x": 218.0,
+        "y": 401.0,
+        "w": 42,
+        "h": 42,
+        "r": null,
+        "angleDeg": 0.0,
+        "density": 0.0022,
+        "friction": 0.04,
+        "restitution": 0.015,
+        "isTarget": true,
+        "theme": "macaron",
+        "layers": [
+          "#FF8800",
+          "#FFD480"
+        ],
+        "vertices": [
+          {
+            "x": 5.44,
+            "y": -21.0
+          },
+          {
+            "x": 14.85,
+            "y": -15.37
+          },
+          {
+            "x": 20.28,
+            "y": -5.63
+          },
+          {
+            "x": 20.28,
+            "y": 5.63
+          },
+          {
+            "x": 14.85,
+            "y": 15.37
+          },
+          {
+            "x": 5.44,
+            "y": 21.0
+          },
+          {
+            "x": -5.44,
+            "y": 21.0
+          },
+          {
+            "x": -14.85,
+            "y": 15.37
+          },
+          {
+            "x": -20.28,
+            "y": 5.63
+          },
+          {
+            "x": -20.28,
+            "y": -5.63
+          },
+          {
+            "x": -14.85,
+            "y": -15.37
+          },
+          {
+            "x": -5.44,
+            "y": -21.0
+          }
+        ],
+        "fruitKind": "orange"
+      },
+      {
+        "id": "f57_2_0",
+        "type": "jelly",
+        "shape": "polygon",
+        "x": 130.0,
+        "y": 357.0,
+        "w": 42,
+        "h": 42,
+        "r": null,
+        "angleDeg": 0.0,
+        "density": 0.0022,
+        "friction": 0.04,
+        "restitution": 0.015,
+        "isTarget": true,
+        "theme": "macaron",
+        "layers": [
+          "#FFE047",
+          "#FFF6B8"
+        ],
+        "vertices": [
+          {
+            "x": 5.44,
+            "y": -21.0
+          },
+          {
+            "x": 14.85,
+            "y": -15.37
+          },
+          {
+            "x": 20.28,
+            "y": -5.63
+          },
+          {
+            "x": 20.28,
+            "y": 5.63
+          },
+          {
+            "x": 14.85,
+            "y": 15.37
+          },
+          {
+            "x": 5.44,
+            "y": 21.0
+          },
+          {
+            "x": -5.44,
+            "y": 21.0
+          },
+          {
+            "x": -14.85,
+            "y": 15.37
+          },
+          {
+            "x": -20.28,
+            "y": 5.63
+          },
+          {
+            "x": -20.28,
+            "y": -5.63
+          },
+          {
+            "x": -14.85,
+            "y": -15.37
+          },
+          {
+            "x": -5.44,
+            "y": -21.0
+          }
+        ],
+        "fruitKind": "lemon"
+      },
+      {
+        "id": "f57_2_1",
+        "type": "sliceable",
+        "shape": "polygon",
+        "x": 174.0,
+        "y": 357.0,
+        "w": 42,
+        "h": 42,
+        "r": null,
+        "angleDeg": 0.0,
+        "density": 0.0022,
+        "friction": 0.04,
+        "restitution": 0.015,
+        "isTarget": true,
+        "theme": "macaron",
+        "layers": [
+          "#8CE619",
+          "#65A30D"
+        ],
+        "vertices": [
+          {
+            "x": 5.44,
+            "y": -21.0
+          },
+          {
+            "x": 14.85,
+            "y": -15.37
+          },
+          {
+            "x": 20.28,
+            "y": -5.63
+          },
+          {
+            "x": 20.28,
+            "y": 5.63
+          },
+          {
+            "x": 14.85,
+            "y": 15.37
+          },
+          {
+            "x": 5.44,
+            "y": 21.0
+          },
+          {
+            "x": -5.44,
+            "y": 21.0
+          },
+          {
+            "x": -14.85,
+            "y": 15.37
+          },
+          {
+            "x": -20.28,
+            "y": 5.63
+          },
+          {
+            "x": -20.28,
+            "y": -5.63
+          },
+          {
+            "x": -14.85,
+            "y": -15.37
+          },
+          {
+            "x": -5.44,
+            "y": -21.0
+          }
+        ],
+        "fruitKind": "kiwi"
+      },
+      {
+        "id": "f57_2_2",
+        "type": "jelly",
+        "shape": "polygon",
+        "x": 218.0,
+        "y": 357.0,
+        "w": 42,
+        "h": 42,
+        "r": null,
+        "angleDeg": 0.0,
+        "density": 0.0022,
+        "friction": 0.04,
+        "restitution": 0.015,
+        "isTarget": true,
+        "theme": "macaron",
+        "layers": [
+          "#FF1E8E",
+          "#FFF5FA"
+        ],
+        "vertices": [
+          {
+            "x": 5.44,
+            "y": -21.0
+          },
+          {
+            "x": 14.85,
+            "y": -15.37
+          },
+          {
+            "x": 20.28,
+            "y": -5.63
+          },
+          {
+            "x": 20.28,
+            "y": 5.63
+          },
+          {
+            "x": 14.85,
+            "y": 15.37
+          },
+          {
+            "x": 5.44,
+            "y": 21.0
+          },
+          {
+            "x": -5.44,
+            "y": 21.0
+          },
+          {
+            "x": -14.85,
+            "y": 15.37
+          },
+          {
+            "x": -20.28,
+            "y": 5.63
+          },
+          {
+            "x": -20.28,
+            "y": -5.63
+          },
+          {
+            "x": -14.85,
+            "y": -15.37
+          },
+          {
+            "x": -5.44,
+            "y": -21.0
+          }
+        ],
+        "fruitKind": "dragonfruit"
+      }
+    ]
+  },
+  {
+    "id": 58,
+    "chapter": 6,
+    "name": "冰晶双锁·斜线贯通",
+    "nameEn": "Collinear Twin-Ice Gauntlet",
+    "difficulty": "super_hard",
+    "archetype": "contraption_hybrid",
+    "maxCuts": 3,
+    "winPercent": 90,
+    "winRule": "percent",
+    "hopperHeight": 0,
+    "isBenchmark": false,
+    "hintText": "两道冰门各需两刀才能劈开，但你只有 3 刀！寻找穿透双冰的唯一斜线！",
+    "hintTextEn": "Each ice gate takes 2 hits, yet you only have 3 cuts! Find the single diagonal line piercing BOTH gates!",
+    "staticWalls": [
+      {
+        "x": 54,
+        "y": 608,
+        "w": 148,
+        "h": 14,
+        "angleDeg": 32,
+        "friction": 0.01,
+        "role": "funnel"
+      },
+      {
+        "x": 366,
+        "y": 608,
+        "w": 148,
+        "h": 14,
+        "angleDeg": -32,
+        "friction": 0.01,
+        "role": "funnel"
+      }
+    ],
+    "steelPlates": [
+      {
+        "x": 318,
+        "y": 294,
+        "w": 112,
+        "h": 14,
+        "angleDeg": -28
+      },
+      {
+        "x": 102,
+        "y": 462,
+        "w": 112,
+        "h": 14,
+        "angleDeg": 28
+      }
+    ],
+    "glassWalls": [],
+    "pegs": [
+      {
+        "x": 96,
+        "y": 318,
+        "r": 7
+      },
+      {
+        "x": 216,
+        "y": 318,
+        "r": 7
+      },
+      {
+        "x": 204,
+        "y": 468,
+        "r": 7
+      },
+      {
+        "x": 324,
+        "y": 468,
+        "r": 7
+      }
+    ],
+    "seesaws": [],
+    "windmills": [],
+    "squeezeWalls": [],
+    "ropes": [],
+    "buttons": [],
+    "gates": [],
+    "objects": [
+      {
+        "id": "ice58_L",
+        "type": "frozen_shell",
+        "shape": "polygon",
+        "x": 156,
+        "y": 294,
+        "w": 134,
+        "h": 30,
+        "r": null,
+        "angleDeg": 0.0,
+        "density": 0.004,
+        "friction": 0.12,
+        "restitution": 0.015,
+        "isTarget": false,
+        "theme": "cake",
+        "layers": [
+          "#7DD3FC",
+          "#E0F2FE"
+        ],
+        "vertices": [
+          {
+            "x": -60.0,
+            "y": -15.0
+          },
+          {
+            "x": 60.0,
+            "y": -15.0
+          },
+          {
+            "x": 67.0,
+            "y": -8.0
+          },
+          {
+            "x": 67.0,
+            "y": 8.0
+          },
+          {
+            "x": 60.0,
+            "y": 15.0
+          },
+          {
+            "x": -60.0,
+            "y": 15.0
+          },
+          {
+            "x": -67.0,
+            "y": 8.0
+          },
+          {
+            "x": -67.0,
+            "y": -8.0
+          }
+        ]
+      },
+      {
+        "id": "ice58_R",
+        "type": "frozen_shell",
+        "shape": "polygon",
+        "x": 264,
+        "y": 444,
+        "w": 134,
+        "h": 30,
+        "r": null,
+        "angleDeg": 0.0,
+        "density": 0.004,
+        "friction": 0.12,
+        "restitution": 0.015,
+        "isTarget": false,
+        "theme": "cake",
+        "layers": [
+          "#7DD3FC",
+          "#E0F2FE"
+        ],
+        "vertices": [
+          {
+            "x": -60.0,
+            "y": -15.0
+          },
+          {
+            "x": 60.0,
+            "y": -15.0
+          },
+          {
+            "x": 67.0,
+            "y": -8.0
+          },
+          {
+            "x": 67.0,
+            "y": 8.0
+          },
+          {
+            "x": 60.0,
+            "y": 15.0
+          },
+          {
+            "x": -60.0,
+            "y": 15.0
+          },
+          {
+            "x": -67.0,
+            "y": 8.0
+          },
+          {
+            "x": -67.0,
+            "y": -8.0
+          }
+        ]
+      },
+      {
+        "id": "f58_L_0_0",
+        "type": "jelly",
+        "shape": "polygon",
+        "x": 116.0,
+        "y": 253.0,
+        "w": 38,
+        "h": 38,
+        "r": null,
+        "angleDeg": 0.0,
+        "density": 0.0022,
+        "friction": 0.03,
+        "restitution": 0.015,
+        "isTarget": true,
+        "theme": "macaron",
+        "layers": [
+          "#FF1E8E",
+          "#FFF5FA"
+        ],
+        "vertices": [
+          {
+            "x": 4.92,
+            "y": -19.0
+          },
+          {
+            "x": 13.44,
+            "y": -13.91
+          },
+          {
+            "x": 18.35,
+            "y": -5.09
+          },
+          {
+            "x": 18.35,
+            "y": 5.09
+          },
+          {
+            "x": 13.44,
+            "y": 13.91
+          },
+          {
+            "x": 4.92,
+            "y": 19.0
+          },
+          {
+            "x": -4.92,
+            "y": 19.0
+          },
+          {
+            "x": -13.44,
+            "y": 13.91
+          },
+          {
+            "x": -18.35,
+            "y": 5.09
+          },
+          {
+            "x": -18.35,
+            "y": -5.09
+          },
+          {
+            "x": -13.44,
+            "y": -13.91
+          },
+          {
+            "x": -4.92,
+            "y": -19.0
+          }
+        ],
+        "fruitKind": "dragonfruit"
+      },
+      {
+        "id": "f58_L_0_1",
+        "type": "sliceable",
+        "shape": "polygon",
+        "x": 156.0,
+        "y": 253.0,
+        "w": 38,
+        "h": 38,
+        "r": null,
+        "angleDeg": 0.0,
+        "density": 0.0022,
+        "friction": 0.03,
+        "restitution": 0.015,
+        "isTarget": true,
+        "theme": "jelly",
+        "layers": [
+          "#06D6A0",
+          "#D9FFF5"
+        ],
+        "vertices": [
+          {
+            "x": 4.92,
+            "y": -19.0
+          },
+          {
+            "x": 13.44,
+            "y": -13.91
+          },
+          {
+            "x": 18.35,
+            "y": -5.09
+          },
+          {
+            "x": 18.35,
+            "y": 5.09
+          },
+          {
+            "x": 13.44,
+            "y": 13.91
+          },
+          {
+            "x": 4.92,
+            "y": 19.0
+          },
+          {
+            "x": -4.92,
+            "y": 19.0
+          },
+          {
+            "x": -13.44,
+            "y": 13.91
+          },
+          {
+            "x": -18.35,
+            "y": 5.09
+          },
+          {
+            "x": -18.35,
+            "y": -5.09
+          },
+          {
+            "x": -13.44,
+            "y": -13.91
+          },
+          {
+            "x": -4.92,
+            "y": -19.0
+          }
+        ],
+        "fruitKind": "berry"
+      },
+      {
+        "id": "f58_L_0_2",
+        "type": "jelly",
+        "shape": "polygon",
+        "x": 196.0,
+        "y": 253.0,
+        "w": 38,
+        "h": 38,
+        "r": null,
+        "angleDeg": 0.0,
+        "density": 0.0022,
+        "friction": 0.03,
+        "restitution": 0.015,
+        "isTarget": true,
+        "theme": "jelly",
+        "layers": [
+          "#8338EC",
+          "#E2CFFF"
+        ],
+        "vertices": [
+          {
+            "x": 4.92,
+            "y": -19.0
+          },
+          {
+            "x": 13.44,
+            "y": -13.91
+          },
+          {
+            "x": 18.35,
+            "y": -5.09
+          },
+          {
+            "x": 18.35,
+            "y": 5.09
+          },
+          {
+            "x": 13.44,
+            "y": 13.91
+          },
+          {
+            "x": 4.92,
+            "y": 19.0
+          },
+          {
+            "x": -4.92,
+            "y": 19.0
+          },
+          {
+            "x": -13.44,
+            "y": 13.91
+          },
+          {
+            "x": -18.35,
+            "y": 5.09
+          },
+          {
+            "x": -18.35,
+            "y": -5.09
+          },
+          {
+            "x": -13.44,
+            "y": -13.91
+          },
+          {
+            "x": -4.92,
+            "y": -19.0
+          }
+        ],
+        "fruitKind": "jelly"
+      },
+      {
+        "id": "f58_L_1_0",
+        "type": "sliceable",
+        "shape": "polygon",
+        "x": 116.0,
+        "y": 213.0,
+        "w": 38,
+        "h": 38,
+        "r": null,
+        "angleDeg": 0.0,
+        "density": 0.0022,
+        "friction": 0.03,
+        "restitution": 0.015,
+        "isTarget": true,
+        "theme": "watermelon",
+        "layers": [
+          "#FF3B5C",
+          "#22C55E"
+        ],
+        "vertices": [
+          {
+            "x": 4.92,
+            "y": -19.0
+          },
+          {
+            "x": 13.44,
+            "y": -13.91
+          },
+          {
+            "x": 18.35,
+            "y": -5.09
+          },
+          {
+            "x": 18.35,
+            "y": 5.09
+          },
+          {
+            "x": 13.44,
+            "y": 13.91
+          },
+          {
+            "x": 4.92,
+            "y": 19.0
+          },
+          {
+            "x": -4.92,
+            "y": 19.0
+          },
+          {
+            "x": -13.44,
+            "y": 13.91
+          },
+          {
+            "x": -18.35,
+            "y": 5.09
+          },
+          {
+            "x": -18.35,
+            "y": -5.09
+          },
+          {
+            "x": -13.44,
+            "y": -13.91
+          },
+          {
+            "x": -4.92,
+            "y": -19.0
+          }
+        ],
+        "fruitKind": "watermelon"
+      },
+      {
+        "id": "f58_L_1_1",
+        "type": "jelly",
+        "shape": "polygon",
+        "x": 156.0,
+        "y": 213.0,
+        "w": 38,
+        "h": 38,
+        "r": null,
+        "angleDeg": 0.0,
+        "density": 0.0022,
+        "friction": 0.03,
+        "restitution": 0.015,
+        "isTarget": true,
+        "theme": "macaron",
+        "layers": [
+          "#FF8800",
+          "#FFD480"
+        ],
+        "vertices": [
+          {
+            "x": 4.92,
+            "y": -19.0
+          },
+          {
+            "x": 13.44,
+            "y": -13.91
+          },
+          {
+            "x": 18.35,
+            "y": -5.09
+          },
+          {
+            "x": 18.35,
+            "y": 5.09
+          },
+          {
+            "x": 13.44,
+            "y": 13.91
+          },
+          {
+            "x": 4.92,
+            "y": 19.0
+          },
+          {
+            "x": -4.92,
+            "y": 19.0
+          },
+          {
+            "x": -13.44,
+            "y": 13.91
+          },
+          {
+            "x": -18.35,
+            "y": 5.09
+          },
+          {
+            "x": -18.35,
+            "y": -5.09
+          },
+          {
+            "x": -13.44,
+            "y": -13.91
+          },
+          {
+            "x": -4.92,
+            "y": -19.0
+          }
+        ],
+        "fruitKind": "orange"
+      },
+      {
+        "id": "f58_L_1_2",
+        "type": "sliceable",
+        "shape": "polygon",
+        "x": 196.0,
+        "y": 213.0,
+        "w": 38,
+        "h": 38,
+        "r": null,
+        "angleDeg": 0.0,
+        "density": 0.0022,
+        "friction": 0.03,
+        "restitution": 0.015,
+        "isTarget": true,
+        "theme": "macaron",
+        "layers": [
+          "#FFE047",
+          "#FFF6B8"
+        ],
+        "vertices": [
+          {
+            "x": 4.92,
+            "y": -19.0
+          },
+          {
+            "x": 13.44,
+            "y": -13.91
+          },
+          {
+            "x": 18.35,
+            "y": -5.09
+          },
+          {
+            "x": 18.35,
+            "y": 5.09
+          },
+          {
+            "x": 13.44,
+            "y": 13.91
+          },
+          {
+            "x": 4.92,
+            "y": 19.0
+          },
+          {
+            "x": -4.92,
+            "y": 19.0
+          },
+          {
+            "x": -13.44,
+            "y": 13.91
+          },
+          {
+            "x": -18.35,
+            "y": 5.09
+          },
+          {
+            "x": -18.35,
+            "y": -5.09
+          },
+          {
+            "x": -13.44,
+            "y": -13.91
+          },
+          {
+            "x": -4.92,
+            "y": -19.0
+          }
+        ],
+        "fruitKind": "lemon"
+      },
+      {
+        "id": "f58_R_0_0",
+        "type": "jelly",
+        "shape": "polygon",
+        "x": 224.0,
+        "y": 403.0,
+        "w": 38,
+        "h": 38,
+        "r": null,
+        "angleDeg": 0.0,
+        "density": 0.0022,
+        "friction": 0.03,
+        "restitution": 0.015,
+        "isTarget": true,
+        "theme": "macaron",
+        "layers": [
+          "#8CE619",
+          "#65A30D"
+        ],
+        "vertices": [
+          {
+            "x": 4.92,
+            "y": -19.0
+          },
+          {
+            "x": 13.44,
+            "y": -13.91
+          },
+          {
+            "x": 18.35,
+            "y": -5.09
+          },
+          {
+            "x": 18.35,
+            "y": 5.09
+          },
+          {
+            "x": 13.44,
+            "y": 13.91
+          },
+          {
+            "x": 4.92,
+            "y": 19.0
+          },
+          {
+            "x": -4.92,
+            "y": 19.0
+          },
+          {
+            "x": -13.44,
+            "y": 13.91
+          },
+          {
+            "x": -18.35,
+            "y": 5.09
+          },
+          {
+            "x": -18.35,
+            "y": -5.09
+          },
+          {
+            "x": -13.44,
+            "y": -13.91
+          },
+          {
+            "x": -4.92,
+            "y": -19.0
+          }
+        ],
+        "fruitKind": "kiwi"
+      },
+      {
+        "id": "f58_R_0_1",
+        "type": "sliceable",
+        "shape": "polygon",
+        "x": 264.0,
+        "y": 403.0,
+        "w": 38,
+        "h": 38,
+        "r": null,
+        "angleDeg": 0.0,
+        "density": 0.0022,
+        "friction": 0.03,
+        "restitution": 0.015,
+        "isTarget": true,
+        "theme": "macaron",
+        "layers": [
+          "#FF1E8E",
+          "#FFF5FA"
+        ],
+        "vertices": [
+          {
+            "x": 4.92,
+            "y": -19.0
+          },
+          {
+            "x": 13.44,
+            "y": -13.91
+          },
+          {
+            "x": 18.35,
+            "y": -5.09
+          },
+          {
+            "x": 18.35,
+            "y": 5.09
+          },
+          {
+            "x": 13.44,
+            "y": 13.91
+          },
+          {
+            "x": 4.92,
+            "y": 19.0
+          },
+          {
+            "x": -4.92,
+            "y": 19.0
+          },
+          {
+            "x": -13.44,
+            "y": 13.91
+          },
+          {
+            "x": -18.35,
+            "y": 5.09
+          },
+          {
+            "x": -18.35,
+            "y": -5.09
+          },
+          {
+            "x": -13.44,
+            "y": -13.91
+          },
+          {
+            "x": -4.92,
+            "y": -19.0
+          }
+        ],
+        "fruitKind": "dragonfruit"
+      },
+      {
+        "id": "f58_R_0_2",
+        "type": "jelly",
+        "shape": "polygon",
+        "x": 304.0,
+        "y": 403.0,
+        "w": 38,
+        "h": 38,
+        "r": null,
+        "angleDeg": 0.0,
+        "density": 0.0022,
+        "friction": 0.03,
+        "restitution": 0.015,
+        "isTarget": true,
+        "theme": "jelly",
+        "layers": [
+          "#118AB2",
+          "#B8ECFF"
+        ],
+        "vertices": [
+          {
+            "x": 4.92,
+            "y": -19.0
+          },
+          {
+            "x": 13.44,
+            "y": -13.91
+          },
+          {
+            "x": 18.35,
+            "y": -5.09
+          },
+          {
+            "x": 18.35,
+            "y": 5.09
+          },
+          {
+            "x": 13.44,
+            "y": 13.91
+          },
+          {
+            "x": 4.92,
+            "y": 19.0
+          },
+          {
+            "x": -4.92,
+            "y": 19.0
+          },
+          {
+            "x": -13.44,
+            "y": 13.91
+          },
+          {
+            "x": -18.35,
+            "y": 5.09
+          },
+          {
+            "x": -18.35,
+            "y": -5.09
+          },
+          {
+            "x": -13.44,
+            "y": -13.91
+          },
+          {
+            "x": -4.92,
+            "y": -19.0
+          }
+        ],
+        "fruitKind": "berry"
+      },
+      {
+        "id": "f58_R_1_0",
+        "type": "sliceable",
+        "shape": "polygon",
+        "x": 224.0,
+        "y": 363.0,
+        "w": 38,
+        "h": 38,
+        "r": null,
+        "angleDeg": 0.0,
+        "density": 0.0022,
+        "friction": 0.03,
+        "restitution": 0.015,
+        "isTarget": true,
+        "theme": "jelly",
+        "layers": [
+          "#FF006E",
+          "#FFC2DC"
+        ],
+        "vertices": [
+          {
+            "x": 4.92,
+            "y": -19.0
+          },
+          {
+            "x": 13.44,
+            "y": -13.91
+          },
+          {
+            "x": 18.35,
+            "y": -5.09
+          },
+          {
+            "x": 18.35,
+            "y": 5.09
+          },
+          {
+            "x": 13.44,
+            "y": 13.91
+          },
+          {
+            "x": 4.92,
+            "y": 19.0
+          },
+          {
+            "x": -4.92,
+            "y": 19.0
+          },
+          {
+            "x": -13.44,
+            "y": 13.91
+          },
+          {
+            "x": -18.35,
+            "y": 5.09
+          },
+          {
+            "x": -18.35,
+            "y": -5.09
+          },
+          {
+            "x": -13.44,
+            "y": -13.91
+          },
+          {
+            "x": -4.92,
+            "y": -19.0
+          }
+        ],
+        "fruitKind": "jelly"
+      },
+      {
+        "id": "f58_R_1_1",
+        "type": "jelly",
+        "shape": "polygon",
+        "x": 264.0,
+        "y": 363.0,
+        "w": 38,
+        "h": 38,
+        "r": null,
+        "angleDeg": 0.0,
+        "density": 0.0022,
+        "friction": 0.03,
+        "restitution": 0.015,
+        "isTarget": true,
+        "theme": "watermelon",
+        "layers": [
+          "#FF3B5C",
+          "#22C55E"
+        ],
+        "vertices": [
+          {
+            "x": 4.92,
+            "y": -19.0
+          },
+          {
+            "x": 13.44,
+            "y": -13.91
+          },
+          {
+            "x": 18.35,
+            "y": -5.09
+          },
+          {
+            "x": 18.35,
+            "y": 5.09
+          },
+          {
+            "x": 13.44,
+            "y": 13.91
+          },
+          {
+            "x": 4.92,
+            "y": 19.0
+          },
+          {
+            "x": -4.92,
+            "y": 19.0
+          },
+          {
+            "x": -13.44,
+            "y": 13.91
+          },
+          {
+            "x": -18.35,
+            "y": 5.09
+          },
+          {
+            "x": -18.35,
+            "y": -5.09
+          },
+          {
+            "x": -13.44,
+            "y": -13.91
+          },
+          {
+            "x": -4.92,
+            "y": -19.0
+          }
+        ],
+        "fruitKind": "watermelon"
+      },
+      {
+        "id": "f58_R_1_2",
+        "type": "sliceable",
+        "shape": "polygon",
+        "x": 304.0,
+        "y": 363.0,
+        "w": 38,
+        "h": 38,
+        "r": null,
+        "angleDeg": 0.0,
+        "density": 0.0022,
+        "friction": 0.03,
+        "restitution": 0.015,
+        "isTarget": true,
+        "theme": "macaron",
+        "layers": [
+          "#FF8800",
+          "#FFD480"
+        ],
+        "vertices": [
+          {
+            "x": 4.92,
+            "y": -19.0
+          },
+          {
+            "x": 13.44,
+            "y": -13.91
+          },
+          {
+            "x": 18.35,
+            "y": -5.09
+          },
+          {
+            "x": 18.35,
+            "y": 5.09
+          },
+          {
+            "x": 13.44,
+            "y": 13.91
+          },
+          {
+            "x": 4.92,
+            "y": 19.0
+          },
+          {
+            "x": -4.92,
+            "y": 19.0
+          },
+          {
+            "x": -13.44,
+            "y": 13.91
+          },
+          {
+            "x": -18.35,
+            "y": 5.09
+          },
+          {
+            "x": -18.35,
+            "y": -5.09
+          },
+          {
+            "x": -13.44,
+            "y": -13.91
+          },
+          {
+            "x": -4.92,
+            "y": -19.0
+          }
+        ],
+        "fruitKind": "orange"
+      }
+    ]
+  },
+  {
+    "id": 59,
+    "chapter": 6,
+    "name": "双风车液压排雷",
+    "nameEn": "Windmill Squeeze Quarantine",
+    "difficulty": "super_hard",
+    "archetype": "active_squeeze",
+    "maxCuts": 2,
+    "winPercent": 90,
+    "winRule": "avoid_hazard",
+    "hopperHeight": 0,
+    "isBenchmark": false,
+    "hintText": "液压墙步步紧逼，双风车在下方飞转！仅限两刀，先锁死右上雷道再切果仓！",
+    "hintTextEn": "NO BOMB! Hydraulic wall closing in above twin windmills — lock the bomb chute FIRST, only 2 cuts!",
+    "staticWalls": [
+      {
+        "x": 56,
+        "y": 264,
+        "w": 64,
+        "h": 14,
+        "angleDeg": 0,
+        "friction": 0.25,
+        "role": "pedestal"
+      },
+      {
+        "x": 354,
+        "y": 212,
+        "w": 112,
+        "h": 14,
+        "angleDeg": -28,
+        "friction": 0.005,
+        "role": "ramp"
+      },
+      {
+        "x": 24,
+        "y": 460,
+        "w": 12,
+        "h": 260,
+        "angleDeg": 0,
+        "friction": 0.01,
+        "role": "hopper_wall"
+      },
+      {
+        "x": 396,
+        "y": 460,
+        "w": 12,
+        "h": 260,
+        "angleDeg": 0,
+        "friction": 0.01,
+        "role": "hopper_wall"
+      },
+      {
+        "x": 54,
+        "y": 608,
+        "w": 146,
+        "h": 14,
+        "angleDeg": 32,
+        "friction": 0.01,
+        "role": "funnel"
+      },
+      {
+        "x": 366,
+        "y": 608,
+        "w": 146,
+        "h": 14,
+        "angleDeg": -32,
+        "friction": 0.01,
+        "role": "funnel"
+      }
+    ],
+    "steelPlates": [],
+    "glassWalls": [],
+    "pegs": [
+      {
+        "x": 154,
+        "y": 406,
+        "r": 8
+      },
+      {
+        "x": 278,
+        "y": 406,
+        "r": 8
+      }
+    ],
+    "seesaws": [],
+    "windmills": [
+      {
+        "id": "wm59_L",
+        "x": 126,
+        "y": 512,
+        "bladeLength": 112,
+        "bladeWidth": 13,
+        "angularSpeed": 1.65,
+        "initialAngleDeg": 15
+      },
+      {
+        "id": "wm59_R",
+        "x": 294,
+        "y": 512,
+        "bladeLength": 112,
+        "bladeWidth": 13,
+        "angularSpeed": -1.65,
+        "initialAngleDeg": -15
+      }
+    ],
+    "squeezeWalls": [
+      {
+        "side": "left",
+        "x": 118,
+        "y": 310,
+        "w": 18,
+        "h": 148,
+        "angleDeg": 0,
+        "targetX": 148,
+        "speed": 10,
+        "maxPressure": 2.2,
+        "trigger": "after_first_cut"
+      }
+    ],
+    "ropes": [
+      {
+        "id": "r59_btn",
+        "anchorX": 56,
+        "anchorY": 96,
+        "targetId": "iron59"
+      }
+    ],
+    "buttons": [
+      {
+        "id": "btn59",
+        "x": 56,
+        "y": 252,
+        "w": 56,
+        "h": 12,
+        "gateIds": [
+          "gate59_lock"
+        ],
+        "color": "#00D4FF"
+      }
+    ],
+    "gates": [
+      {
+        "id": "gate59_lock",
+        "x": 310,
+        "y": 98,
+        "w": 16,
+        "h": 84,
+        "angleDeg": 0,
+        "openDx": 0,
+        "openDy": 104,
+        "speed": 14.0,
+        "color": "#00D4FF"
+      }
+    ],
+    "objects": [
+      {
+        "id": "iron59",
+        "type": "iron_core",
+        "shape": "circle",
+        "x": 56,
+        "y": 174,
+        "w": 34,
+        "h": 34,
+        "r": 17,
+        "angleDeg": 0.0,
+        "density": 0.015,
+        "friction": 0.02,
+        "restitution": 0.06,
+        "isTarget": false,
+        "theme": "jelly",
+        "layers": [
+          "#323A46",
+          "#5E6B7E"
+        ]
+      },
+      {
+        "id": "haz59",
+        "type": "hazard",
+        "shape": "circle",
+        "x": 334,
+        "y": 186,
+        "w": 40,
+        "h": 40,
+        "r": 20,
+        "angleDeg": 0.0,
+        "density": 0.005,
+        "friction": 0.005,
+        "restitution": 0.015,
+        "isTarget": false,
+        "theme": "jelly",
+        "layers": [
+          "#1F2937",
+          "#EF4444"
+        ]
+      },
+      {
+        "id": "guard59",
+        "type": "sliceable",
+        "shape": "polygon",
+        "x": 290,
+        "y": 206,
+        "w": 44,
+        "h": 44,
+        "r": null,
+        "angleDeg": 0.0,
+        "density": 0.0022,
+        "friction": 0.04,
+        "restitution": 0.015,
+        "isTarget": true,
+        "theme": "watermelon",
+        "layers": [
+          "#FF3B5C",
+          "#22C55E"
+        ],
+        "vertices": [
+          {
+            "x": 5.69,
+            "y": -22.0
+          },
+          {
+            "x": 15.56,
+            "y": -16.11
+          },
+          {
+            "x": 21.25,
+            "y": -5.89
+          },
+          {
+            "x": 21.25,
+            "y": 5.89
+          },
+          {
+            "x": 15.56,
+            "y": 16.11
+          },
+          {
+            "x": 5.69,
+            "y": 22.0
+          },
+          {
+            "x": -5.69,
+            "y": 22.0
+          },
+          {
+            "x": -15.56,
+            "y": 16.11
+          },
+          {
+            "x": -21.25,
+            "y": 5.89
+          },
+          {
+            "x": -21.25,
+            "y": -5.89
+          },
+          {
+            "x": -15.56,
+            "y": -16.11
+          },
+          {
+            "x": -5.69,
+            "y": -22.0
+          }
+        ],
+        "fruitKind": "watermelon"
+      },
+      {
+        "id": "plug59",
+        "type": "multi_layer",
+        "shape": "polygon",
+        "x": 216,
+        "y": 382,
+        "w": 152,
+        "h": 24,
+        "r": null,
+        "angleDeg": 0.0,
+        "density": 0.0022,
+        "friction": 0.16,
+        "restitution": 0.015,
+        "isTarget": true,
+        "theme": "cake",
+        "layers": [
+          "#118AB2",
+          "#B8ECFF"
+        ],
+        "vertices": [
+          {
+            "x": -70.0,
+            "y": -12.0
+          },
+          {
+            "x": 70.0,
+            "y": -12.0
+          },
+          {
+            "x": 76.0,
+            "y": -6.0
+          },
+          {
+            "x": 76.0,
+            "y": 6.0
+          },
+          {
+            "x": 70.0,
+            "y": 12.0
+          },
+          {
+            "x": -70.0,
+            "y": 12.0
+          },
+          {
+            "x": -76.0,
+            "y": 6.0
+          },
+          {
+            "x": -76.0,
+            "y": -6.0
+          }
+        ],
+        "fruitKind": "cake"
+      },
+      {
+        "id": "f59_0_0",
+        "type": "jelly",
+        "shape": "polygon",
+        "x": 172.0,
+        "y": 343.0,
+        "w": 42,
+        "h": 42,
+        "r": null,
+        "angleDeg": 0.0,
+        "density": 0.0022,
+        "friction": 0.04,
+        "restitution": 0.015,
+        "isTarget": true,
+        "theme": "macaron",
+        "layers": [
+          "#FFE047",
+          "#FFF6B8"
+        ],
+        "vertices": [
+          {
+            "x": 5.44,
+            "y": -21.0
+          },
+          {
+            "x": 14.85,
+            "y": -15.37
+          },
+          {
+            "x": 20.28,
+            "y": -5.63
+          },
+          {
+            "x": 20.28,
+            "y": 5.63
+          },
+          {
+            "x": 14.85,
+            "y": 15.37
+          },
+          {
+            "x": 5.44,
+            "y": 21.0
+          },
+          {
+            "x": -5.44,
+            "y": 21.0
+          },
+          {
+            "x": -14.85,
+            "y": 15.37
+          },
+          {
+            "x": -20.28,
+            "y": 5.63
+          },
+          {
+            "x": -20.28,
+            "y": -5.63
+          },
+          {
+            "x": -14.85,
+            "y": -15.37
+          },
+          {
+            "x": -5.44,
+            "y": -21.0
+          }
+        ],
+        "fruitKind": "lemon"
+      },
+      {
+        "id": "f59_0_1",
+        "type": "sliceable",
+        "shape": "polygon",
+        "x": 216.0,
+        "y": 343.0,
+        "w": 42,
+        "h": 42,
+        "r": null,
+        "angleDeg": 0.0,
+        "density": 0.0022,
+        "friction": 0.04,
+        "restitution": 0.015,
+        "isTarget": true,
+        "theme": "macaron",
+        "layers": [
+          "#8CE619",
+          "#65A30D"
+        ],
+        "vertices": [
+          {
+            "x": 5.44,
+            "y": -21.0
+          },
+          {
+            "x": 14.85,
+            "y": -15.37
+          },
+          {
+            "x": 20.28,
+            "y": -5.63
+          },
+          {
+            "x": 20.28,
+            "y": 5.63
+          },
+          {
+            "x": 14.85,
+            "y": 15.37
+          },
+          {
+            "x": 5.44,
+            "y": 21.0
+          },
+          {
+            "x": -5.44,
+            "y": 21.0
+          },
+          {
+            "x": -14.85,
+            "y": 15.37
+          },
+          {
+            "x": -20.28,
+            "y": 5.63
+          },
+          {
+            "x": -20.28,
+            "y": -5.63
+          },
+          {
+            "x": -14.85,
+            "y": -15.37
+          },
+          {
+            "x": -5.44,
+            "y": -21.0
+          }
+        ],
+        "fruitKind": "kiwi"
+      },
+      {
+        "id": "f59_0_2",
+        "type": "jelly",
+        "shape": "polygon",
+        "x": 260.0,
+        "y": 343.0,
+        "w": 42,
+        "h": 42,
+        "r": null,
+        "angleDeg": 0.0,
+        "density": 0.0022,
+        "friction": 0.04,
+        "restitution": 0.015,
+        "isTarget": true,
+        "theme": "macaron",
+        "layers": [
+          "#FF1E8E",
+          "#FFF5FA"
+        ],
+        "vertices": [
+          {
+            "x": 5.44,
+            "y": -21.0
+          },
+          {
+            "x": 14.85,
+            "y": -15.37
+          },
+          {
+            "x": 20.28,
+            "y": -5.63
+          },
+          {
+            "x": 20.28,
+            "y": 5.63
+          },
+          {
+            "x": 14.85,
+            "y": 15.37
+          },
+          {
+            "x": 5.44,
+            "y": 21.0
+          },
+          {
+            "x": -5.44,
+            "y": 21.0
+          },
+          {
+            "x": -14.85,
+            "y": 15.37
+          },
+          {
+            "x": -20.28,
+            "y": 5.63
+          },
+          {
+            "x": -20.28,
+            "y": -5.63
+          },
+          {
+            "x": -14.85,
+            "y": -15.37
+          },
+          {
+            "x": -5.44,
+            "y": -21.0
+          }
+        ],
+        "fruitKind": "dragonfruit"
+      },
+      {
+        "id": "f59_1_0",
+        "type": "sliceable",
+        "shape": "polygon",
+        "x": 172.0,
+        "y": 299.0,
+        "w": 42,
+        "h": 42,
+        "r": null,
+        "angleDeg": 0.0,
+        "density": 0.0022,
+        "friction": 0.04,
+        "restitution": 0.015,
+        "isTarget": true,
+        "theme": "jelly",
+        "layers": [
+          "#FF2E63",
+          "#FFD166"
+        ],
+        "vertices": [
+          {
+            "x": 5.44,
+            "y": -21.0
+          },
+          {
+            "x": 14.85,
+            "y": -15.37
+          },
+          {
+            "x": 20.28,
+            "y": -5.63
+          },
+          {
+            "x": 20.28,
+            "y": 5.63
+          },
+          {
+            "x": 14.85,
+            "y": 15.37
+          },
+          {
+            "x": 5.44,
+            "y": 21.0
+          },
+          {
+            "x": -5.44,
+            "y": 21.0
+          },
+          {
+            "x": -14.85,
+            "y": 15.37
+          },
+          {
+            "x": -20.28,
+            "y": 5.63
+          },
+          {
+            "x": -20.28,
+            "y": -5.63
+          },
+          {
+            "x": -14.85,
+            "y": -15.37
+          },
+          {
+            "x": -5.44,
+            "y": -21.0
+          }
+        ],
+        "fruitKind": "berry"
+      },
+      {
+        "id": "f59_1_1",
+        "type": "jelly",
+        "shape": "polygon",
+        "x": 216.0,
+        "y": 299.0,
+        "w": 42,
+        "h": 42,
+        "r": null,
+        "angleDeg": 0.0,
+        "density": 0.0022,
+        "friction": 0.04,
+        "restitution": 0.015,
+        "isTarget": true,
+        "theme": "jelly",
+        "layers": [
+          "#FF7F11",
+          "#FFE5B4"
+        ],
+        "vertices": [
+          {
+            "x": 5.44,
+            "y": -21.0
+          },
+          {
+            "x": 14.85,
+            "y": -15.37
+          },
+          {
+            "x": 20.28,
+            "y": -5.63
+          },
+          {
+            "x": 20.28,
+            "y": 5.63
+          },
+          {
+            "x": 14.85,
+            "y": 15.37
+          },
+          {
+            "x": 5.44,
+            "y": 21.0
+          },
+          {
+            "x": -5.44,
+            "y": 21.0
+          },
+          {
+            "x": -14.85,
+            "y": 15.37
+          },
+          {
+            "x": -20.28,
+            "y": 5.63
+          },
+          {
+            "x": -20.28,
+            "y": -5.63
+          },
+          {
+            "x": -14.85,
+            "y": -15.37
+          },
+          {
+            "x": -5.44,
+            "y": -21.0
+          }
+        ],
+        "fruitKind": "jelly"
+      },
+      {
+        "id": "f59_1_2",
+        "type": "sliceable",
+        "shape": "polygon",
+        "x": 260.0,
+        "y": 299.0,
+        "w": 42,
+        "h": 42,
+        "r": null,
+        "angleDeg": 0.0,
+        "density": 0.0022,
+        "friction": 0.04,
+        "restitution": 0.015,
+        "isTarget": true,
+        "theme": "watermelon",
+        "layers": [
+          "#FF3B5C",
+          "#22C55E"
+        ],
+        "vertices": [
+          {
+            "x": 5.44,
+            "y": -21.0
+          },
+          {
+            "x": 14.85,
+            "y": -15.37
+          },
+          {
+            "x": 20.28,
+            "y": -5.63
+          },
+          {
+            "x": 20.28,
+            "y": 5.63
+          },
+          {
+            "x": 14.85,
+            "y": 15.37
+          },
+          {
+            "x": 5.44,
+            "y": 21.0
+          },
+          {
+            "x": -5.44,
+            "y": 21.0
+          },
+          {
+            "x": -14.85,
+            "y": 15.37
+          },
+          {
+            "x": -20.28,
+            "y": 5.63
+          },
+          {
+            "x": -20.28,
+            "y": -5.63
+          },
+          {
+            "x": -14.85,
+            "y": -15.37
+          },
+          {
+            "x": -5.44,
+            "y": -21.0
+          }
+        ],
+        "fruitKind": "watermelon"
+      },
+      {
+        "id": "f59_2_0",
+        "type": "jelly",
+        "shape": "polygon",
+        "x": 172.0,
+        "y": 255.0,
+        "w": 42,
+        "h": 42,
+        "r": null,
+        "angleDeg": 0.0,
+        "density": 0.0022,
+        "friction": 0.04,
+        "restitution": 0.015,
+        "isTarget": true,
+        "theme": "macaron",
+        "layers": [
+          "#FF8800",
+          "#FFD480"
+        ],
+        "vertices": [
+          {
+            "x": 5.44,
+            "y": -21.0
+          },
+          {
+            "x": 14.85,
+            "y": -15.37
+          },
+          {
+            "x": 20.28,
+            "y": -5.63
+          },
+          {
+            "x": 20.28,
+            "y": 5.63
+          },
+          {
+            "x": 14.85,
+            "y": 15.37
+          },
+          {
+            "x": 5.44,
+            "y": 21.0
+          },
+          {
+            "x": -5.44,
+            "y": 21.0
+          },
+          {
+            "x": -14.85,
+            "y": 15.37
+          },
+          {
+            "x": -20.28,
+            "y": 5.63
+          },
+          {
+            "x": -20.28,
+            "y": -5.63
+          },
+          {
+            "x": -14.85,
+            "y": -15.37
+          },
+          {
+            "x": -5.44,
+            "y": -21.0
+          }
+        ],
+        "fruitKind": "orange"
+      },
+      {
+        "id": "f59_2_1",
+        "type": "sliceable",
+        "shape": "polygon",
+        "x": 216.0,
+        "y": 255.0,
+        "w": 42,
+        "h": 42,
+        "r": null,
+        "angleDeg": 0.0,
+        "density": 0.0022,
+        "friction": 0.04,
+        "restitution": 0.015,
+        "isTarget": true,
+        "theme": "macaron",
+        "layers": [
+          "#FFE047",
+          "#FFF6B8"
+        ],
+        "vertices": [
+          {
+            "x": 5.44,
+            "y": -21.0
+          },
+          {
+            "x": 14.85,
+            "y": -15.37
+          },
+          {
+            "x": 20.28,
+            "y": -5.63
+          },
+          {
+            "x": 20.28,
+            "y": 5.63
+          },
+          {
+            "x": 14.85,
+            "y": 15.37
+          },
+          {
+            "x": 5.44,
+            "y": 21.0
+          },
+          {
+            "x": -5.44,
+            "y": 21.0
+          },
+          {
+            "x": -14.85,
+            "y": 15.37
+          },
+          {
+            "x": -20.28,
+            "y": 5.63
+          },
+          {
+            "x": -20.28,
+            "y": -5.63
+          },
+          {
+            "x": -14.85,
+            "y": -15.37
+          },
+          {
+            "x": -5.44,
+            "y": -21.0
+          }
+        ],
+        "fruitKind": "lemon"
+      },
+      {
+        "id": "f59_2_2",
+        "type": "jelly",
+        "shape": "polygon",
+        "x": 260.0,
+        "y": 255.0,
+        "w": 42,
+        "h": 42,
+        "r": null,
+        "angleDeg": 0.0,
+        "density": 0.0022,
+        "friction": 0.04,
+        "restitution": 0.015,
+        "isTarget": true,
+        "theme": "macaron",
+        "layers": [
+          "#8CE619",
+          "#65A30D"
+        ],
+        "vertices": [
+          {
+            "x": 5.44,
+            "y": -21.0
+          },
+          {
+            "x": 14.85,
+            "y": -15.37
+          },
+          {
+            "x": 20.28,
+            "y": -5.63
+          },
+          {
+            "x": 20.28,
+            "y": 5.63
+          },
+          {
+            "x": 14.85,
+            "y": 15.37
+          },
+          {
+            "x": 5.44,
+            "y": 21.0
+          },
+          {
+            "x": -5.44,
+            "y": 21.0
+          },
+          {
+            "x": -14.85,
+            "y": 15.37
+          },
+          {
+            "x": -20.28,
+            "y": 5.63
+          },
+          {
+            "x": -20.28,
+            "y": -5.63
+          },
+          {
+            "x": -14.85,
+            "y": -15.37
+          },
+          {
+            "x": -5.44,
+            "y": -21.0
+          }
+        ],
+        "fruitKind": "kiwi"
+      }
+    ]
+  },
+  {
+    "id": 60,
+    "chapter": 6,
+    "name": "终极双仓·爆石疏流",
+    "nameEn": "Lv.60 Dual-Vault Finale",
+    "difficulty": "super_hard",
+    "archetype": "contraption_hybrid",
+    "maxCuts": 3,
+    "winPercent": 90,
+    "winRule": "percent",
+    "hopperHeight": 0,
+    "isBenchmark": true,
+    "hintText": "左仓硬石压顶、右仓密堆卡口！3 刀之内同时破开爆石仓与疏通右塔，迎接通关终章！",
+    "hintTextEn": "LV.60 FINALE! Blast the left stone vault AND decompress the over-stacked right silo within 3 tight cuts!",
+    "staticWalls": [
+      {
+        "x": 24,
+        "y": 310,
+        "w": 12,
+        "h": 340,
+        "angleDeg": 0,
+        "friction": 0.01,
+        "role": "hopper_wall"
+      },
+      {
+        "x": 182,
+        "y": 310,
+        "w": 14,
+        "h": 360,
+        "angleDeg": 0,
+        "friction": 0.01,
+        "role": "hopper_wall"
+      },
+      {
+        "x": 396,
+        "y": 290,
+        "w": 12,
+        "h": 340,
+        "angleDeg": 0,
+        "friction": 0.01,
+        "role": "hopper_wall"
+      },
+      {
+        "x": 208,
+        "y": 420,
+        "w": 56,
+        "h": 14,
+        "angleDeg": 36,
+        "friction": 0.01,
+        "role": "ramp"
+      },
+      {
+        "x": 384,
+        "y": 420,
+        "w": 56,
+        "h": 14,
+        "angleDeg": -36,
+        "friction": 0.01,
+        "role": "ramp"
+      },
+      {
+        "x": 54,
+        "y": 608,
+        "w": 148,
+        "h": 14,
+        "angleDeg": 32,
+        "friction": 0.01,
+        "role": "funnel"
+      },
+      {
+        "x": 366,
+        "y": 608,
+        "w": 148,
+        "h": 14,
+        "angleDeg": -32,
+        "friction": 0.01,
+        "role": "funnel"
+      }
+    ],
+    "steelPlates": [],
+    "glassWalls": [],
+    "pegs": [
+      {
+        "x": 44,
+        "y": 494,
+        "r": 8
+      },
+      {
+        "x": 148,
+        "y": 494,
+        "r": 8
+      },
+      {
+        "x": 240,
+        "y": 512,
+        "r": 8
+      },
+      {
+        "x": 352,
+        "y": 512,
+        "r": 8
+      }
+    ],
+    "seesaws": [],
+    "windmills": [],
+    "squeezeWalls": [],
+    "ropes": [
+      {
+        "id": "r60_tnt",
+        "anchorX": 98,
+        "anchorY": 120,
+        "targetId": "tnt60"
+      }
+    ],
+    "buttons": [],
+    "gates": [],
+    "objects": [
+      {
+        "id": "tnt60",
+        "type": "tnt",
+        "shape": "circle",
+        "x": 98,
+        "y": 224,
+        "w": 40,
+        "h": 40,
+        "r": 20,
+        "angleDeg": 0.0,
+        "density": 0.0055,
+        "friction": 0.01,
+        "restitution": 0.06,
+        "isTarget": false,
+        "theme": "jelly",
+        "layers": [
+          "#EF4444",
+          "#FDE047"
+        ],
+        "blastRadius": 112,
+        "detonateSpeed": 1.3
+      },
+      {
+        "id": "st60_L",
+        "type": "hard_shell",
+        "shape": "polygon",
+        "x": 64,
+        "y": 466,
+        "w": 56,
+        "h": 34,
+        "r": null,
+        "angleDeg": 0.0,
+        "density": 0.004,
+        "friction": 0.28,
+        "restitution": 0.015,
+        "isTarget": false,
+        "theme": "macaron",
+        "layers": [
+          "#6B7280",
+          "#9CA3AF"
+        ],
+        "vertices": [
+          {
+            "x": -22.0,
+            "y": -17.0
+          },
+          {
+            "x": 22.0,
+            "y": -17.0
+          },
+          {
+            "x": 28.0,
+            "y": -11.0
+          },
+          {
+            "x": 28.0,
+            "y": 11.0
+          },
+          {
+            "x": 22.0,
+            "y": 17.0
+          },
+          {
+            "x": -22.0,
+            "y": 17.0
+          },
+          {
+            "x": -28.0,
+            "y": 11.0
+          },
+          {
+            "x": -28.0,
+            "y": -11.0
+          }
+        ]
+      },
+      {
+        "id": "st60_R",
+        "type": "hard_shell",
+        "shape": "polygon",
+        "x": 126,
+        "y": 466,
+        "w": 56,
+        "h": 34,
+        "r": null,
+        "angleDeg": 0.0,
+        "density": 0.004,
+        "friction": 0.28,
+        "restitution": 0.015,
+        "isTarget": false,
+        "theme": "cake",
+        "layers": [
+          "#6B7280",
+          "#9CA3AF"
+        ],
+        "vertices": [
+          {
+            "x": -22.0,
+            "y": -17.0
+          },
+          {
+            "x": 22.0,
+            "y": -17.0
+          },
+          {
+            "x": 28.0,
+            "y": -11.0
+          },
+          {
+            "x": 28.0,
+            "y": 11.0
+          },
+          {
+            "x": 22.0,
+            "y": 17.0
+          },
+          {
+            "x": -22.0,
+            "y": 17.0
+          },
+          {
+            "x": -28.0,
+            "y": 11.0
+          },
+          {
+            "x": -28.0,
+            "y": -11.0
+          }
+        ]
+      },
+      {
+        "id": "jam60_bot",
+        "type": "multi_layer",
+        "shape": "polygon",
+        "x": 296,
+        "y": 488,
+        "w": 132,
+        "h": 24,
+        "r": null,
+        "angleDeg": 0.0,
+        "density": 0.0022,
+        "friction": 0.12,
+        "restitution": 0.015,
+        "isTarget": true,
+        "theme": "cake",
+        "layers": [
+          "#FF7F11",
+          "#FFE5B4"
+        ],
+        "vertices": [
+          {
+            "x": -60.0,
+            "y": -12.0
+          },
+          {
+            "x": 60.0,
+            "y": -12.0
+          },
+          {
+            "x": 66.0,
+            "y": -6.0
+          },
+          {
+            "x": 66.0,
+            "y": 6.0
+          },
+          {
+            "x": 60.0,
+            "y": 12.0
+          },
+          {
+            "x": -60.0,
+            "y": 12.0
+          },
+          {
+            "x": -66.0,
+            "y": 6.0
+          },
+          {
+            "x": -66.0,
+            "y": -6.0
+          }
+        ],
+        "fruitKind": "cake"
+      },
+      {
+        "id": "jam60_mid",
+        "type": "multi_layer",
+        "shape": "polygon",
+        "x": 296,
+        "y": 402,
+        "w": 166,
+        "h": 24,
+        "r": null,
+        "angleDeg": 0.0,
+        "density": 0.0022,
+        "friction": 0.12,
+        "restitution": 0.015,
+        "isTarget": true,
+        "theme": "cake",
+        "layers": [
+          "#8338EC",
+          "#E2CFFF"
+        ],
+        "vertices": [
+          {
+            "x": -77.0,
+            "y": -12.0
+          },
+          {
+            "x": 77.0,
+            "y": -12.0
+          },
+          {
+            "x": 83.0,
+            "y": -6.0
+          },
+          {
+            "x": 83.0,
+            "y": 6.0
+          },
+          {
+            "x": 77.0,
+            "y": 12.0
+          },
+          {
+            "x": -77.0,
+            "y": 12.0
+          },
+          {
+            "x": -83.0,
+            "y": 6.0
+          },
+          {
+            "x": -83.0,
+            "y": -6.0
+          }
+        ],
+        "fruitKind": "cake"
+      },
+      {
+        "id": "f60_L_0_0",
+        "type": "jelly",
+        "shape": "polygon",
+        "x": 73.0,
+        "y": 423.0,
+        "w": 42,
+        "h": 42,
+        "r": null,
+        "angleDeg": 0.0,
+        "density": 0.0022,
+        "friction": 0.04,
+        "restitution": 0.015,
+        "isTarget": true,
+        "theme": "jelly",
+        "layers": [
+          "#06D6A0",
+          "#D9FFF5"
+        ],
+        "vertices": [
+          {
+            "x": 5.44,
+            "y": -21.0
+          },
+          {
+            "x": 14.85,
+            "y": -15.37
+          },
+          {
+            "x": 20.28,
+            "y": -5.63
+          },
+          {
+            "x": 20.28,
+            "y": 5.63
+          },
+          {
+            "x": 14.85,
+            "y": 15.37
+          },
+          {
+            "x": 5.44,
+            "y": 21.0
+          },
+          {
+            "x": -5.44,
+            "y": 21.0
+          },
+          {
+            "x": -14.85,
+            "y": 15.37
+          },
+          {
+            "x": -20.28,
+            "y": 5.63
+          },
+          {
+            "x": -20.28,
+            "y": -5.63
+          },
+          {
+            "x": -14.85,
+            "y": -15.37
+          },
+          {
+            "x": -5.44,
+            "y": -21.0
+          }
+        ],
+        "fruitKind": "jelly"
+      },
+      {
+        "id": "f60_L_0_1",
+        "type": "sliceable",
+        "shape": "polygon",
+        "x": 117.0,
+        "y": 423.0,
+        "w": 42,
+        "h": 42,
+        "r": null,
+        "angleDeg": 0.0,
+        "density": 0.0022,
+        "friction": 0.04,
+        "restitution": 0.015,
+        "isTarget": true,
+        "theme": "watermelon",
+        "layers": [
+          "#FF3B5C",
+          "#22C55E"
+        ],
+        "vertices": [
+          {
+            "x": 5.44,
+            "y": -21.0
+          },
+          {
+            "x": 14.85,
+            "y": -15.37
+          },
+          {
+            "x": 20.28,
+            "y": -5.63
+          },
+          {
+            "x": 20.28,
+            "y": 5.63
+          },
+          {
+            "x": 14.85,
+            "y": 15.37
+          },
+          {
+            "x": 5.44,
+            "y": 21.0
+          },
+          {
+            "x": -5.44,
+            "y": 21.0
+          },
+          {
+            "x": -14.85,
+            "y": 15.37
+          },
+          {
+            "x": -20.28,
+            "y": 5.63
+          },
+          {
+            "x": -20.28,
+            "y": -5.63
+          },
+          {
+            "x": -14.85,
+            "y": -15.37
+          },
+          {
+            "x": -5.44,
+            "y": -21.0
+          }
+        ],
+        "fruitKind": "watermelon"
+      },
+      {
+        "id": "f60_L_1_0",
+        "type": "sliceable",
+        "shape": "polygon",
+        "x": 73.0,
+        "y": 379.0,
+        "w": 42,
+        "h": 42,
+        "r": null,
+        "angleDeg": 0.0,
+        "density": 0.0022,
+        "friction": 0.04,
+        "restitution": 0.015,
+        "isTarget": true,
+        "theme": "macaron",
+        "layers": [
+          "#FF8800",
+          "#FFD480"
+        ],
+        "vertices": [
+          {
+            "x": 5.44,
+            "y": -21.0
+          },
+          {
+            "x": 14.85,
+            "y": -15.37
+          },
+          {
+            "x": 20.28,
+            "y": -5.63
+          },
+          {
+            "x": 20.28,
+            "y": 5.63
+          },
+          {
+            "x": 14.85,
+            "y": 15.37
+          },
+          {
+            "x": 5.44,
+            "y": 21.0
+          },
+          {
+            "x": -5.44,
+            "y": 21.0
+          },
+          {
+            "x": -14.85,
+            "y": 15.37
+          },
+          {
+            "x": -20.28,
+            "y": 5.63
+          },
+          {
+            "x": -20.28,
+            "y": -5.63
+          },
+          {
+            "x": -14.85,
+            "y": -15.37
+          },
+          {
+            "x": -5.44,
+            "y": -21.0
+          }
+        ],
+        "fruitKind": "orange"
+      },
+      {
+        "id": "f60_L_1_1",
+        "type": "jelly",
+        "shape": "polygon",
+        "x": 117.0,
+        "y": 379.0,
+        "w": 42,
+        "h": 42,
+        "r": null,
+        "angleDeg": 0.0,
+        "density": 0.0022,
+        "friction": 0.04,
+        "restitution": 0.015,
+        "isTarget": true,
+        "theme": "macaron",
+        "layers": [
+          "#FFE047",
+          "#FFF6B8"
+        ],
+        "vertices": [
+          {
+            "x": 5.44,
+            "y": -21.0
+          },
+          {
+            "x": 14.85,
+            "y": -15.37
+          },
+          {
+            "x": 20.28,
+            "y": -5.63
+          },
+          {
+            "x": 20.28,
+            "y": 5.63
+          },
+          {
+            "x": 14.85,
+            "y": 15.37
+          },
+          {
+            "x": 5.44,
+            "y": 21.0
+          },
+          {
+            "x": -5.44,
+            "y": 21.0
+          },
+          {
+            "x": -14.85,
+            "y": 15.37
+          },
+          {
+            "x": -20.28,
+            "y": 5.63
+          },
+          {
+            "x": -20.28,
+            "y": -5.63
+          },
+          {
+            "x": -14.85,
+            "y": -15.37
+          },
+          {
+            "x": -5.44,
+            "y": -21.0
+          }
+        ],
+        "fruitKind": "lemon"
+      },
+      {
+        "id": "f60_L_2_0",
+        "type": "jelly",
+        "shape": "polygon",
+        "x": 73.0,
+        "y": 335.0,
+        "w": 42,
+        "h": 42,
+        "r": null,
+        "angleDeg": 0.0,
+        "density": 0.0022,
+        "friction": 0.04,
+        "restitution": 0.015,
+        "isTarget": true,
+        "theme": "macaron",
+        "layers": [
+          "#8CE619",
+          "#65A30D"
+        ],
+        "vertices": [
+          {
+            "x": 5.44,
+            "y": -21.0
+          },
+          {
+            "x": 14.85,
+            "y": -15.37
+          },
+          {
+            "x": 20.28,
+            "y": -5.63
+          },
+          {
+            "x": 20.28,
+            "y": 5.63
+          },
+          {
+            "x": 14.85,
+            "y": 15.37
+          },
+          {
+            "x": 5.44,
+            "y": 21.0
+          },
+          {
+            "x": -5.44,
+            "y": 21.0
+          },
+          {
+            "x": -14.85,
+            "y": 15.37
+          },
+          {
+            "x": -20.28,
+            "y": 5.63
+          },
+          {
+            "x": -20.28,
+            "y": -5.63
+          },
+          {
+            "x": -14.85,
+            "y": -15.37
+          },
+          {
+            "x": -5.44,
+            "y": -21.0
+          }
+        ],
+        "fruitKind": "kiwi"
+      },
+      {
+        "id": "f60_L_2_1",
+        "type": "sliceable",
+        "shape": "polygon",
+        "x": 117.0,
+        "y": 335.0,
+        "w": 42,
+        "h": 42,
+        "r": null,
+        "angleDeg": 0.0,
+        "density": 0.0022,
+        "friction": 0.04,
+        "restitution": 0.015,
+        "isTarget": true,
+        "theme": "macaron",
+        "layers": [
+          "#FF1E8E",
+          "#FFF5FA"
+        ],
+        "vertices": [
+          {
+            "x": 5.44,
+            "y": -21.0
+          },
+          {
+            "x": 14.85,
+            "y": -15.37
+          },
+          {
+            "x": 20.28,
+            "y": -5.63
+          },
+          {
+            "x": 20.28,
+            "y": 5.63
+          },
+          {
+            "x": 14.85,
+            "y": 15.37
+          },
+          {
+            "x": 5.44,
+            "y": 21.0
+          },
+          {
+            "x": -5.44,
+            "y": 21.0
+          },
+          {
+            "x": -14.85,
+            "y": 15.37
+          },
+          {
+            "x": -20.28,
+            "y": 5.63
+          },
+          {
+            "x": -20.28,
+            "y": -5.63
+          },
+          {
+            "x": -14.85,
+            "y": -15.37
+          },
+          {
+            "x": -5.44,
+            "y": -21.0
+          }
+        ],
+        "fruitKind": "dragonfruit"
+      },
+      {
+        "id": "f60_rm0",
+        "type": "sliceable",
+        "shape": "polygon",
+        "x": 254,
+        "y": 452,
+        "w": 40,
+        "h": 40,
+        "r": null,
+        "angleDeg": 0.0,
+        "density": 0.0022,
+        "friction": 0.04,
+        "restitution": 0.015,
+        "isTarget": true,
+        "theme": "jelly",
+        "layers": [
+          "#FF006E",
+          "#FFC2DC"
+        ],
+        "vertices": [
+          {
+            "x": 5.18,
+            "y": -20.0
+          },
+          {
+            "x": 14.14,
+            "y": -14.64
+          },
+          {
+            "x": 19.32,
+            "y": -5.36
+          },
+          {
+            "x": 19.32,
+            "y": 5.36
+          },
+          {
+            "x": 14.14,
+            "y": 14.64
+          },
+          {
+            "x": 5.18,
+            "y": 20.0
+          },
+          {
+            "x": -5.18,
+            "y": 20.0
+          },
+          {
+            "x": -14.14,
+            "y": 14.64
+          },
+          {
+            "x": -19.32,
+            "y": 5.36
+          },
+          {
+            "x": -19.32,
+            "y": -5.36
+          },
+          {
+            "x": -14.14,
+            "y": -14.64
+          },
+          {
+            "x": -5.18,
+            "y": -20.0
+          }
+        ],
+        "fruitKind": "berry"
+      },
+      {
+        "id": "f60_rm1",
+        "type": "sliceable",
+        "shape": "polygon",
+        "x": 296,
+        "y": 452,
+        "w": 40,
+        "h": 40,
+        "r": null,
+        "angleDeg": 0.0,
+        "density": 0.0022,
+        "friction": 0.04,
+        "restitution": 0.015,
+        "isTarget": true,
+        "theme": "jelly",
+        "layers": [
+          "#118AB2",
+          "#B8ECFF"
+        ],
+        "vertices": [
+          {
+            "x": 5.18,
+            "y": -20.0
+          },
+          {
+            "x": 14.14,
+            "y": -14.64
+          },
+          {
+            "x": 19.32,
+            "y": -5.36
+          },
+          {
+            "x": 19.32,
+            "y": 5.36
+          },
+          {
+            "x": 14.14,
+            "y": 14.64
+          },
+          {
+            "x": 5.18,
+            "y": 20.0
+          },
+          {
+            "x": -5.18,
+            "y": 20.0
+          },
+          {
+            "x": -14.14,
+            "y": 14.64
+          },
+          {
+            "x": -19.32,
+            "y": 5.36
+          },
+          {
+            "x": -19.32,
+            "y": -5.36
+          },
+          {
+            "x": -14.14,
+            "y": -14.64
+          },
+          {
+            "x": -5.18,
+            "y": -20.0
+          }
+        ],
+        "fruitKind": "jelly"
+      },
+      {
+        "id": "f60_rm2",
+        "type": "sliceable",
+        "shape": "polygon",
+        "x": 338,
+        "y": 452,
+        "w": 40,
+        "h": 40,
+        "r": null,
+        "angleDeg": 0.0,
+        "density": 0.0022,
+        "friction": 0.04,
+        "restitution": 0.015,
+        "isTarget": true,
+        "theme": "watermelon",
+        "layers": [
+          "#FF3B5C",
+          "#22C55E"
+        ],
+        "vertices": [
+          {
+            "x": 5.18,
+            "y": -20.0
+          },
+          {
+            "x": 14.14,
+            "y": -14.64
+          },
+          {
+            "x": 19.32,
+            "y": -5.36
+          },
+          {
+            "x": 19.32,
+            "y": 5.36
+          },
+          {
+            "x": 14.14,
+            "y": 14.64
+          },
+          {
+            "x": 5.18,
+            "y": 20.0
+          },
+          {
+            "x": -5.18,
+            "y": 20.0
+          },
+          {
+            "x": -14.14,
+            "y": 14.64
+          },
+          {
+            "x": -19.32,
+            "y": 5.36
+          },
+          {
+            "x": -19.32,
+            "y": -5.36
+          },
+          {
+            "x": -14.14,
+            "y": -14.64
+          },
+          {
+            "x": -5.18,
+            "y": -20.0
+          }
+        ],
+        "fruitKind": "watermelon"
+      },
+      {
+        "id": "f60_R_0_0",
+        "type": "jelly",
+        "shape": "polygon",
+        "x": 254.0,
+        "y": 364.0,
+        "w": 40,
+        "h": 40,
+        "r": null,
+        "angleDeg": 0.0,
+        "density": 0.0022,
+        "friction": 0.04,
+        "restitution": 0.015,
+        "isTarget": true,
+        "theme": "macaron",
+        "layers": [
+          "#FF8800",
+          "#FFD480"
+        ],
+        "vertices": [
+          {
+            "x": 5.18,
+            "y": -20.0
+          },
+          {
+            "x": 14.14,
+            "y": -14.64
+          },
+          {
+            "x": 19.32,
+            "y": -5.36
+          },
+          {
+            "x": 19.32,
+            "y": 5.36
+          },
+          {
+            "x": 14.14,
+            "y": 14.64
+          },
+          {
+            "x": 5.18,
+            "y": 20.0
+          },
+          {
+            "x": -5.18,
+            "y": 20.0
+          },
+          {
+            "x": -14.14,
+            "y": 14.64
+          },
+          {
+            "x": -19.32,
+            "y": 5.36
+          },
+          {
+            "x": -19.32,
+            "y": -5.36
+          },
+          {
+            "x": -14.14,
+            "y": -14.64
+          },
+          {
+            "x": -5.18,
+            "y": -20.0
+          }
+        ],
+        "fruitKind": "orange"
+      },
+      {
+        "id": "f60_R_0_1",
+        "type": "sliceable",
+        "shape": "polygon",
+        "x": 296.0,
+        "y": 364.0,
+        "w": 40,
+        "h": 40,
+        "r": null,
+        "angleDeg": 0.0,
+        "density": 0.0022,
+        "friction": 0.04,
+        "restitution": 0.015,
+        "isTarget": true,
+        "theme": "macaron",
+        "layers": [
+          "#FFE047",
+          "#FFF6B8"
+        ],
+        "vertices": [
+          {
+            "x": 5.18,
+            "y": -20.0
+          },
+          {
+            "x": 14.14,
+            "y": -14.64
+          },
+          {
+            "x": 19.32,
+            "y": -5.36
+          },
+          {
+            "x": 19.32,
+            "y": 5.36
+          },
+          {
+            "x": 14.14,
+            "y": 14.64
+          },
+          {
+            "x": 5.18,
+            "y": 20.0
+          },
+          {
+            "x": -5.18,
+            "y": 20.0
+          },
+          {
+            "x": -14.14,
+            "y": 14.64
+          },
+          {
+            "x": -19.32,
+            "y": 5.36
+          },
+          {
+            "x": -19.32,
+            "y": -5.36
+          },
+          {
+            "x": -14.14,
+            "y": -14.64
+          },
+          {
+            "x": -5.18,
+            "y": -20.0
+          }
+        ],
+        "fruitKind": "lemon"
+      },
+      {
+        "id": "f60_R_0_2",
+        "type": "jelly",
+        "shape": "polygon",
+        "x": 338.0,
+        "y": 364.0,
+        "w": 40,
+        "h": 40,
+        "r": null,
+        "angleDeg": 0.0,
+        "density": 0.0022,
+        "friction": 0.04,
+        "restitution": 0.015,
+        "isTarget": true,
+        "theme": "macaron",
+        "layers": [
+          "#8CE619",
+          "#65A30D"
+        ],
+        "vertices": [
+          {
+            "x": 5.18,
+            "y": -20.0
+          },
+          {
+            "x": 14.14,
+            "y": -14.64
+          },
+          {
+            "x": 19.32,
+            "y": -5.36
+          },
+          {
+            "x": 19.32,
+            "y": 5.36
+          },
+          {
+            "x": 14.14,
+            "y": 14.64
+          },
+          {
+            "x": 5.18,
+            "y": 20.0
+          },
+          {
+            "x": -5.18,
+            "y": 20.0
+          },
+          {
+            "x": -14.14,
+            "y": 14.64
+          },
+          {
+            "x": -19.32,
+            "y": 5.36
+          },
+          {
+            "x": -19.32,
+            "y": -5.36
+          },
+          {
+            "x": -14.14,
+            "y": -14.64
+          },
+          {
+            "x": -5.18,
+            "y": -20.0
+          }
+        ],
+        "fruitKind": "kiwi"
+      },
+      {
+        "id": "f60_R_1_0",
+        "type": "sliceable",
+        "shape": "polygon",
+        "x": 254.0,
+        "y": 322.0,
+        "w": 40,
+        "h": 40,
+        "r": null,
+        "angleDeg": 0.0,
+        "density": 0.0022,
+        "friction": 0.04,
+        "restitution": 0.015,
+        "isTarget": true,
+        "theme": "macaron",
+        "layers": [
+          "#FF1E8E",
+          "#FFF5FA"
+        ],
+        "vertices": [
+          {
+            "x": 5.18,
+            "y": -20.0
+          },
+          {
+            "x": 14.14,
+            "y": -14.64
+          },
+          {
+            "x": 19.32,
+            "y": -5.36
+          },
+          {
+            "x": 19.32,
+            "y": 5.36
+          },
+          {
+            "x": 14.14,
+            "y": 14.64
+          },
+          {
+            "x": 5.18,
+            "y": 20.0
+          },
+          {
+            "x": -5.18,
+            "y": 20.0
+          },
+          {
+            "x": -14.14,
+            "y": 14.64
+          },
+          {
+            "x": -19.32,
+            "y": 5.36
+          },
+          {
+            "x": -19.32,
+            "y": -5.36
+          },
+          {
+            "x": -14.14,
+            "y": -14.64
+          },
+          {
+            "x": -5.18,
+            "y": -20.0
+          }
+        ],
+        "fruitKind": "dragonfruit"
+      },
+      {
+        "id": "f60_R_1_1",
+        "type": "jelly",
+        "shape": "polygon",
+        "x": 296.0,
+        "y": 322.0,
+        "w": 40,
+        "h": 40,
+        "r": null,
+        "angleDeg": 0.0,
+        "density": 0.0022,
+        "friction": 0.04,
+        "restitution": 0.015,
+        "isTarget": true,
+        "theme": "jelly",
+        "layers": [
+          "#FF2E63",
+          "#FFD166"
+        ],
+        "vertices": [
+          {
+            "x": 5.18,
+            "y": -20.0
+          },
+          {
+            "x": 14.14,
+            "y": -14.64
+          },
+          {
+            "x": 19.32,
+            "y": -5.36
+          },
+          {
+            "x": 19.32,
+            "y": 5.36
+          },
+          {
+            "x": 14.14,
+            "y": 14.64
+          },
+          {
+            "x": 5.18,
+            "y": 20.0
+          },
+          {
+            "x": -5.18,
+            "y": 20.0
+          },
+          {
+            "x": -14.14,
+            "y": 14.64
+          },
+          {
+            "x": -19.32,
+            "y": 5.36
+          },
+          {
+            "x": -19.32,
+            "y": -5.36
+          },
+          {
+            "x": -14.14,
+            "y": -14.64
+          },
+          {
+            "x": -5.18,
+            "y": -20.0
+          }
+        ],
+        "fruitKind": "berry"
+      },
+      {
+        "id": "f60_R_1_2",
+        "type": "sliceable",
+        "shape": "polygon",
+        "x": 338.0,
+        "y": 322.0,
+        "w": 40,
+        "h": 40,
+        "r": null,
+        "angleDeg": 0.0,
+        "density": 0.0022,
+        "friction": 0.04,
+        "restitution": 0.015,
+        "isTarget": true,
+        "theme": "jelly",
+        "layers": [
+          "#FF7F11",
+          "#FFE5B4"
+        ],
+        "vertices": [
+          {
+            "x": 5.18,
+            "y": -20.0
+          },
+          {
+            "x": 14.14,
+            "y": -14.64
+          },
+          {
+            "x": 19.32,
+            "y": -5.36
+          },
+          {
+            "x": 19.32,
+            "y": 5.36
+          },
+          {
+            "x": 14.14,
+            "y": 14.64
+          },
+          {
+            "x": 5.18,
+            "y": 20.0
+          },
+          {
+            "x": -5.18,
+            "y": 20.0
+          },
+          {
+            "x": -14.14,
+            "y": 14.64
+          },
+          {
+            "x": -19.32,
+            "y": 5.36
+          },
+          {
+            "x": -19.32,
+            "y": -5.36
+          },
+          {
+            "x": -14.14,
+            "y": -14.64
+          },
+          {
+            "x": -5.18,
+            "y": -20.0
+          }
+        ],
+        "fruitKind": "jelly"
+      },
+      {
+        "id": "f60_R_2_0",
+        "type": "jelly",
+        "shape": "polygon",
+        "x": 254.0,
+        "y": 280.0,
+        "w": 40,
+        "h": 40,
+        "r": null,
+        "angleDeg": 0.0,
+        "density": 0.0022,
+        "friction": 0.04,
+        "restitution": 0.015,
+        "isTarget": true,
+        "theme": "watermelon",
+        "layers": [
+          "#FF3B5C",
+          "#22C55E"
+        ],
+        "vertices": [
+          {
+            "x": 5.18,
+            "y": -20.0
+          },
+          {
+            "x": 14.14,
+            "y": -14.64
+          },
+          {
+            "x": 19.32,
+            "y": -5.36
+          },
+          {
+            "x": 19.32,
+            "y": 5.36
+          },
+          {
+            "x": 14.14,
+            "y": 14.64
+          },
+          {
+            "x": 5.18,
+            "y": 20.0
+          },
+          {
+            "x": -5.18,
+            "y": 20.0
+          },
+          {
+            "x": -14.14,
+            "y": 14.64
+          },
+          {
+            "x": -19.32,
+            "y": 5.36
+          },
+          {
+            "x": -19.32,
+            "y": -5.36
+          },
+          {
+            "x": -14.14,
+            "y": -14.64
+          },
+          {
+            "x": -5.18,
+            "y": -20.0
+          }
+        ],
+        "fruitKind": "watermelon"
+      },
+      {
+        "id": "f60_R_2_1",
+        "type": "sliceable",
+        "shape": "polygon",
+        "x": 296.0,
+        "y": 280.0,
+        "w": 40,
+        "h": 40,
+        "r": null,
+        "angleDeg": 0.0,
+        "density": 0.0022,
+        "friction": 0.04,
+        "restitution": 0.015,
+        "isTarget": true,
+        "theme": "macaron",
+        "layers": [
+          "#FF8800",
+          "#FFD480"
+        ],
+        "vertices": [
+          {
+            "x": 5.18,
+            "y": -20.0
+          },
+          {
+            "x": 14.14,
+            "y": -14.64
+          },
+          {
+            "x": 19.32,
+            "y": -5.36
+          },
+          {
+            "x": 19.32,
+            "y": 5.36
+          },
+          {
+            "x": 14.14,
+            "y": 14.64
+          },
+          {
+            "x": 5.18,
+            "y": 20.0
+          },
+          {
+            "x": -5.18,
+            "y": 20.0
+          },
+          {
+            "x": -14.14,
+            "y": 14.64
+          },
+          {
+            "x": -19.32,
+            "y": 5.36
+          },
+          {
+            "x": -19.32,
+            "y": -5.36
+          },
+          {
+            "x": -14.14,
+            "y": -14.64
+          },
+          {
+            "x": -5.18,
+            "y": -20.0
+          }
+        ],
+        "fruitKind": "orange"
+      },
+      {
+        "id": "f60_R_2_2",
+        "type": "jelly",
+        "shape": "polygon",
+        "x": 338.0,
+        "y": 280.0,
+        "w": 40,
+        "h": 40,
+        "r": null,
+        "angleDeg": 0.0,
+        "density": 0.0022,
+        "friction": 0.04,
+        "restitution": 0.015,
+        "isTarget": true,
+        "theme": "macaron",
+        "layers": [
+          "#FFE047",
+          "#FFF6B8"
+        ],
+        "vertices": [
+          {
+            "x": 5.18,
+            "y": -20.0
+          },
+          {
+            "x": 14.14,
+            "y": -14.64
+          },
+          {
+            "x": 19.32,
+            "y": -5.36
+          },
+          {
+            "x": 19.32,
+            "y": 5.36
+          },
+          {
+            "x": 14.14,
+            "y": 14.64
+          },
+          {
+            "x": 5.18,
+            "y": 20.0
+          },
+          {
+            "x": -5.18,
+            "y": 20.0
+          },
+          {
+            "x": -14.14,
+            "y": 14.64
+          },
+          {
+            "x": -19.32,
+            "y": 5.36
+          },
+          {
+            "x": -19.32,
+            "y": -5.36
+          },
+          {
+            "x": -14.14,
+            "y": -14.64
+          },
+          {
+            "x": -5.18,
+            "y": -20.0
+          }
+        ],
+        "fruitKind": "lemon"
+      }
+    ]
   }
 ]

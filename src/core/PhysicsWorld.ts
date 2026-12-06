@@ -138,8 +138,8 @@ export class PhysicsWorld {
       const meta = this.dynamicMeta.get(hitter.id);
       const speed = Math.hypot(hitter.velocity.x, hitter.velocity.y);
       const threshold = glass.def.breakSpeed * this.dda.glassBreakScale;
-      // Heavy iron balls (iron_core) shatter glass walls cleanly
-      if (meta?.type === 'iron_core' && speed >= threshold) {
+      // Heavy iron balls (iron_core) or genuinely massive intact falling monoliths (mass >= 100) shatter glass cleanly
+      if ((meta?.type === 'iron_core' || (meta && hitter.mass >= 100)) && speed >= threshold) {
         this.shatterGlassWall(glass, hitter.position, hitter.velocity);
       }
       // TNT hitting glass detonates immediately!

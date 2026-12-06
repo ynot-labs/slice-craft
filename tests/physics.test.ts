@@ -256,12 +256,51 @@ const ALL_50_SOLUTIONS: Record<number, CutAction[]> = {
   ],
   49: [{ a: { x: 80, y: 135 }, b: { x: 150, y: 135 } }],
   50: [{ a: { x: 170, y: 105 }, b: { x: 250, y: 105 } }],
+  51: [
+    { a: { x: 210, y: 320 }, b: { x: 210, y: 365 }, waitAfter: 10 },
+    { a: { x: 210, y: 400 }, b: { x: 210, y: 444 }, waitAfter: 10 },
+    { a: { x: 210, y: 484 }, b: { x: 210, y: 524 } },
+  ],
+  52: [{ a: { x: 48, y: 328 }, b: { x: 196, y: 412 } }],
+  53: [
+    { a: { x: 146, y: 310 }, b: { x: 146, y: 365 }, waitAfter: 90 },
+    { a: { x: 296, y: 492 }, b: { x: 296, y: 536 } },
+  ],
+  54: [
+    { a: { x: 178, y: 220 }, b: { x: 250, y: 220 }, waitAfter: 85 },
+    { a: { x: 110, y: 150 }, b: { x: 155, y: 150 } },
+  ],
+  55: [
+    { a: { x: 122, y: 345 }, b: { x: 122, y: 390 }, waitAfter: 15 },
+    { a: { x: 296, y: 162 }, b: { x: 296, y: 205 } },
+  ],
+  56: [
+    { a: { x: 148, y: 125 }, b: { x: 148, y: 220 }, waitAfter: 6 },
+    { a: { x: 272, y: 125 }, b: { x: 272, y: 220 } },
+  ],
+  57: [
+    { a: { x: 135, y: 220 }, b: { x: 198, y: 232 }, waitAfter: 120 },
+    { a: { x: 174, y: 462 }, b: { x: 174, y: 506 } },
+  ],
+  58: [
+    { a: { x: 120, y: 244 }, b: { x: 300, y: 494 }, waitAfter: 10 },
+    { a: { x: 120, y: 244 }, b: { x: 300, y: 494 } },
+  ],
+  59: [
+    { a: { x: 24, y: 135 }, b: { x: 92, y: 135 }, waitAfter: 25 },
+    { a: { x: 216, y: 358 }, b: { x: 216, y: 408 } },
+  ],
+  60: [
+    { a: { x: 64, y: 165 }, b: { x: 132, y: 165 }, waitAfter: 10 },
+    { a: { x: 296, y: 380 }, b: { x: 296, y: 424 }, waitAfter: 10 },
+    { a: { x: 296, y: 466 }, b: { x: 296, y: 510 } },
+  ],
 };
 
-describe('Slice Craft Core Physics & 50-Level Zero-Duplicate Campaign Playability', () => {
-  it('contains exact 50 handcrafted levels across 5 chapters (10 per chapter) with paced Juicy, NO BOMB & Golden Crown beats', () => {
-    expect(LEVELS.length).toBe(50);
-    for (let ch = 1; ch <= 5; ch++) {
+describe('Slice Craft Core Physics & 60-Level Zero-Duplicate Campaign Playability', () => {
+  it('contains exact 60 handcrafted levels across 6 chapters (10 per chapter) with paced Juicy, NO BOMB & Golden Crown beats', () => {
+    expect(LEVELS.length).toBe(60);
+    for (let ch = 1; ch <= 6; ch++) {
       const inCh = LEVELS.filter((l) => l.chapter === ch);
       expect(inCh.length, `Chapter ${ch} count`).toBe(10);
     }
@@ -269,39 +308,39 @@ describe('Slice Craft Core Physics & 50-Level Zero-Duplicate Campaign Playabilit
     expect(juicyIds).toEqual([4, 10, 15, 20, 25, 30, 35, 40, 45, 50]);
 
     const noBombIds = LEVELS.filter((l) => l.winRule === 'avoid_hazard').map((l) => l.id);
-    expect(noBombIds).toEqual([16, 22, 27, 34, 42, 48]);
+    expect(noBombIds).toEqual([16, 22, 27, 34, 42, 48, 55, 57, 59]);
 
     const kingIds = LEVELS.filter((l) => l.winRule === 'golden_core').map((l) => l.id);
-    expect(kingIds).toEqual([12, 24, 36, 46]);
+    expect(kingIds).toEqual([12, 24, 36, 46, 52]);
   });
 
-  it('passes StabilityValidator on ALL 50 levels (180 idle ticks, 0 overlaps, 0 Iron Law violations)', () => {
+  it('passes StabilityValidator on ALL 60 levels (180 idle ticks, 0 overlaps, 0 Iron Law violations)', () => {
     const results = StabilityValidator.validateAll(LEVELS);
-    expect(results.length).toBe(50);
+    expect(results.length).toBe(60);
     for (const r of results) {
       expect(r.ironLawViolations, `Lv.${r.levelId} violations`).toEqual([]);
       expect(r.passed, `Lv.${r.levelId} failed stability`).toBe(true);
     }
   });
 
-  it('passes First-Frame Silhouette Anti-Repetition Gate across ALL 50 levels (0 conflicts)', () => {
+  it('passes First-Frame Silhouette Anti-Repetition Gate across ALL 60 levels (0 conflicts)', () => {
     const conflicts = StabilityValidator.validateCampaignDiversity(LEVELS, 3, 0.72);
     expect(conflicts).toEqual([]);
   });
 
-  it('proves ALL 50/50 levels are 100% solvable with ZERO tools within maxCuts', () => {
-    for (let lid = 1; lid <= 50; lid++) {
+  it('proves ALL 60/60 levels are 100% solvable with ZERO tools within maxCuts', () => {
+    for (let lid = 1; lid <= 60; lid++) {
       const lv = LEVELS.find((l) => l.id === lid)!;
       const cuts = ALL_50_SOLUTIONS[lid];
       expect(cuts, `Missing solution for Lv.${lid}`).toBeDefined();
       expect(cuts.length, `Lv.${lid} exceeds maxCuts`).toBeLessThanOrEqual(lv.maxCuts);
-      const res = runCampaignSolution(lv, cuts, lid === 50 ? 480 : 380);
+      const res = runCampaignSolution(lv, cuts, lid >= 50 ? 480 : 380);
       expect(res.hazardShredded, `Lv.${lid} shredded hazard`).toBe(false);
       expect(res.won, `Lv.${lid} failed to win (pct=${res.pct.toFixed(1)}%)`).toBe(true);
     }
   });
 
-  it('proves ALL 6/6 Entangled NO BOMB levels (Lv.16, 22, 27, 34, 42, 48) FAIL on greedy naive cut', () => {
+  it('proves ALL 9/9 Entangled NO BOMB levels (Lv.16, 22, 27, 34, 42, 48, 55, 57, 59) FAIL on greedy naive cut', () => {
     const naiveCuts: Record<number, CutAction[]> = {
       16: [{ a: { x: 96, y: 466 }, b: { x: 156, y: 486 } }],
       22: [{ a: { x: 220, y: 470 }, b: { x: 220, y: 530 } }],
@@ -309,6 +348,12 @@ describe('Slice Craft Core Physics & 50-Level Zero-Duplicate Campaign Playabilit
       34: [{ a: { x: 84, y: 185 }, b: { x: 148, y: 185 } }],
       42: [{ a: { x: 216, y: 380 }, b: { x: 216, y: 435 } }],
       48: [{ a: { x: 35, y: 414 }, b: { x: 96, y: 444 } }],
+      55: [{ a: { x: 304, y: 345 }, b: { x: 304, y: 390 } }],
+      57: [
+        { a: { x: 174, y: 230 }, b: { x: 174, y: 300 }, waitAfter: 15 },
+        { a: { x: 174, y: 462 }, b: { x: 174, y: 506 } },
+      ],
+      59: [{ a: { x: 216, y: 358 }, b: { x: 216, y: 408 } }],
     };
 
     for (const [idStr, cuts] of Object.entries(naiveCuts)) {
@@ -317,6 +362,38 @@ describe('Slice Craft Core Physics & 50-Level Zero-Duplicate Campaign Playabilit
       const res = runCampaignSolution(lv, cuts, 420);
       expect(res.hazardShredded, `Lv.${lid} naive cut MUST drop bomb into shredder`).toBe(true);
       expect(res.won, `Lv.${lid} naive cut must NOT win`).toBe(false);
+    }
+  });
+
+  it('Chapter 6 (Lv.51-60) Anti-Triviality & Over-Stacking Jam Proof: ALL 10 new challenge levels FAIL naive/wrong-angle/bottom-only cuts', () => {
+    const ch6Naive: Record<number, CutAction[]> = {
+      51: [{ a: { x: 210, y: 484 }, b: { x: 210, y: 524 } }], // Bottom-only cut jams over-stacked upper beams!
+      52: [{ a: { x: 48, y: 360 }, b: { x: 196, y: 360 } }], // Flat cut traps Golden King on flat shelf!
+      53: [{ a: { x: 296, y: 492 }, b: { x: 296, y: 536 } }], // Lower-only cut leaves counterweight beam flat!
+      54: [{ a: { x: 110, y: 150 }, b: { x: 155, y: 150 } }], // Releasing fruits before bridge drops them into trap pit!
+      55: [{ a: { x: 304, y: 345 }, b: { x: 304, y: 390 } }], // Cutting bomb shelf side drops bomb!
+      56: [{ a: { x: 210, y: 125 }, b: { x: 210, y: 220 } }], // Chopping hammer in half loses mass (<100) and fails to break glass!
+      57: [
+        { a: { x: 174, y: 230 }, b: { x: 174, y: 300 }, waitAfter: 15 },
+        { a: { x: 174, y: 462 }, b: { x: 174, y: 506 } },
+      ], // Early bridge cut drops bomb!
+      58: [
+        { a: { x: 156, y: 266 }, b: { x: 156, y: 320 }, waitAfter: 10 },
+        { a: { x: 156, y: 266 }, b: { x: 156, y: 320 }, waitAfter: 10 },
+        { a: { x: 264, y: 416 }, b: { x: 264, y: 472 } },
+      ], // Separate vertical cuts run out of 3-cut budget!
+      59: [{ a: { x: 216, y: 358 }, b: { x: 216, y: 408 } }], // Cutting fruit plug before cyan lock drops bomb!
+      60: [
+        { a: { x: 64, y: 165 }, b: { x: 132, y: 165 }, waitAfter: 10 },
+        { a: { x: 296, y: 466 }, b: { x: 296, y: 510 } },
+      ], // Skipping upper cross-beam jams the over-stacked right silo!
+    };
+
+    for (const [idStr, cuts] of Object.entries(ch6Naive)) {
+      const lid = Number(idStr);
+      const lv = LEVELS.find((l) => l.id === lid)!;
+      const res = runCampaignSolution(lv, cuts, 420);
+      expect(res.won, `Lv.${lid} naive cut should FAIL (got pct=${res.pct.toFixed(1)}%)`).toBe(false);
     }
   });
 
