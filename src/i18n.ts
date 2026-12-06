@@ -14,7 +14,7 @@ const DICT = {
   chapter4: { en: 'Ch.4 · Dessert Armory', zh: '第4章 · 机械甜品兵工厂' },
   chapter5: { en: 'Ch.5 · Master Slice Hall', zh: '第5章 · 终极切落大师殿堂' },
   chapter6: { en: 'Ch.6 · Master Trial Lab', zh: '第6章 · 匠心试炼场' },
-  chapter7: { en: 'Ch.7 · Precision Sieve Atelier', zh: '第7章 · 密阵切筛工坊' },
+  chapter7: { en: 'Ch.7 · Grand Master Encore', zh: '第7章 · 终极匠心返场' },
   levels: { en: '65 LEVELS', zh: '65关地图' },
   shop: { en: 'SHOP', zh: '商店' },
   skins: { en: 'BLADES', zh: '刀光' },

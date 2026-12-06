@@ -84,9 +84,9 @@ CHAPTER_GUMMY_PALETTES = {
     ],
 }
 
-JUICY_LEVEL_IDS = {4, 10, 15, 20, 25, 30, 35, 40, 45, 50, 55, 60}
-STRICT_CUT_IDS = {14, 19, 24, 29, 34, 39, 44, 49, 51, 52, 53, 54, 56, 57, 58, 59, 61, 62, 63, 64, 65}
-BENCHMARK_IDS = {1, 4, 10, 14, 19, 24, 29, 34, 39, 44, 49, 54, 55, 59, 60, 61, 62}
+JUICY_LEVEL_IDS = {4, 10, 15, 20, 25, 30, 35, 40, 45, 50, 55, 60, 65}
+STRICT_CUT_IDS = {14, 19, 24, 29, 34, 39, 44, 49, 51, 52, 53, 54, 56, 57, 58, 59, 61, 62, 63, 64}
+BENCHMARK_IDS = {1, 4, 10, 14, 19, 24, 29, 34, 39, 44, 49, 54, 59, 64, 65}
 
 
 # --- Convex Polygon Vertex Helpers ---
@@ -560,22 +560,28 @@ def lv_07():
 
 
 def lv_08():
+    # JUICY DOMINO SKY-AVALANCHE (55 fruits/blocks, towers overflow above top of screen!):
+    # Three stepped domino bases aligned along a clean diagonal so 1 sweeping cut unleashes all 3 sky towers!
     objs = []
     peds = [
-        {"x": 92, "y": 542, "w": 36, "h": 14, "angleDeg": 0, "friction": 0.03, "role": "pedestal"},
-        {"x": 210, "y": 512, "w": 36, "h": 14, "angleDeg": 0, "friction": 0.03, "role": "pedestal"},
-        {"x": 328, "y": 482, "w": 36, "h": 14, "angleDeg": 0, "friction": 0.03, "role": "pedestal"},
+        {"x": 86, "y": 536, "w": 24, "h": 12, "angleDeg": 0, "friction": 0.02, "role": "pedestal"},
+        {"x": 210, "y": 496, "w": 24, "h": 12, "angleDeg": 0, "friction": 0.02, "role": "pedestal"},
+        {"x": 334, "y": 456, "w": 24, "h": 12, "angleDeg": 0, "friction": 0.02, "role": "pedestal"},
     ]
-    for ti, (cx, py, rows_h) in enumerate([(92, 534, 4), (210, 504, 5), (328, 474, 6)]):
-        objs.append(make_obj(f"db_{ti}", cx, py - 18, 92, 34, "multi_layer", "polygon", poly_trapezoid(82, 92, 34), color_idx=ti, friction=0.28))
+    for ti, (cx, py, rows_n) in enumerate([(86, 529, 7), (210, 489, 10), (334, 449, 12)]):
+        objs.append(make_obj(f"db_{ti}", cx, py - 16, 98, 30, "multi_layer", "polygon", poly_trapezoid(90, 98, 30), color_idx=ti, friction=0.22))
         objs += make_poly_grid(
-            f"dt_{ti}", 2, rows_h - 1, cx, py - 36, 42, 40, gap=1.5, start_color=ti + 1, friction=0.18,
-            shape_fn=lambda ri, ci, mh=rows_h - 2: "tri" if ri == mh else "round",
+            f"dt_{ti}", 2, rows_n, cx, py - 32, 46, 46, gap=1.5, start_color=ti + 1, friction=0.10,
+            shape_fn=lambda ri, ci: "round",
         )
     return make_level_shell(
-        8, "多米诺阶梯三塔", "Ascending Domino Towers", "normal", "avalanche", 3,
-        "阶梯三连塔！斜切高塔引发多米诺雪崩推倒全场！", "3 stepped domino towers — topple the chain!",
-        static_walls=peds + std_funnels(626),
+        8, "多米诺天降三塔", "61-Fruit Sky Domino Avalanche", "bonus", "avalanche", 6,
+        "爆汁多米诺！一刀斜切三塔，屏外鲜果连环雪崩！", "JUICY DOMINO! Diagonal-slice all 3 sky-high fruit towers!",
+        hopper_height=420,
+        static_walls=peds + [
+            {"x": 12, "y": -90, "w": 12, "h": 920, "angleDeg": 0, "friction": 0.01, "role": "hopper_wall"},
+            {"x": 408, "y": -90, "w": 12, "h": 920, "angleDeg": 0, "friction": 0.01, "role": "hopper_wall"},
+        ] + std_funnels(626),
         objects=objs,
     )
 
@@ -748,25 +754,30 @@ def lv_14():
 
 
 def lv_15():
-    # JUICY RELEASE #1 (right after Lv.14 Hard Spike): Twin Staggered 24-Fruit Explosive Towers!
+    # JUICY RELEASE #1 (right after Lv.14 Giant Fruit Spike): Twin Sky-Spires (40 fruits pouring from off-screen!)
     objs = [
-        make_slab("tray15_L", 114, 526, 128, 20, color_idx=0, friction=0.14, is_target=False),
-        make_slab("tray15_R", 306, 478, 128, 20, color_idx=2, friction=0.14, is_target=False),
+        make_slab("tray15_L", 114, 386, 114, 20, color_idx=0, friction=0.12, is_target=False),
+        make_slab("tray15_R", 306, 346, 114, 20, color_idx=2, friction=0.12, is_target=False),
     ]
-    objs += make_poly_grid("j15L", 3, 4, 114, 512, 34, 34, gap=1.5, start_color=0, friction=0.03, shape_fn=lambda r, c: "round")
-    objs += make_poly_grid("j15R", 3, 4, 306, 464, 34, 34, gap=1.5, start_color=2, friction=0.03, shape_fn=lambda r, c: "round")
+    # 2 cols × 10 rows × 44px = 458px tall -> top 4 rows sit HIDDEN above screen (y = -85..0) and pour nonstop!
+    objs += make_poly_grid("j15L", 2, 10, 114, 372, 44, 44, gap=2.0, start_color=0, friction=0.02, shape_fn=lambda r, c: "round")
+    objs += make_poly_grid("j15R", 2, 10, 306, 332, 44, 44, gap=2.0, start_color=2, friction=0.02, shape_fn=lambda r, c: "round")
     return make_level_shell(
-        15, "错层双子水果塔", "Twin 24-Fruit Spires", "normal", "asmr_carve", 5,
-        "爆汁释放！双子托盘24颗鲜果，斜斩狂泻！", "JUICY RELEASE! 24 fruits on twin staggered towers — slash both loose!",
+        15, "通天双子鲜果塔", "Twin 40-Fruit Sky Spires", "normal", "hopper_overflow", 5,
+        "爆汁泄洪！双塔40颗鲜果藏于屏外，一斩倾天而降！", "JUICY FLOOD! 40 fruits packed off-screen in twin spires — slash both loose!",
+        hopper_height=420,
         static_walls=[
-            {"x": 26, "y": 380, "w": 12, "h": 280, "angleDeg": 0, "friction": 0.01, "role": "hopper_wall"},
-            {"x": 394, "y": 350, "w": 12, "h": 280, "angleDeg": 0, "friction": 0.01, "role": "hopper_wall"},
+            # Twin tall vertical chutes extending way above top of screen (stop above trays for zero snag!)
+            {"x": 42, "y": -5, "w": 12, "h": 720, "angleDeg": 0, "friction": 0.01, "role": "hopper_wall"},
+            {"x": 186, "y": -5, "w": 12, "h": 720, "angleDeg": 0, "friction": 0.01, "role": "hopper_wall"},
+            {"x": 234, "y": -45, "w": 12, "h": 720, "angleDeg": 0, "friction": 0.01, "role": "hopper_wall"},
+            {"x": 378, "y": -45, "w": 12, "h": 720, "angleDeg": 0, "friction": 0.01, "role": "hopper_wall"},
             {"x": 54, "y": 608, "w": 148, "h": 14, "angleDeg": 32, "friction": 0.01, "role": "funnel"},
             {"x": 366, "y": 608, "w": 148, "h": 14, "angleDeg": -32, "friction": 0.01, "role": "funnel"},
         ],
         pegs=[
-            {"x": 66, "y": 546, "r": 6}, {"x": 162, "y": 546, "r": 6},
-            {"x": 258, "y": 498, "r": 6}, {"x": 354, "y": 498, "r": 6},
+            {"x": 66, "y": 406, "r": 5}, {"x": 162, "y": 406, "r": 5},
+            {"x": 258, "y": 366, "r": 5}, {"x": 354, "y": 366, "r": 5},
         ],
         objects=objs,
     )
@@ -1216,15 +1227,16 @@ def lv_29():
 
 
 def lv_30():
-    # BONUS JUICY RELEASE #4 (right after Lv.29 Hell Trial #2): 24-Fruit 3-Windmill Spiral Waterfall!
+    # BONUS JUICY RELEASE #4: 44-Fruit 3-Windmill Sky-Chute Waterfall (20+ fruits hidden above top of screen!)
     objs = [make_slab("sp30_plug", 136, 240, 174, 22, color_idx=2, friction=0.14, is_target=False)]
-    objs += make_poly_grid("sp30", 4, 6, 136, 224, 34, 34, gap=1.5, start_color=0, friction=0.03, shape_fn=lambda r, c: "round")
+    objs += make_poly_grid("sp30", 4, 11, 136, 224, 38, 38, gap=1.5, start_color=0, friction=0.025, shape_fn=lambda r, c: "round")
     return make_level_shell(
-        30, "螺旋三风车水果瀑布", "24-Fruit 3-Windmill Bonus", "bonus", "contraption_hybrid", 6,
-        "爆汁瀑布！切开顶闸，24颗鲜果冲刷三座旋转风车！", "JUICY BONUS! Release 24 fruits down 3 spinning windmills!",
+        30, "螺旋三风车天降瀑布", "44-Fruit 3-Windmill Sky Waterfall", "bonus", "contraption_hybrid", 6,
+        "爆汁天瀑！切开顶闸，44颗鲜果从屏外倾泻冲刷三风车！", "JUICY FLOOD! Release 44 sky-stacked fruits down 3 spinning windmills!",
+        hopper_height=460,
         static_walls=[
-            {"x": 36, "y": 140, "w": 14, "h": 240, "angleDeg": 0, "friction": 0.01, "role": "hopper_wall"},
-            {"x": 236, "y": 140, "w": 14, "h": 240, "angleDeg": 0, "friction": 0.01, "role": "hopper_wall"},
+            {"x": 36, "y": -55, "w": 14, "h": 630, "angleDeg": 0, "friction": 0.01, "role": "hopper_wall"},
+            {"x": 236, "y": -55, "w": 14, "h": 630, "angleDeg": 0, "friction": 0.01, "role": "hopper_wall"},
             {"x": 28, "y": 440, "w": 14, "h": 320, "angleDeg": 0, "friction": 0.01, "role": "hopper_wall"},
             {"x": 392, "y": 440, "w": 14, "h": 320, "angleDeg": 0, "friction": 0.01, "role": "hopper_wall"},
             {"x": 64, "y": 602, "w": 140, "h": 14, "angleDeg": 32, "friction": 0.01, "role": "funnel"},
@@ -1501,15 +1513,18 @@ def lv_39():
 
 
 def lv_40():
-    # BONUS JUICY RELEASE #6 (right after Lv.39 Hell Trial #3): Grand 30-Fruit Plinko + Twin-Windmill Carnival!
+    # BONUS JUICY RELEASE #6: Grand 50-Fruit Sky-Hopper Plinko + Twin-Windmill Carnival!
     objs = [make_slab("carn40_bar", 210, 268, 274, 22, color_idx=1, friction=0.14, is_target=False)]
-    objs += make_poly_grid("cf40", 6, 5, 210, 252, 34, 34, gap=1.5, start_color=0, friction=0.03, shape_fn=lambda r, c: "round")
+    objs += make_poly_grid("cf40", 5, 10, 210, 252, 38, 38, gap=1.5, start_color=0, friction=0.025, shape_fn=lambda r, c: "round")
     return make_level_shell(
-        40, "风车弹珠百果嘉年华", "30-Fruit Windmill Carnival", "bonus", "avalanche", 6,
-        "爆汁嘉年华！30颗鲜果冲入钉阵与双风车！", "JUICY BONUS! 30 fruits cascade through pegs & twin windmills!",
+        40, "风车弹珠百果嘉年华", "50-Fruit Sky Windmill Carnival", "bonus", "avalanche", 6,
+        "爆汁嘉年华！50颗鲜果自屏外倾盆而下，冲爆双风车！", "JUICY FLOOD! 50 sky-stacked fruits rain through pegs & twin windmills!",
+        hopper_height=420,
         static_walls=[
-            {"x": 24, "y": 390, "w": 14, "h": 420, "angleDeg": 0, "friction": 0.01, "role": "hopper_wall"},
-            {"x": 396, "y": 390, "w": 14, "h": 420, "angleDeg": 0, "friction": 0.01, "role": "hopper_wall"},
+            {"x": 96, "y": -50, "w": 12, "h": 600, "angleDeg": 0, "friction": 0.01, "role": "hopper_wall"},
+            {"x": 324, "y": -50, "w": 12, "h": 600, "angleDeg": 0, "friction": 0.01, "role": "hopper_wall"},
+            {"x": 24, "y": 420, "w": 14, "h": 360, "angleDeg": 0, "friction": 0.01, "role": "hopper_wall"},
+            {"x": 396, "y": 420, "w": 14, "h": 360, "angleDeg": 0, "friction": 0.01, "role": "hopper_wall"},
             {"x": 58, "y": 608, "w": 144, "h": 14, "angleDeg": 32, "friction": 0.01, "role": "funnel"},
             {"x": 362, "y": 608, "w": 144, "h": 14, "angleDeg": -32, "friction": 0.01, "role": "funnel"},
         ],
@@ -1643,8 +1658,7 @@ def lv_44():
 
 
 def lv_45():
-    # JUICY RELEASE #7 (right after Lv.44 Hard Spike): 25-Fruit 5-Column Pipe Organ Arpeggio!
-    # 5 ascending fruit organ pipes (3-4-5-6-7 = 25 fruits!) plugged by 5 stepped rope-hung shelves — 1 sweeping slash unleashes all 25!
+    # JUICY RELEASE #7: 50-Fruit 5-Column Sky-Pipe Organ Arpeggio (hidden sky reservoirs pouring nonstop!)
     objs = []
     ropes = []
     walls = [
@@ -1652,19 +1666,20 @@ def lv_45():
         {"x": 378, "y": 594, "w": 136, "h": 14, "angleDeg": -32, "friction": 0.01, "role": "funnel"},
     ]
     xs = [82, 146, 210, 274, 338]
-    counts = [3, 4, 5, 6, 7]
+    counts = [8, 9, 10, 11, 12]
     rope_colors = ["#FF6B2B", "#FF1E8E", "#00D4FF", "#8CE619", "#9B51FF"]
     for dx in [50, 114, 178, 242, 306, 370]:
-        walls.append({"x": dx, "y": 292, "w": 8, "h": 274, "angleDeg": 0, "friction": 0.01, "role": "hopper_wall"})
+        walls.append({"x": dx, "y": 55, "w": 8, "h": 720, "angleDeg": 0, "friction": 0.01, "role": "hopper_wall"})
     for ci, (cx, cnt) in enumerate(zip(xs, counts)):
-        plug_y = 498 - ci * 14
+        plug_y = 448 - ci * 14
         objs.append(make_slab(f"org45_{ci}", cx, plug_y, 50, 18, color_idx=ci, friction=0.14, is_target=False))
         ropes.append({"id": f"ro45_{ci}", "anchorX": cx, "anchorY": 62, "targetId": f"org45_{ci}", "color": rope_colors[ci]})
         for r in range(cnt):
-            objs.append(make_fruit(f"po45_{ci}_{r}", cx, plug_y - 29 - r * 36, 34, color_idx=ci + r, friction=0.03))
+            objs.append(make_fruit(f"po45_{ci}_{r}", cx, plug_y - 31 - r * 42, 38, color_idx=ci + r, friction=0.025))
     return make_level_shell(
-        45, "五管风琴·阶梯果瀑", "25-Fruit Pipe Organ", "normal", "asmr_carve", 5,
-        "爆汁管风琴！横扫五绳，25颗鲜果奏响瀑布乐章！", "JUICY ARPEGGIO! Swipe all 5 pipes to unleash 25 fruits!",
+        45, "五管风琴·通天果瀑", "50-Fruit Sky Pipe Organ", "normal", "hopper_overflow", 5,
+        "爆汁管风琴！横扫五闸，50颗鲜果自屏外倾泻奏响乐章！", "JUICY ARPEGGIO! Swipe all 5 pipes to unleash 50 sky-stacked fruits!",
+        hopper_height=440,
         static_walls=walls,
         ropes=ropes,
         objects=objs,
@@ -1809,44 +1824,46 @@ def lv_49():
 
 
 def lv_50():
-    # GRAND FINALE (Lv.50 BONUS JUICY): 3-Tier Amphitheater Festival!
-    # Top Sky-Pool held by twin ice arches around a center striker anvil -> 1 rope snip drops Festival Firework TNT -> blasts both ice arches -> 24 sky fruits cascade across twin balconies & twin spinning windmills!
+    # GRAND FINALE (Lv.50 BONUS JUICY): 46-Fruit Sky-Pool Amphitheater Festival!
+    # Twin sky-pools extend ABOVE the screen -> 1 rope snip blasts both ice arches -> 46 fruits pour from off-screen across balconies & twin windmills!
     objs = [
         make_obj("tnt50", 210, 148, 42, 42, "tnt", "circle", r=21, is_target=False, friction=0.01, blast_radius=136, detonate_speed=1.3),
         make_obj("ice50_L", 136, 294, 96, 30, "frozen_shell", "polygon", poly_chamfer_rect(96, 30, 7), color_idx=2, is_target=False, friction=0.14),
         make_obj("ice50_R", 284, 294, 96, 30, "frozen_shell", "polygon", poly_chamfer_rect(96, 30, 7), color_idx=2, is_target=False, friction=0.14),
     ]
-    # Left & Right elevated Sky-Pools (2x5 = 10 fruits per wing = 20 fruits!)
-    objs += make_poly_grid("sky50L", 2, 5, 118, 274, 42, 42, gap=2.0, start_color=0, friction=0.04, shape_fn=lambda r, c: "round")
-    objs += make_poly_grid("sky50R", 2, 5, 302, 274, 42, 42, gap=2.0, start_color=2, friction=0.04, shape_fn=lambda r, c: "round")
-    # Mid-tier Balcony Fruit Choirs (3 per side resting on 28° outer terraces!)
-    aL = math.radians(28)
-    for i, s in enumerate([-36, 6, 48]):
-        objs.append(make_fruit(f"bal50L_{i}", 76 + s * math.cos(aL) + 27 * math.sin(aL), 406 + s * math.sin(aL) - 27 * math.cos(aL), 38, color_idx=i, friction=0.04))
-    aR = math.radians(-28)
-    for i, s in enumerate([36, -6, -48]):
-        objs.append(make_fruit(f"bal50R_{i}", 344 + s * math.cos(aR) + 27 * math.sin(aR), 406 + s * math.sin(aR) - 27 * math.cos(aR), 38, color_idx=i + 2, friction=0.04))
+    # Left & Right elevated Sky-Pools (2x10 = 20 fruits per wing = 40 sky fruits, top 4 rows hidden off-screen!)
+    objs += make_poly_grid("sky50L", 2, 10, 118, 274, 42, 42, gap=2.0, start_color=0, friction=0.03, shape_fn=lambda r, c: "round")
+    objs += make_poly_grid("sky50R", 2, 10, 302, 274, 42, 42, gap=2.0, start_color=2, friction=0.03, shape_fn=lambda r, c: "round")
+    # Mid-tier Balcony Fruit Choirs (3 per side resting on 32° outer terraces!)
+    aL = math.radians(32)
+    for i, s in enumerate([-32, 6, 44]):
+        objs.append(make_fruit(f"bal50L_{i}", 66 + s * math.cos(aL) + 27 * math.sin(aL), 406 + s * math.sin(aL) - 27 * math.cos(aL), 36, color_idx=i, friction=0.04))
+    aR = math.radians(-32)
+    for i, s in enumerate([32, -6, -44]):
+        objs.append(make_fruit(f"bal50R_{i}", 354 + s * math.cos(aR) + 27 * math.sin(aR), 406 + s * math.sin(aR) - 27 * math.cos(aR), 36, color_idx=i + 2, friction=0.04))
     return make_level_shell(
-        50, "50关大师盛典·爆汁剧场", "Lv.50 Grand Amphitheater Finale", "bonus", "contraption_hybrid", 6,
-        "50关大师盛典！剪断礼花TNT吊绳轰开高空双冰门，26颗盛典鲜果穿越双阳台与双风车迎来终极爆汁狂潮！",
-        "LV.50 FINALE! Snip the firework TNT rope to blast open the twin sky-arches and shower 26 fruits through balconies & twin windmills!",
-        hopper_height=0,
+        50, "50关大师盛典·天瀑剧场", "Lv.50 Grand 46-Fruit Sky Amphitheater", "bonus", "contraption_hybrid", 6,
+        "50关大师盛典！剪绳引爆双冰门，46颗屏外天果倾泻剧场！",
+        "LV.50 FINALE! Snip the firework TNT rope to shower 46 sky-stacked fruits through twin windmills!",
+        hopper_height=460,
         static_walls=[
-            # Outer amphitheater frame
-            {"x": 20, "y": 240, "w": 14, "h": 340, "angleDeg": 0, "friction": 0.01, "role": "hopper_wall"},
-            {"x": 400, "y": 240, "w": 14, "h": 340, "angleDeg": 0, "friction": 0.01, "role": "hopper_wall"},
+            # Outer amphitheater walls extending above screen
+            {"x": 20, "y": 50, "w": 14, "h": 720, "angleDeg": 0, "friction": 0.01, "role": "hopper_wall"},
+            {"x": 400, "y": 50, "w": 14, "h": 720, "angleDeg": 0, "friction": 0.01, "role": "hopper_wall"},
+            # Inner sky-chute retainers keeping both off-screen wing columns cleanly stacked above ice gates
+            {"x": 178, "y": -80, "w": 10, "h": 600, "angleDeg": 0, "friction": 0.01, "role": "hopper_wall"},
+            {"x": 242, "y": -80, "w": 10, "h": 600, "angleDeg": 0, "friction": 0.01, "role": "hopper_wall"},
             # Center striker anvil right between the two ice gates!
             {"x": 210, "y": 294, "w": 42, "h": 14, "angleDeg": 0, "friction": 0.25, "role": "striker"},
-            # Twin angled amphitheater balconies
-            {"x": 76, "y": 406, "w": 132, "h": 14, "angleDeg": 28, "friction": 0.006, "role": "ramp"},
-            {"x": 344, "y": 406, "w": 132, "h": 14, "angleDeg": -28, "friction": 0.006, "role": "ramp"},
+            # Twin angled amphitheater balconies (wide open center chute for 46 sky-fruits!)
+            {"x": 66, "y": 406, "w": 114, "h": 14, "angleDeg": 32, "friction": 0.006, "role": "ramp"},
+            {"x": 354, "y": 406, "w": 114, "h": 14, "angleDeg": -32, "friction": 0.006, "role": "ramp"},
             {"x": 54, "y": 606, "w": 142, "h": 14, "angleDeg": 32, "friction": 0.01, "role": "funnel"},
             {"x": 366, "y": 606, "w": 142, "h": 14, "angleDeg": -32, "friction": 0.01, "role": "funnel"},
         ],
         pegs=[
             {"x": 96, "y": 320, "r": 7}, {"x": 176, "y": 320, "r": 7},
             {"x": 244, "y": 320, "r": 7}, {"x": 324, "y": 320, "r": 7},
-            {"x": 210, "y": 438, "r": 10},
         ],
         windmills=[
             {"id": "wm50_L", "x": 116, "y": 524, "bladeLength": 112, "bladeWidth": 13, "angularSpeed": 1.9, "initialAngleDeg": 15},
@@ -2327,22 +2344,26 @@ def lv_new_55():
 
 
 def lv_new_60():
-    # GRAND FINALE MEGA JUICY RELEASE #10 (right after Lv.59 Final Hell Boss):
-    # 34-Fruit Grand Fireworks Fountain! Center 4x4 (16 fruits) + Left 3x3 (9 fruits) + Right 3x3 (9 fruits) = 34 FRUITS!
-    # Suspended over twin counter-rotating fireworks windmills -> 1 sweeping slash ignites a 34-fruit rainbow tsunami!
+    # GRAND FINALE MEGA JUICY RELEASE (Lv.65!):
+    # 54-Fruit Grand Fireworks Sky-Fountain! Center 4x9 (36 fruits, top 4 rows HIDDEN above screen!) + Left 3x3 (9) + Right 3x3 (9) = 54 FRUITS!
+    # 1 sweeping slash across y=140 snips all 6 ropes -> 54 rainbow fruits pour from the sky through twin spinning windmills!
     objs = [
         make_slab("fw60_C", 210, 260, 134, 16, color_idx=0, friction=0.06, is_target=False),
         make_slab("fw60_L", 82, 384, 102, 16, color_idx=2, friction=0.06, is_target=False),
         make_slab("fw60_R", 338, 384, 102, 16, color_idx=1, friction=0.06, is_target=False),
     ]
-    objs += make_poly_grid("f60C", 4, 4, 210, 248, 30, 30, gap=1.5, start_color=0, friction=0.02, shape_fn=lambda r, c: "round")
+    objs += make_poly_grid("f60C", 4, 9, 210, 248, 30, 30, gap=1.5, start_color=0, friction=0.02, shape_fn=lambda r, c: "round")
     objs += make_poly_grid("f60L", 3, 3, 82, 372, 30, 30, gap=1.5, start_color=2, friction=0.02, shape_fn=lambda r, c: "round")
     objs += make_poly_grid("f60R", 3, 3, 338, 372, 30, 30, gap=1.5, start_color=1, friction=0.02, shape_fn=lambda r, c: "round")
     return make_level_shell(
-        60, "终极烟花·百果狂欢", "Lv.60 Grand 34-Fruit Fireworks", "bonus", "asmr_carve", 6,
-        "终极狂欢！横扫礼花彩绳，34颗鲜果满屏盛放！",
-        "GRAND FINALE! Sweep the fireworks ropes to rain 34 rainbow fruits!",
+        65, "终极烟花·天降百果", "Grand 54-Fruit Sky Fireworks", "bonus", "hopper_overflow", 6,
+        "终极狂欢！横扫礼花彩绳，54颗鲜果从屏外倾天盛放！",
+        "GRAND FINALE! Sweep the ropes to unleash 54 sky-fountain rainbow fruits!",
+        hopper_height=420,
         static_walls=[
+            # Center sky-fountain chute extending above top of screen
+            {"x": 140, "y": -55, "w": 10, "h": 590, "angleDeg": 0, "friction": 0.01, "role": "hopper_wall"},
+            {"x": 280, "y": -55, "w": 10, "h": 590, "angleDeg": 0, "friction": 0.01, "role": "hopper_wall"},
             {"x": 12, "y": 400, "w": 12, "h": 360, "angleDeg": 0, "friction": 0.01, "role": "hopper_wall"},
             {"x": 408, "y": 400, "w": 12, "h": 360, "angleDeg": 0, "friction": 0.01, "role": "hopper_wall"},
             {"x": 52, "y": 606, "w": 146, "h": 14, "angleDeg": 32, "friction": 0.01, "role": "funnel"},
@@ -2365,50 +2386,49 @@ def lv_new_60():
 
 
 # ==============================================================================
-# CHAPTER 7 (Lv.61 - Lv.65): PRECISION SIEVE & GIANT FRUIT DICING (Layout Only)
+# PRECISION SIEVE & GIANT FRUIT DICING LEVELS (Layout Only, Tight Budgets)
 # ==============================================================================
 def lv_61():
-    # LV.61 CHECKERBOARD STEPPED SIEVE (隔格阶梯阵 — Image 1 Faithful Blueprint):
-    # Tall containment frame with 10 alternating checkerboard fruits perched on
-    # slim micro-pegs directly above a central horizontal island bar + twin 3-step staircases.
+    # DENSE CHECKERBOARD STEPPED SIEVE (隔格阶梯密阵 — Image 1 Dense Stacked Blueprint):
+    # Tall containment frame densely packed with 21 alternating checkerboard fruits (6 tiers!)
+    # perched on tiny micro-ledges directly above the central horizontal island + twin 3-step staircases.
     walls = [
-        # Tall vertical containment frame
-        {"x": 34, "y": 262, "w": 12, "h": 376, "angleDeg": 0, "friction": 0.02, "role": "hopper_wall"},
-        {"x": 386, "y": 262, "w": 12, "h": 376, "angleDeg": 0, "friction": 0.02, "role": "hopper_wall"},
-        # Central horizontal island bar (Image 1 signature center blocker)
-        {"x": 210, "y": 468, "w": 78, "h": 20, "angleDeg": 0, "friction": 0.02, "role": "pedestal"},
-        # Left 3-step descending staircase (leaves ~62px narrow slot to center bar)
-        {"x": 24, "y": 468, "w": 36, "h": 20, "angleDeg": 0, "friction": 0.02, "role": "pedestal"},
-        {"x": 54, "y": 490, "w": 34, "h": 20, "angleDeg": 0, "friction": 0.02, "role": "pedestal"},
-        {"x": 86, "y": 512, "w": 34, "h": 20, "angleDeg": 0, "friction": 0.02, "role": "pedestal"},
+        {"x": 14, "y": 270, "w": 12, "h": 388, "angleDeg": 0, "friction": 0.01, "role": "hopper_wall"},
+        {"x": 406, "y": 270, "w": 12, "h": 388, "angleDeg": 0, "friction": 0.01, "role": "hopper_wall"},
+        # Central horizontal island bar with subtle 8° twin-bevel peak so flat halves never balance forever
+        {"x": 195, "y": 478, "w": 32, "h": 18, "angleDeg": -8, "friction": 0.01, "role": "pedestal"},
+        {"x": 225, "y": 478, "w": 32, "h": 18, "angleDeg": 8, "friction": 0.01, "role": "pedestal"},
+        # Left 3-step descending staircase (subtle 10° inward tilt)
+        {"x": 24, "y": 476, "w": 28, "h": 18, "angleDeg": 10, "friction": 0.01, "role": "pedestal"},
+        {"x": 52, "y": 498, "w": 28, "h": 18, "angleDeg": 10, "friction": 0.01, "role": "pedestal"},
+        {"x": 80, "y": 520, "w": 28, "h": 18, "angleDeg": 10, "friction": 0.01, "role": "pedestal"},
         # Right 3-step descending staircase (mirrored)
-        {"x": 396, "y": 468, "w": 36, "h": 20, "angleDeg": 0, "friction": 0.02, "role": "pedestal"},
-        {"x": 366, "y": 490, "w": 34, "h": 20, "angleDeg": 0, "friction": 0.02, "role": "pedestal"},
-        {"x": 334, "y": 512, "w": 34, "h": 20, "angleDeg": 0, "friction": 0.02, "role": "pedestal"},
+        {"x": 396, "y": 476, "w": 28, "h": 18, "angleDeg": -10, "friction": 0.01, "role": "pedestal"},
+        {"x": 368, "y": 498, "w": 28, "h": 18, "angleDeg": -10, "friction": 0.01, "role": "pedestal"},
+        {"x": 340, "y": 520, "w": 28, "h": 18, "angleDeg": -10, "friction": 0.01, "role": "pedestal"},
     ]
     objs = []
-    # Alternating checkerboard grid (5 cols × 4 rows -> 10 chunky 58px fruits)
-    # Slim 10px micro-ledges keep frame-0 rock-steady while sliced halves immediately tip off!
-    cols_x = [86, 148, 210, 272, 334]
-    rows_y = [176, 254, 332, 410]
+    # Dense 7-column × 6-row alternating checkerboard matrix -> 21 tightly stacked 46px fruits!
+    cols_x = [74, 119, 164, 210, 256, 301, 346]
+    rows_y = [154, 210, 266, 322, 378, 434]
     idx = 0
     for r, ledge_y in enumerate(rows_y):
-        active_cols = (0, 2, 4) if r % 2 == 0 else (1, 3)
+        active_cols = (0, 2, 4, 6) if r % 2 == 0 else (1, 3, 5)
         for c in active_cols:
             cx = cols_x[c]
             walls.append({
-                "x": cx, "y": ledge_y, "w": 10, "h": 8,
+                "x": cx, "y": ledge_y, "w": 9, "h": 7,
                 "angleDeg": 0, "friction": 0.05, "role": "pedestal",
             })
             objs.append(
-                make_fruit(f"cb61_{r}_{c}", cx, ledge_y - 34.5, d=58, color_idx=idx, friction=0.03)
+                make_fruit(f"cb61_{r}_{c}", cx, ledge_y - 28.0, d=46, color_idx=idx, friction=0.03)
             )
             idx += 1
 
     return make_level_shell(
-        61, "隔格阶梯阵", "Checkerboard Stepped Sieve", "hard", "precision_trim", 12,
-        "隔格水果与阶梯窄缝相扣，分层切碎再疏导",
-        "Dice the alternating fruit grid to clear the stepped slots.",
+        61, "隔格阶梯密阵", "Dense Checkerboard Sieve", "hard", "precision_trim", 10,
+        "21颗隔格水果密阵压顶，巧借连切疏通阶梯窄缝",
+        "Slice efficiently through 21 densely packed fruits to clear the stepped slots.",
         strict_cuts=True,
         static_walls=walls,
         objects=objs,
@@ -2416,33 +2436,26 @@ def lv_61():
 
 
 def lv_62():
-    # LV.62 GIANT FRUIT CHEVRON FUNNEL (巨果尖顶漏斗 — Image 2 Good Slice Blueprint):
-    # Colossal 168x184 fruit cradled left-of-apex + 128x128 companion right-of-apex,
-    # wedged above a central chevron (^) blocker and thick angled V-funnel with ~78px throat.
+    # GIANT FRUIT CHEVRON FUNNEL (巨果尖顶漏斗 — Image 2 Good Slice Blueprint, Tight 7 Cuts!):
     walls = [
-        # Clean outer containment walls
         {"x": 8, "y": 292, "w": 16, "h": 480, "angleDeg": 0, "friction": 0.02, "role": "hopper_wall"},
         {"x": 412, "y": 292, "w": 16, "h": 480, "angleDeg": 0, "friction": 0.02, "role": "hopper_wall"},
-        # Central chevron (^) blocker arms (Image 2 signature chevron)
         {"x": 168, "y": 356, "w": 108, "h": 22, "angleDeg": -42, "friction": 0.02, "role": "ramp"},
         {"x": 252, "y": 356, "w": 108, "h": 22, "angleDeg": 42, "friction": 0.02, "role": "ramp"},
-        # Thick angled lower V-funnel walls leaving ~76px channels & ~82px center mouth
         {"x": 64, "y": 488, "w": 236, "h": 26, "angleDeg": 42, "friction": 0.02, "role": "funnel"},
         {"x": 356, "y": 488, "w": 236, "h": 26, "angleDeg": -42, "friction": 0.02, "role": "funnel"},
     ]
     objs = [
-        # Giant left fruit (168x184 convex 12-gon)
         make_obj(
             "giant62_L", 104, 248, 168, 184, otype="sliceable", shape="polygon",
             vertices=poly_round(168, 184, 12), color_idx=0, friction=0.04,
         ),
-        # Companion right large fruit (128x128)
         make_fruit("giant62_R", 318, 274, d=128, color_idx=1, friction=0.04),
     ]
     return make_level_shell(
-        62, "巨果尖顶漏斗", "Giant Fruit Chevron Funnel", "hard", "precision_trim", 12,
-        "巨型大果卡在尖顶与窄口上方，切得够碎才能落下",
-        "Dice the giant fruits fine enough to pass the chevron & narrow mouth.",
+        62, "巨果尖顶漏斗", "Giant Fruit Chevron Funnel", "hard", "precision_trim", 7,
+        "刀数极紧！把巨果精准切碎，防大块在尖顶与窄口搭桥",
+        "Tight cuts! Dice both giant fruits cleanly through the chevron & narrow mouth.",
         strict_cuts=True,
         static_walls=walls,
         pegs=[{"x": 210, "y": 320, "r": 12}],
@@ -2451,33 +2464,25 @@ def lv_62():
 
 
 def lv_63():
-    # LV.63 TWIN MEGA-FRUITS & STAGGERED PEG SIEVE (双巨果钉网筛 — Good Slice Classic):
-    # Two 144px mega-fruits stacked above a 3-tier staggered peg & diamond-splitter sieve.
+    # TWIN MEGA-FRUITS & STAGGERED PEG SIEVE (双巨果钉网筛 — Good Slice Classic, Tight 8 Cuts!):
     walls = [
         {"x": 12, "y": 322, "w": 16, "h": 520, "angleDeg": 0, "friction": 0.02, "role": "hopper_wall"},
         {"x": 408, "y": 322, "w": 16, "h": 520, "angleDeg": 0, "friction": 0.02, "role": "hopper_wall"},
-        # Upper corner bevels so outer chunks bounce cleanly inward into the peg sieve
         {"x": 28, "y": 276, "w": 42, "h": 16, "angleDeg": 42, "friction": 0.02, "role": "ramp"},
         {"x": 392, "y": 276, "w": 42, "h": 16, "angleDeg": -42, "friction": 0.02, "role": "ramp"},
-        # Mid-tier outer deflectors
         {"x": 32, "y": 384, "w": 48, "h": 16, "angleDeg": 38, "friction": 0.02, "role": "ramp"},
         {"x": 388, "y": 384, "w": 48, "h": 16, "angleDeg": -38, "friction": 0.02, "role": "ramp"},
-        # Tier 3 central splitter chevron
         {"x": 196, "y": 490, "w": 40, "h": 16, "angleDeg": -44, "friction": 0.02, "role": "ramp"},
         {"x": 224, "y": 490, "w": 40, "h": 16, "angleDeg": 44, "friction": 0.02, "role": "ramp"},
-        # Tier 3 outer chute walls (~88px twin lower exits)
         {"x": 46, "y": 512, "w": 112, "h": 18, "angleDeg": 38, "friction": 0.02, "role": "funnel"},
         {"x": 374, "y": 512, "w": 112, "h": 18, "angleDeg": -38, "friction": 0.02, "role": "funnel"},
     ]
     pegs = [
-        # Tier 1 peg bar (3 pegs -> ~84px gaps vs 144px mega-fruits)
-        {"x": 110, "y": 276, "r": 11},
-        {"x": 210, "y": 276, "r": 11},
-        {"x": 310, "y": 276, "r": 11},
-        # Tier 2 offset peg bar (2 pegs)
-        {"x": 152, "y": 384, "r": 11},
-        {"x": 268, "y": 384, "r": 11},
-        # Tier 3 splitter cap
+        {"x": 106, "y": 276, "r": 10},
+        {"x": 210, "y": 276, "r": 10},
+        {"x": 314, "y": 276, "r": 10},
+        {"x": 152, "y": 384, "r": 10},
+        {"x": 268, "y": 384, "r": 10},
         {"x": 210, "y": 474, "r": 8},
     ]
     objs = [
@@ -2485,9 +2490,9 @@ def lv_63():
         make_fruit("mega63_R", 298, 178, d=144, color_idx=3, friction=0.03),
     ]
     return make_level_shell(
-        63, "双巨果钉网筛", "Twin Mega-Fruit Peg Sieve", "hard", "precision_trim", 12,
-        "三层错位钉网层层拦截，切细果块逐级过筛",
-        "Dice twin mega-fruits through three staggered peg sieves.",
+        63, "双巨果钉网筛", "Twin Mega-Fruit Peg Sieve", "hard", "precision_trim", 8,
+        "双巨果横切井字过三层错位钉网，切细才能不卡缝",
+        "Tight cuts! Grid-dice twin mega-fruits through three staggered peg sieves.",
         strict_cuts=True,
         static_walls=walls,
         pegs=pegs,
@@ -2496,29 +2501,23 @@ def lv_63():
 
 
 def lv_64():
-    # LV.64 ZIGZAG STAGGERED-SLOT MONOLITH (错层蛇形切块 — Slice Shapes Classic):
-    # Three steep 24° zigzag ramps with 112px right/left slots vs 188px & 172px oversized monoliths.
+    # ZIGZAG STAGGERED-SLOT MONOLITH (错层蛇形切块 — Slice Shapes Classic, Tight 8 Cuts!):
     walls = [
         {"x": 16, "y": 324, "w": 16, "h": 540, "angleDeg": 0, "friction": 0.02, "role": "hopper_wall"},
         {"x": 404, "y": 324, "w": 16, "h": 540, "angleDeg": 0, "friction": 0.02, "role": "hopper_wall"},
-        # Floor 1: 24° ramp sloping right, tip at (284, 240) -> 112px right slot & generous vertical drop!
         {"x": 156, "y": 182, "w": 280, "h": 18, "angleDeg": 24, "friction": 0.02, "role": "ramp"},
-        # Floor 2: -24° ramp sloping left, tip at (136, 456) -> 112px left slot!
         {"x": 264, "y": 398, "w": 280, "h": 18, "angleDeg": -24, "friction": 0.02, "role": "ramp"},
-        # Floor 3: twin 28° funnel walls leaving ~94px center mouth
         {"x": 74, "y": 544, "w": 168, "h": 18, "angleDeg": 28, "friction": 0.02, "role": "funnel"},
         {"x": 346, "y": 544, "w": 168, "h": 18, "angleDeg": -28, "friction": 0.02, "role": "funnel"},
     ]
     objs = [
-        # Giant monolith wedged squarely across Floor 1 right end & right wall (188x88 > 112px slot!)
         make_slab("mono64_top", 295.5, 186, 188, 88, angle_deg=24, color_idx=0, friction=0.03, otype="sliceable"),
-        # Second giant monolith wedged on Floor 2 left end & left wall (172x84 > 112px slot!)
         make_slab("mono64_mid", 112, 416, 172, 84, angle_deg=-24, color_idx=2, friction=0.03, otype="sliceable"),
     ]
     return make_level_shell(
-        64, "错层蛇形切块", "Zigzag Slot Monolith", "hard", "precision_trim", 12,
-        "三层蛇形错口卡住大块，斜切拆碎防止搭桥卡死",
-        "Slice diagonally so chunks clear all three zigzag narrow slots.",
+        64, "错层蛇形切块", "Zigzag Slot Monolith", "hard", "precision_trim", 8,
+        "三层蛇形错口卡住两大块，少刀精准斜切防搭桥",
+        "Tight cuts! Dice both monoliths cleanly through three zigzag narrow slots.",
         strict_cuts=True,
         static_walls=walls,
         objects=objs,
@@ -2526,35 +2525,38 @@ def lv_64():
 
 
 def lv_65():
-    # LV.65 MILLSTONE & ALTERNATING FRUIT SIEVE (磨盘窄口果阵):
-    # Giant 148px center fruit + 4 alternating flanking fruits above a rotating millstone
-    # and twin narrow 72px lower exits split by a central peg.
+    # MILLSTONE & DENSE ALTERNATING FRUIT SIEVE (磨盘窄口果阵 — Tight 8 Cuts!):
+    # Giant 148px center fruit + 6 stacked flanking fruits (3 left, 3 right) above rotating millstone.
     walls = [
-        {"x": 14, "y": 318, "w": 16, "h": 510, "angleDeg": 0, "friction": 0.02, "role": "hopper_wall"},
-        {"x": 406, "y": 318, "w": 16, "h": 510, "angleDeg": 0, "friction": 0.02, "role": "hopper_wall"},
-        # Upper hourglass shoulders leaving ~78px center throat (148px giant fruit cannot pass!)
-        {"x": 92, "y": 248, "w": 152, "h": 20, "angleDeg": 24, "friction": 0.02, "role": "ramp"},
-        {"x": 328, "y": 248, "w": 152, "h": 20, "angleDeg": -24, "friction": 0.02, "role": "ramp"},
-        # Slim 10px micro-ledges for the 4 alternating flanking fruits
-        {"x": 68, "y": 176, "w": 10, "h": 8, "angleDeg": 0, "friction": 0.05, "role": "pedestal"},
-        {"x": 352, "y": 176, "w": 10, "h": 8, "angleDeg": 0, "friction": 0.05, "role": "pedestal"},
-        {"x": 68, "y": 382, "w": 10, "h": 8, "angleDeg": 0, "friction": 0.05, "role": "pedestal"},
-        {"x": 352, "y": 382, "w": 10, "h": 8, "angleDeg": 0, "friction": 0.05, "role": "pedestal"},
-        # Lower steep V-chute walls (~72px twin exits around central peg)
-        {"x": 62, "y": 512, "w": 138, "h": 20, "angleDeg": 36, "friction": 0.02, "role": "funnel"},
-        {"x": 358, "y": 512, "w": 138, "h": 20, "angleDeg": -36, "friction": 0.02, "role": "funnel"},
+        {"x": 10, "y": 318, "w": 14, "h": 510, "angleDeg": 0, "friction": 0.01, "role": "hopper_wall"},
+        {"x": 410, "y": 318, "w": 14, "h": 510, "angleDeg": 0, "friction": 0.01, "role": "hopper_wall"},
+        # Upper hourglass shoulders (32° steep) leaving ~90px center throat (148px giant fruit cannot pass!)
+        {"x": 86, "y": 250, "w": 150, "h": 18, "angleDeg": 32, "friction": 0.01, "role": "ramp"},
+        {"x": 334, "y": 250, "w": 150, "h": 18, "angleDeg": -32, "friction": 0.01, "role": "ramp"},
+        # Slim 10px micro-ledges for 6 densely stacked flanking fruits (3 per side, >48px outer clearance!)
+        {"x": 74, "y": 134, "w": 10, "h": 7, "angleDeg": 0, "friction": 0.05, "role": "pedestal"},
+        {"x": 346, "y": 134, "w": 10, "h": 7, "angleDeg": 0, "friction": 0.05, "role": "pedestal"},
+        {"x": 74, "y": 192, "w": 10, "h": 7, "angleDeg": 0, "friction": 0.05, "role": "pedestal"},
+        {"x": 346, "y": 192, "w": 10, "h": 7, "angleDeg": 0, "friction": 0.05, "role": "pedestal"},
+        {"x": 74, "y": 382, "w": 10, "h": 7, "angleDeg": 0, "friction": 0.05, "role": "pedestal"},
+        {"x": 346, "y": 382, "w": 10, "h": 7, "angleDeg": 0, "friction": 0.05, "role": "pedestal"},
+        # Lower steep V-chute walls (~74px twin exits around central peg)
+        {"x": 60, "y": 512, "w": 136, "h": 20, "angleDeg": 36, "friction": 0.01, "role": "funnel"},
+        {"x": 360, "y": 512, "w": 136, "h": 20, "angleDeg": -36, "friction": 0.01, "role": "funnel"},
     ]
     objs = [
-        make_fruit("mill65_giant", 210, 174, d=148, color_idx=0, friction=0.03),
-        make_fruit("mill65_UL", 68, 141, d=56, color_idx=1, friction=0.03),
-        make_fruit("mill65_UR", 352, 141, d=56, color_idx=2, friction=0.03),
-        make_fruit("mill65_ML", 68, 347, d=56, color_idx=3, friction=0.03),
-        make_fruit("mill65_MR", 352, 347, d=56, color_idx=4, friction=0.03),
+        make_fruit("mill65_giant", 210, 174, d=148, color_idx=0, friction=0.02),
+        make_fruit("mill65_TL", 74, 105, d=46, color_idx=1, friction=0.02),
+        make_fruit("mill65_TR", 346, 105, d=46, color_idx=2, friction=0.02),
+        make_fruit("mill65_UL", 74, 163, d=46, color_idx=3, friction=0.02),
+        make_fruit("mill65_UR", 346, 163, d=46, color_idx=4, friction=0.02),
+        make_fruit("mill65_ML", 74, 353, d=46, color_idx=2, friction=0.02),
+        make_fruit("mill65_MR", 346, 353, d=46, color_idx=1, friction=0.02),
     ]
     return make_level_shell(
-        65, "磨盘窄口果阵", "Millstone Fruit Sieve", "hard", "precision_trim", 12,
-        "巨果与侧翼果阵居于磨盘之上，细切分流过双窄口",
-        "Dice the giant & flanking fruits through the millstone & twin exits.",
+        65, "磨盘窄口果阵", "Millstone Fruit Sieve", "hard", "precision_trim", 8,
+        "巨果配双侧叠果居于磨盘之上，精省刀数细切分流",
+        "Tight cuts! Dice the giant & stacked side fruits through the millstone.",
         strict_cuts=True,
         static_walls=walls,
         pegs=[{"x": 210, "y": 506, "r": 12}],
@@ -2565,31 +2567,34 @@ def lv_65():
     )
 
 
-# 65-Level Campaign Order:
-# - Ch.1-Ch.6 (1-60): Original 60-Level Hybrid-Casual Sawtooth Curve (100% preserved!)
-# - Ch.7 (61-65): Appended Precision Sieve & Giant Fruit Dicing levels (layout-only!)
+# 65-Level Rising Sawtooth Difficulty Curve (All 65 levels preserved, zero deleted!):
+# - Ch.1 (1-10): Onboarding + Lv.04 Juicy + Lv.10 37-Fruit Sky-Flood Juicy
+# - Ch.2-Ch.7: EVERY x4 = Giant-Fruit / Dense-Stack / Master Hard Spike -> x5 = Explosive Juicy Release (with Sky-Waterfalls!)
+#              EVERY x9 = Brutal Contraption / Hell Trial -> x0 = Explosive Juicy Sky-Waterfall Release!
+# - Lv.64 Ultimate Hell Boss (翻桥借火) -> Lv.65 Grand 54-Fruit Sky Fireworks Finale!
 BUILDERS = [
-    # Chapter 1 (1-10)
-    lv_01, lv_02, lv_03, lv_04, lv_05, lv_06, lv_07, lv_08, lv_09, lv_10,
-    # Chapter 2 (11-20): Lv.14 Hard #1 -> Lv.15 Juicy(24) | Lv.19 Hell #1 -> Lv.20 Juicy(26)
-    lv_11, lv_12, lv_13, lv_56, lv_15, lv_16, lv_17, lv_14, lv_53, lv_20,
-    # Chapter 3 (21-30): Lv.24 Hard #2 -> Lv.25 Juicy(24) | Lv.29 Hell #2 -> Lv.30 Juicy(24)
-    lv_21, lv_22, lv_23, lv_57, lv_25, lv_26, lv_27, lv_19, lv_52, lv_30,
-    # Chapter 4 (31-40): Lv.34 Hard #3 -> Lv.35 Juicy(24) | Lv.39 Hell #3 -> Lv.40 Juicy(30)
-    lv_31, lv_32, lv_33, lv_58, lv_35, lv_36, lv_37, lv_24, lv_51, lv_40,
-    # Chapter 5 (41-50): Lv.44 Hard #4 -> Lv.45 Juicy(25) | Lv.49 Hell #4 -> Lv.50 Juicy(26)
-    lv_41, lv_18, lv_28, lv_59, lv_45, lv_46, lv_47, lv_44, lv_54, lv_50,
-    # Chapter 6 (51-60): Lv.54 Hard #5 -> Lv.55 Juicy(28) | Lv.59 Hell #5 -> Lv.60 Finale Juicy(34)
-    lv_29, lv_39, lv_48, lv_60, lv_new_55, lv_42, lv_49, lv_34, lv_55, lv_new_60,
-    # Chapter 7 (61-65): Appended Good Slice / Slice Shapes Precision Dicing Layouts
-    lv_61, lv_62, lv_63, lv_64, lv_65,
+    # Chapter 1 (1-10): Golden Onboarding (lv_21 moved into Lv.08 so lv_08 Sky-Domino serves as Lv.60 Juicy!)
+    lv_01, lv_02, lv_03, lv_04, lv_05, lv_06, lv_07, lv_21, lv_09, lv_10,
+    # Chapter 2 (11-20): Lv.14 Giant Fruit Chevron (7 cuts!) -> Lv.15 Twin 40-Fruit Sky-Spires | Lv.19 Mass-Hammer -> Lv.20 Chandelier
+    lv_11, lv_12, lv_13, lv_62, lv_15, lv_16, lv_17, lv_14, lv_56, lv_20,
+    # Chapter 3 (21-30): Lv.24 21-Fruit Dense Checkerboard Sieve -> Lv.25 Plinko | Lv.29 Four-Gate Hell #1 -> Lv.30 44-Fruit Sky-Windmill
+    lv_26, lv_22, lv_23, lv_61, lv_25, lv_19, lv_27, lv_28, lv_53, lv_30,
+    # Chapter 4 (31-40): Lv.34 Zigzag Slot Monolith (8 cuts!) -> Lv.35 Pinatas | Lv.39 Mid-Air Pendulum Hell #2 -> Lv.40 50-Fruit Sky-Carnival
+    lv_31, lv_32, lv_33, lv_64, lv_35, lv_36, lv_37, lv_24, lv_52, lv_40,
+    # Chapter 5 (41-50): Lv.44 Twin Mega-Fruit Peg Sieve (8 cuts!) -> Lv.45 50-Fruit Sky-Organ | Lv.49 Deflector Catapult Hell #3 -> Lv.50 46-Fruit Sky-Amphitheater
+    lv_41, lv_18, lv_47, lv_63, lv_45, lv_46, lv_44, lv_29, lv_51, lv_50,
+    # Chapter 6 (51-60): Lv.54 Millstone Giant Sieve (8 cuts!) -> Lv.55 Honeycomb | Lv.59 Guillotine Bomb Hell #4 -> Lv.60 39-Fruit Sky-Domino
+    lv_57, lv_39, lv_48, lv_65, lv_new_55, lv_59, lv_58, lv_49, lv_54, lv_08,
+    # Chapter 7 (61-65): Master Vault Encore -> Lv.64 Ultimate 4-Stage Hell #5 -> Lv.65 Grand 54-Fruit Sky Fireworks Finale!
+    lv_34, lv_60, lv_42, lv_55, lv_new_60,
 ]
 
-# Non-spoiler concise hints (<= 18 Zh chars) for Lv.16-60 non-Juicy levels so nothing spoils or ellipsizes
+# Non-spoiler concise hints (<= 18 Zh chars) for mid/late contraption levels so nothing spoils or ellipsizes
 DESPOILED_HINTS = {
-    22: ("先稳妥隔离炸弹，再释放仓内鲜果", "NO BOMB! Secure the bomb path before releasing fruits."),
+    16: ("先稳妥隔离炸弹，再释放仓内鲜果", "NO BOMB! Secure the bomb path before releasing fruits."),
+    22: ("先落盾门封住炸弹，再放开鲜果", "NO BOMB! Drop the shield gate before releasing fruits."),
     23: ("悬锤TNT与硬石闸近在咫尺", "Pendulum TNT meets the stone gate."),
-    26: ("重铁杠杆，一击撬动右侧果堆", "Heavy counterweight lever ready to tip."),
+    26: ("冰封沙漏挡道，寻机破冰下漏", "Frozen hourglass blocks the chute."),
     27: ("Z字机关藏雷，先破局再放果", "NO BOMB! Trigger the Z-chute bridge before dropping fruits."),
     31: ("三绳悬空果篮，打破平衡即可倾泻", "Unbalance the 3-rope hammock to spill the fruits."),
     32: ("三枚TNT隐于中轴，一触即发", "Three TNTs poised around twin ice vaults."),
@@ -2599,16 +2604,15 @@ DESPOILED_HINTS = {
     38: ("双风车护钢伞，寻隙速降金王", "KING MODE! Thread the Golden King past steel & windmills."),
     41: ("双级TNT接力，击碎左侧硬石闸", "Two-stage TNT chain aimed at the left stone vault."),
     42: ("双色电路封锁错层V翼，双绳开闸", "Dual color circuits lock the staggered V-wing vaults."),
-    43: ("中轴双向液压蓄势待发", "Center hydraulic jack ready to push both columns."),
+    43: ("双轨交叉滑道，解除双侧止挡", "Twin criss-cross zigzag rails ready to roll."),
     46: ("钢顶罩红钮，绕下击发开王座", "KING MODE! Strike the button under the steel canopy."),
-    47: ("双轨交叉滑道，解除双侧止挡", "Twin criss-cross zigzag rails ready to roll."),
-    48: ("斜冰叠玻墙，右锤蓄力破防", "Right pendulum faces angled glass & frozen ice."),
-    51: ("双球高悬双斜玻，一击定胜负", "Twin iron balls suspended above angled glass vaults."),
+    47: ("斜冰叠玻墙，右锤蓄力破防", "Right pendulum faces angled glass & frozen ice."),
+    48: ("双球高悬双斜玻，一击定胜负", "Twin iron balls suspended above angled glass vaults."),
     52: ("双钮连环控双闸，步步衔接", "Dual pressure buttons chained across two vaults."),
     53: ("双天平联动，失手即坠雷入机", "NO BOMB! Twin seesaws — quarantine the bomb first."),
-    56: ("风车下暗藏炸弹，先封雷道", "NO BOMB! Lock down the bomb chute above the windmill."),
-    57: ("五环机关城堡，一触连锁引爆", "Master Rube-Goldberg citadel — trigger the chain!"),
-    58: ("悬空炸弹挡道，先排雷再倾篮", "NO BOMB! Clear the mid-air bomb before tipping the basket."),
+    58: ("五环机关城堡，一触连锁引爆", "Master Rube-Goldberg citadel — trigger the chain!"),
+    61: ("悬空炸弹挡道，先排雷再倾篮", "NO BOMB! Clear the mid-air bomb before tipping the basket."),
+    63: ("风车下暗藏炸弹，先封雷道", "NO BOMB! Lock down the bomb chute above the windmill."),
 }
 
 
